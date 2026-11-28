@@ -344,24 +344,22 @@
       <div class="flex-1 flex flex-col min-w-0">
 
         <!-- TOP HEADER BAR -->
-        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-sky-200/80 px-4 sm:px-6 lg:px-8 py-3.5">
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-sky-200/80 px-4 sm:px-6 lg:px-8 py-3">
           <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
 
             <div class="flex items-center gap-3 min-w-0">
-              <button type="button" onclick="toggleMobileSidebar(true)" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 transition-colors cursor-pointer" aria-label="Buka Menu Navigasi" title="Buka Menu Navigasi">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <button type="button" onclick="toggleMobileSidebar(true)" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/90 text-xs font-extrabold transition-colors cursor-pointer shrink-0" aria-label="Buka Menu Navigasi" title="Buka Menu Navigasi">
+                <svg class="w-4 h-4 text-sky-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
+                <span>Menu</span>
               </button>
 
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 text-[11px] font-bold text-sky-600">
-                  <span>SIDAK</span>
-                  <span class="text-slate-300">/</span>
-                  <span id="topbar-breadcrumb" class="text-emerald-600 truncate">Dashboard</span>
-                </div>
-                <h2 id="topbar-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">Dashboard Sistem Informasi Dakwah</h2>
-              </div>
+              <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs sm:text-sm font-bold min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-sky-100/80 text-sky-900 font-extrabold text-[11px] tracking-wide">SIDAK</span>
+                <span class="text-slate-300">/</span>
+                <span id="topbar-breadcrumb" class="text-emerald-700 font-extrabold truncate">Dashboard</span>
+              </nav>
             </div>
 
             <!-- Badge Identitas Wilayah Ringkas -->
@@ -384,19 +382,24 @@
             <!-- ============================================================= -->
             <section id="page-dashboard" class="space-y-6">
 
-              <!-- Banner Selamat Datang -->
-              <div class="bg-sky-emerald-gradient rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div class="space-y-1">
-                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/20 text-white border border-white/25">
-                    DPD Wahdah Islamiyah Pasangkayu
-                  </span>
-                  <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">Ringkasan Eksekutif Gerakan Dakwah</h3>
+              <!-- Header Profesional Laman Dashboard -->
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v2a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-3a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1v-7z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 block">Ringkasan Eksekutif Dakwah</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Dashboard Sistem Informasi Dakwah</h1>
+                  </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <button type="button" onclick="navigateTo('gsd')" class="px-4 py-2 rounded-xl bg-white text-sky-900 hover:bg-sky-50 text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                  <button type="button" onclick="navigateTo('gsd')" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
                     + Input Data GSD
                   </button>
-                  <button type="button" onclick="navigateTo('dpc')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-bold transition-colors cursor-pointer">
+                  <button type="button" onclick="navigateTo('dpc')" class="px-4 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold transition-colors cursor-pointer">
                     Kelola DPC
                   </button>
                 </div>
@@ -556,11 +559,19 @@
             <!-- ============================================================= -->
             <section id="page-master" class="hidden space-y-5">
 
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Master — Direktori Kader</h2>
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 block">Data Induk Terintegrasi</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Master Direktori Kader</h1>
+                  </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <button type="button" onclick="openExternalKaderSyncModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -636,13 +647,21 @@
             <!-- ============================================================= -->
             <section id="page-gsd" class="hidden space-y-5">
 
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">GSD — Gerakan Sahabat Dakwah</h2>
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 block">Gerakan Sejuta Dai</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Sahabat & Mitra Dakwah (GSD)</h1>
+                  </div>
                 </div>
 
                 <!-- Tab Switcher Sahabat Dakwah & Mitra Dakwah -->
-                <div class="inline-flex p-1 rounded-2xl bg-sky-100/80 border border-sky-200 self-start sm:self-auto">
+                <div class="inline-flex p-1 rounded-2xl bg-sky-100/80 border border-sky-200 self-start sm:self-auto shrink-0">
                   <button type="button" id="tab-gsd-sahabat" onclick="switchGsdTab('sahabat')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-emerald-gradient text-white shadow-xs transition-all cursor-pointer">
                     Sahabat Dakwah (<span id="badge-count-sahabat">0</span>)
                   </button>
@@ -780,11 +799,19 @@
             <!-- ============================================================= -->
             <section id="page-masjid" class="hidden space-y-5">
 
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Masjid Binaan</h2>
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 block">Pembinaan Masjid Wilayah</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Masjid Binaan</h1>
+                  </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <!-- Switcher Tampilan Kartu / Tabel -->
                   <div class="inline-flex p-1 rounded-xl bg-sky-100/80 border border-sky-200">
                     <button type="button" id="btn-masjid-view-card" onclick="setMasjidViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-sky-900 shadow-2xs cursor-pointer">
@@ -920,11 +947,19 @@
             <section id="page-khutbah" class="hidden space-y-5">
 
               <!-- Header & Tombol Aksi -->
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Jadwal Khutbah Jumat</h2>
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 block">Penjadwalan Khatib</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Jadwal Khutbah Jumat</h1>
+                  </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <button type="button" onclick="exportKhutbahExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold transition-colors cursor-pointer">
                     <svg class="w-4 h-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -1048,11 +1083,19 @@
             <!-- ============================================================= -->
             <section id="page-taklim" class="hidden space-y-5">
 
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Taklim Rutin Masjid Binaan</h2>
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 block">Pembinaan & Kajian Rutin</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Taklim Rutin Masjid Binaan</h1>
+                  </div>
                 </div>
-                <button type="button" onclick="openTaklimFormModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto">
+                <button type="button" onclick="openTaklimFormModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0">
                   <span>+ Tambah Jadwal Taklim</span>
                 </button>
               </div>
@@ -1127,11 +1170,19 @@
             <!-- ============================================================= -->
             <section id="page-dpc" class="hidden space-y-5">
 
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Dewan Pengurus Cabang (DPC) — 12 Kecamatan Pasangkayu</h2>
+              <div class="pb-4 border-b border-sky-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-2xl bg-sky-emerald-gradient text-white shadow-sm flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 block">Struktur Cabang Kecamatan</span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">Dewan Pengurus Cabang (DPC)</h1>
+                  </div>
                 </div>
-                <button type="button" onclick="openAddDpcModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0">
+                <button type="button" onclick="openAddDpcModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0">
                   <span>+ Tambah DPC Lainnya</span>
                 </button>
               </div>
@@ -2981,7 +3032,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           pageId: 'page-gsd',
           navId: 'nav-gsd',
           breadcrumb: 'GSD',
-          title: 'Gerakan Sahabat Dakwah (GSD)'
+          title: 'Gerakan Sejuta Dai (GSD)'
         },
         masjid: {
           pageId: 'page-masjid',
@@ -3026,8 +3077,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       const active = metaMap[pageKey];
       if (active) {
-        document.getElementById('topbar-breadcrumb').textContent = active.breadcrumb;
-        document.getElementById('topbar-title').textContent = active.title;
+        const breadcrumbEl = document.getElementById('topbar-breadcrumb');
+        const topbarTitleEl = document.getElementById('topbar-title');
+        if (breadcrumbEl) breadcrumbEl.textContent = active.breadcrumb;
+        if (topbarTitleEl) topbarTitleEl.textContent = active.title;
       }
 
       // Sidebar otomatis tersembunyi setelah memilih laman
