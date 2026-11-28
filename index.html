@@ -4725,15 +4725,25 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         if (dpc.status === 'Penjajakan') {
           const logs = Array.isArray(dpc.logs_penjajakan) ? dpc.logs_penjajakan : [];
           const logsRows = logs.length > 0
-            ? logs.map((l) => `
-                <tr class="border-t border-slate-100">
+            ? logs.map((l, logIdx) => `
+                <tr class="border-t border-slate-100 hover:bg-amber-50/40 transition-colors">
                   <td class="py-1.5 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(l.tanggal || '-')}</td>
                   <td class="py-1.5 px-2.5 font-bold text-slate-900 text-[11px]">${escapeHtml(l.aktivitas || '-')}</td>
                   <td class="py-1.5 px-2.5 font-semibold text-sky-800 text-[11px] whitespace-nowrap">${escapeHtml(l.pic || '-')}</td>
                   <td class="py-1.5 px-2.5 text-[11px] text-slate-600">${escapeHtml(l.hasil || '-')}</td>
+                  <td class="py-1.5 px-2.5 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onclick="confirmDeleteDpcLog('${escapeHtml(dpc.id)}', ${logIdx})"
+                      title="Hapus aktivitas penjajakan ini"
+                      class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-colors cursor-pointer"
+                    >
+                      Hapus
+                    </button>
+                  </td>
                 </tr>
               `).join('')
-            : `<tr><td colspan="4" class="py-3 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
+            : `<tr><td colspan="5" class="py-3 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
 
           conditionalSectionHtml = `
             <div class="space-y-3 pt-1">
@@ -4753,6 +4763,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                         <th class="py-1.5 px-2.5">Aktivitas</th>
                         <th class="py-1.5 px-2.5 whitespace-nowrap">PIC / PJ</th>
                         <th class="py-1.5 px-2.5">Hasil</th>
+                        <th class="py-1.5 px-2.5 text-right whitespace-nowrap">Aksi</th>
                       </tr>
                     </thead>
                     <tbody>${logsRows}</tbody>
@@ -5097,6 +5108,37 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       closeDpcLogModal();
       refreshAllViews();
       showToast('Log aktivitas penjajakan berhasil ditambahkan.', 'success');
+    }
+
+    function saveDpcKetuaButton(dpcId) {
+      const inputEl = document.getElementById(`ketua-dpc-input-${dpcId}`);
+      if (!inputEl) return;
+      updateDpcField(dpcId, 'ketua_dpc', inputEl.value.trim());
+    }
+
+    function confirmDeleteDpcLog(dpcId, logIdx) {
+      const idx = dpcList.findIndex(d => d.id === dpcId);
+      if (idx === -1) return;
+
+      const logs = Array.isArray(dpcList[idx].logs_penjajakan) ? dpcList[idx].logs_penjajakan : [];
+      const targetLog = logs[logIdx];
+      if (!targetLog) return;
+
+      openConfirmModal({
+        title: 'Hapus Aktivitas Penjajakan',
+        message: `Apakah Anda yakin ingin menghapus log aktivitas "${targetLog.aktivitas || 'Penjajakan'}" (${targetLog.tanggal || '-'}) pada ${dpcList[idx].nama_dpc}?`,
+        confirmText: 'Ya, Hapus Log',
+        onConfirm: async () => {
+          const updatedLogs = logs.filter((_, i) => i !== logIdx);
+          dpcList[idx] = {
+            ...dpcList[idx],
+            logs_penjajakan: updatedLogs
+          };
+          await persistAndDualSync();
+          refreshAllViews();
+          showToast('Log aktivitas penjajakan berhasil dihapus.', 'success');
+        }
+      });
     }
 
     function confirmDeleteDpc(dpcId) {
