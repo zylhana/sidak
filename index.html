@@ -304,48 +304,15 @@
         </div>
 
         <!-- ================================================================= -->
-        <!-- BAGIAN PALING BAWAH SIDEBAR: SUPABASE, GITHUB & SINKRONISASI      -->
+        <!-- BAGIAN PALING BAWAH SIDEBAR: PENGATURAN DATABASE                  -->
         <!-- ================================================================= -->
-        <div class="p-4 border-t border-white/15 bg-black/15 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/80">Dual-Sync Database</span>
-            <span class="text-[10px] font-semibold text-emerald-200">SIDAK Storage</span>
-          </div>
-
-          <!-- Status Indikator Supabase & GitHub -->
-          <div class="space-y-1.5 text-[11px]">
-            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15">
-              <span class="flex items-center gap-1.5 text-white/90 font-semibold">
-                <span id="status-supabase-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
-                <span>Supabase</span>
-              </span>
-              <span id="status-supabase-text" class="font-bold text-white truncate max-w-[125px]">Siap Sinkron</span>
-            </div>
-
-            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/15">
-              <span class="flex items-center gap-1.5 text-white/90 font-semibold">
-                <span id="status-github-dot" class="w-2 h-2 rounded-full bg-sky-300 shrink-0"></span>
-                <span>Backup GitHub</span>
-              </span>
-              <span id="status-github-text" class="font-bold text-white truncate max-w-[125px]">Belum Diatur</span>
-            </div>
-          </div>
-
-          <!-- Tombol Aksi Cepat Sinkronisasi & Pengaturan -->
-          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
-            <button type="button" onclick="syncBackupToGitHub(true)" title="Kirim backup JSON terbaru ke GitHub" class="flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-[11px] font-bold transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              <span>Sinkronkan</span>
-            </button>
-
-            <button type="button" onclick="confirmRestoreFromGitHub()" title="Pulihkan data dari backup JSON GitHub" class="flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-[11px] font-bold transition-colors cursor-pointer">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              <span>Pulihkan</span>
-            </button>
+        <div class="p-4 border-t border-white/15 bg-black/15">
+          <!-- Indikator Status Tersembunyi (untuk kompatibilitas fungsi JS) -->
+          <div class="hidden">
+            <span id="status-supabase-dot"></span>
+            <span id="status-supabase-text">Siap Sinkron</span>
+            <span id="status-github-dot"></span>
+            <span id="status-github-text">Belum Diatur</span>
           </div>
 
           <button type="button" onclick="openDualSyncSettingsModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white text-sky-900 hover:bg-sky-50 font-extrabold text-xs shadow-sm transition-colors cursor-pointer">
@@ -353,7 +320,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span>Pengaturan Supabase & GitHub</span>
+            <span>Pengaturan Database</span>
           </button>
         </div>
 
@@ -412,9 +379,6 @@
                     DPD Wahdah Islamiyah Pasangkayu
                   </span>
                   <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">Ringkasan Eksekutif Gerakan Dakwah</h3>
-                  <p class="text-xs sm:text-sm text-sky-50/95 max-w-2xl">
-                    Pantau perkembangan kader, capaian Gerakan Sahabat Dakwah (GSD), program pembinaan masjid, serta status kemandirian 12 DPC kecamatan secara terpadu.
-                  </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <button type="button" onclick="navigateTo('gsd')" class="px-4 py-2 rounded-xl bg-white text-sky-900 hover:bg-sky-50 text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
@@ -583,9 +547,6 @@
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Master — Direktori Kader</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Data kader domisili DPD Pasangkayu ditarik dari proyek Supabase / repositori GitHub SIKAD untuk rekomendasi auto-fill PIC GSD dan Khatib Terjadwal.
-                  </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="openExternalKaderSyncModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
@@ -598,18 +559,13 @@
               </div>
 
               <!-- Banner Informasi Kesiapan Sinkronisasi Eksternal -->
-              <div class="bg-white rounded-2xl p-5 border border-sky-200 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div class="space-y-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">Integrasi Auto-Fill PIC GSD & Khatib</span>
-                    <span id="master-kader-source-status" class="text-xs font-semibold text-slate-500">Status: Menunggu sinkronisasi sumber eksternal</span>
-                  </div>
-                  <p class="text-xs text-slate-600 leading-relaxed">
-                    Setiap kader yang masuk ke Direktori Kader ini otomatis tersedia sebagai <strong>rekomendasi auto-fill Nama Kader Pengajak / PIC</strong> pada modul GSD dan <strong>Nama Khatib Terjadwal</strong> pada laman Khutbah Jumat.
-                  </p>
+              <div class="bg-white rounded-2xl p-4 border border-sky-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">Integrasi Auto-Fill PIC GSD & Khatib</span>
+                  <span id="master-kader-source-status" class="text-xs font-semibold text-slate-500">Status: Menunggu sinkronisasi sumber eksternal</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  <span class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold tabular-nums">
+                  <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold tabular-nums">
                     Total Kader Tersedia: <span id="master-kader-count">0</span>
                   </span>
                 </div>
@@ -671,7 +627,6 @@
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">GSD — Gerakan Sahabat Dakwah</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kelola pendataan Sahabat Dakwah dan Mitra Dakwah beserta Kelompok Belajar (KB) binaan.</p>
                 </div>
 
                 <!-- Tab Switcher Sahabat Dakwah & Mitra Dakwah -->
@@ -816,7 +771,6 @@
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Masjid Binaan</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Klik pada salah satu masjid untuk membuka drawer pengaturan 6 program dakwah secara langsung.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <!-- Switcher Tampilan Kartu / Tabel -->
@@ -957,9 +911,6 @@
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Jadwal Khutbah Jumat</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Pilih tahun dan klik pekan pada kalender untuk menampilkan jadwal pekan pilihan, atau biarkan kosong untuk menampilkan jadwal <strong>pekan berjalan</strong>.
-                  </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="exportKhutbahExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-bold transition-colors cursor-pointer">
@@ -1088,9 +1039,6 @@
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Taklim Rutin Masjid Binaan</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Klik pada lencana <strong>Persentase Keaktifan</strong> di tabel untuk mencentang pelaksanaan taklim per pekan sesuai kalender berjalan.
-                  </p>
                 </div>
                 <button type="button" onclick="openTaklimFormModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto">
                   <span>+ Tambah Jadwal Taklim</span>
@@ -1165,22 +1113,19 @@
             <!-- ============================================================= -->
             <!-- LAMAN 7: DPC (12 KECAMATAN KABUPATEN PASANGKAYU)              -->
             <!-- ============================================================= -->
-            <section id="page-dpc" class="hidden space-y-6">
+            <section id="page-dpc" class="hidden space-y-5">
 
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Dewan Pengurus Cabang (DPC) — 12 Kecamatan Pasangkayu</h2>
-                  <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    Terdaftar otomatis 12 DPC kecamatan se-Kabupaten Pasangkayu dengan status awal <strong class="text-amber-700">Penjajakan</strong>. Nama <strong>Ketua DPC</strong> dapat diisi atau diperbarui kapan saja pada setiap kartu.
-                  </p>
                 </div>
-                <button type="button" onclick="openAddDpcModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0">
+                <button type="button" onclick="openAddDpcModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer self-start sm:self-auto shrink-0">
                   <span>+ Tambah DPC Lainnya</span>
                 </button>
               </div>
 
               <!-- Bar Filter & Pencarian DPC -->
-              <div class="bg-white rounded-2xl p-4 border border-sky-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="bg-white rounded-2xl p-3.5 border border-sky-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" id="btn-dpc-filter-ALL" onclick="setDpcStatusFilter('ALL')" class="dpc-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs cursor-pointer">
                     Semua (<span id="dpc-count-all">12</span>)
@@ -1204,8 +1149,8 @@
                 </div>
               </div>
 
-              <!-- Daftar Kartu DPC (Conditional Rendering Berdasarkan Status) -->
-              <div id="dpc-cards-container" class="space-y-7">
+              <!-- Daftar Kartu DPC (Grid Kompak 2 Kolom & Conditional Rendering) -->
+              <div id="dpc-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 <!-- Diisi dinamis oleh JS -->
               </div>
 
@@ -1718,6 +1663,12 @@
           </div>
 
           <div>
+            <label for="dpc-log-pic" class="block text-xs font-bold text-slate-700 mb-1">PIC / PJ <span class="text-rose-500">*</span></label>
+            <input type="text" id="dpc-log-pic" list="dpc-log-pic-datalist" required placeholder="Nama PIC / Penanggung Jawab" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <datalist id="dpc-log-pic-datalist"></datalist>
+          </div>
+
+          <div>
             <label for="dpc-log-hasil" class="block text-xs font-bold text-slate-700 mb-1">Keterangan Hasil <span class="text-rose-500">*</span></label>
             <textarea id="dpc-log-hasil" rows="3" required placeholder="Tuliskan hasil pertemuan, respon tokoh, atau tindak lanjut..." class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
           </div>
@@ -1732,7 +1683,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 7: PENGATURAN DUAL-SYNC (SUPABASE & GITHUB SIDAK TERPISAH)        -->
+  <!-- MODAL 7: PENGATURAN DATABASE (SUPABASE & GITHUB SIDAK)                  -->
   <!-- ======================================================================= -->
   <div id="modal-dualsync-settings" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
     <div class="min-h-screen px-4 py-6 flex items-center justify-center">
@@ -1741,8 +1692,8 @@
       <div class="relative bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
         <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold">Pengaturan Supabase & Backup GitHub (SIDAK)</h3>
-            <p class="text-xs text-sky-50">Terpisah dari SIKAD — siap Anda hubungkan kapan saja dengan proyek Supabase & Repo GitHub SIDAK</p>
+            <h3 class="text-base sm:text-lg font-extrabold">Pengaturan Database (Supabase & GitHub)</h3>
+            <p class="text-xs text-sky-50">Konfigurasi koneksi database utama Supabase & auto-backup JSON GitHub SIDAK</p>
           </div>
           <button type="button" onclick="closeDualSyncSettingsModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
         </div>
@@ -1775,19 +1726,19 @@
                   <input type="text" id="cfg-gh-user" placeholder="username-github" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono" />
                 </div>
                 <div>
-                  <label for="cfg-gh-repo" class="block text-xs font-bold text-slate-700 mb-1">Nama Repository</label>
-                  <input type="text" id="cfg-gh-repo" placeholder="sidak-pasangkayu" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono" />
-                </div>
-                <div>
-                  <label for="cfg-gh-path" class="block text-xs font-bold text-slate-700 mb-1">Nama File Backup</label>
-                  <input type="text" id="cfg-gh-path" value="sidak_backup.json" placeholder="sidak_backup.json" class="w-full px-3 py-2 bg-white border border-emerald-200 rounded-xl text-xs font-mono" />
-                </div>
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="syncBackupToGitHub(true)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer">
+                  Kirim Backup GitHub
+                </button>
+                <button type="button" onclick="confirmRestoreFromGitHub()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold cursor-pointer">
+                  Pulihkan dari GitHub
+                </button>
               </div>
-            </div>
-
-            <div class="flex justify-end gap-2.5">
-              <button type="button" onclick="closeDualSyncSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Tutup</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer">Simpan & Uji Koneksi</button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="closeDualSyncSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Tutup</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold shadow-xs cursor-pointer">Simpan & Uji Koneksi</button>
+              </div>
             </div>
           </form>
 
@@ -2007,7 +1958,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 11B: EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI 1080x1080)   -->
+  <!-- MODAL 11B: EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG MULTI-UKURAN)        -->
   <!-- ======================================================================= -->
   <div id="modal-khutbah-jpg" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
     <div class="min-h-screen px-4 py-6 flex items-center justify-center">
@@ -2016,8 +1967,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       <div class="relative bg-white rounded-2xl max-w-5xl w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
         <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold">Ekspor Poster Jadwal Khutbah Jumat (JPG Persegi 1:1)</h3>
-            <p class="text-xs text-sky-50">Resolusi HD 1080 &times; 1080 px dengan bingkai resmi DPD Wahdah Islamiyah Pasangkayu</p>
+            <h3 class="text-base sm:text-lg font-extrabold">Ekspor Poster Jadwal Khutbah Jumat (JPG)</h3>
+            <p class="text-xs text-sky-50">Bingkai resmi DPD Wahdah Islamiyah Pasangkayu dengan ukuran poster & tata letak proporsional</p>
           </div>
           <button type="button" onclick="closeKhutbahJpgExportModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
         </div>
@@ -2026,7 +1977,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <!-- Kolom Pengaturan Poster -->
           <div class="lg:col-span-5 space-y-4">
             <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Pengaturan Konten Poster</h4>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Pengaturan Konten & Ukuran Poster</h4>
 
               <div>
                 <label for="jpg-poster-title" class="block text-xs font-bold text-slate-700 mb-1">Judul Utama Poster</label>
@@ -2034,23 +1985,42 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
               </div>
 
               <div>
-                <label for="jpg-poster-subtitle" class="block text-xs font-bold text-slate-700 mb-1">Keterangan Tanggal / Pekan</label>
-                <input type="text" id="jpg-poster-subtitle" oninput="renderKhutbahJpgCanvas()" placeholder="Contoh: Jumat, 27 Nov 2026" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                <label for="jpg-poster-org-subtitle" class="block text-xs font-bold text-slate-700 mb-1">Sub Judul Lembaga</label>
+                <input type="text" id="jpg-poster-org-subtitle" value="DPD WAHDAH ISLAMIYAH PASANGKAYU" oninput="renderKhutbahJpgCanvas()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
               </div>
 
               <div>
-                <label for="jpg-poster-dpc-filter" class="block text-xs font-bold text-slate-700 mb-1">Filter Wilayah DPC</label>
+                <label for="jpg-poster-subtitle" class="block text-xs font-bold text-slate-700 mb-1">Keterangan Tanggal (Tanpa Hari, Bulan Lengkap)</label>
+                <input type="text" id="jpg-poster-subtitle" oninput="renderKhutbahJpgCanvas()" placeholder="Contoh: 4 Desember 2026" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-bold text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="jpg-poster-size" class="block text-xs font-bold text-slate-700 mb-1">Ukuran Poster (Size)</label>
+                  <select id="jpg-poster-size" onchange="resetJpgSlideAndRender()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="1080x1080" selected>Persegi 1:1 (1080 &times; 1080)</option>
+                    <option value="1350x1350">Persegi HD+ (1350 &times; 1350)</option>
+                    <option value="1080x1350">Potret 4:5 (1080 &times; 1350)</option>
+                    <option value="1080x1920">Story 9:16 (1080 &times; 1920)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="jpg-font-scale" class="block text-xs font-bold text-slate-700 mb-1">
+                    Skala Tulisan: <span id="jpg-font-scale-label" class="text-sky-700 font-extrabold">100%</span>
+                  </label>
+                  <input type="range" id="jpg-font-scale" min="85" max="125" step="5" value="100" oninput="handleJpgFontScaleChange(this.value)" class="w-full accent-sky-600 mt-2 cursor-pointer" />
+                </div>
+              </div>
+
+              <div>
+                <label for="jpg-poster-dpc-filter" class="block text-xs font-bold text-slate-700 mb-1">Filter Data Wilayah (Opsional)</label>
                 <select id="jpg-poster-dpc-filter" onchange="resetJpgSlideAndRender()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
-                  <option value="ALL">Semua Wilayah DPC (Sesuai Jadwal Aktif)</option>
+                  <option value="ALL">Semua Wilayah (Sesuai Jadwal Aktif)</option>
                 </select>
               </div>
 
-              <div class="space-y-2 pt-1">
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                  <input type="checkbox" id="jpg-show-pengganti" checked onchange="renderKhutbahJpgCanvas()" class="w-4 h-4 accent-sky-600 rounded" />
-                  <span>Tampilkan Khatib Pengganti (jika ada)</span>
-                </label>
-
+              <div class="pt-1">
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                   <input type="checkbox" id="jpg-show-alamat" onchange="renderKhutbahJpgCanvas()" class="w-4 h-4 accent-sky-600 rounded" />
                   <span>Tampilkan Alamat Masjid di bawah nama masjid</span>
@@ -2080,7 +2050,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                <span>Unduh JPG Persegi (1080 &times; 1080)</span>
+                <span id="btn-download-jpg-label">Unduh Poster JPG (1080 &times; 1080)</span>
               </button>
 
               <button type="button" id="btn-download-all-jpg-slides" onclick="downloadAllKhutbahJpgSlides()" class="hidden w-full py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs cursor-pointer">
@@ -2089,10 +2059,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             </div>
           </div>
 
-          <!-- Kolom Pratinjau Langsung Canvas Persegi -->
+          <!-- Kolom Pratinjau Langsung Canvas -->
           <div class="lg:col-span-7 bg-slate-100/90 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col items-center justify-center">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Pratinjau Hasil Ekspor JPG (1 : 1)</span>
-            <canvas id="khutbah-jpg-canvas" width="1080" height="1080" class="w-full max-w-[460px] aspect-square rounded-2xl shadow-xl border border-sky-200 bg-white"></canvas>
+            <span id="jpg-preview-dimension-badge" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Pratinjau Hasil Ekspor JPG (1080 &times; 1080 px)</span>
+            <canvas id="khutbah-jpg-canvas" width="1080" height="1080" class="w-full max-w-[460px] max-h-[560px] object-contain rounded-2xl shadow-xl border border-sky-200 bg-white"></canvas>
           </div>
         </div>
       </div>
@@ -2386,7 +2356,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let khutbahJumatList = [];
     let taklimList = [];
 
-    // State Kalender Pekanan Khutbah Jumat
     let khutbahSelectedYear = new Date().getFullYear();
     let khutbahSelectedMonth = 'ALL';
     let selectedKhutbahWeeks = [];
@@ -2449,8 +2418,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         <span>${escapeHtml(message)}</span>
         <button type="button" class="text-white/75 hover:text-white font-bold px-1 cursor-pointer">&times;</button>
       `;
-      const closeBtn = toast.querySelector('button');
-      if (closeBtn) closeBtn.onclick = () => toast.remove();
+      toast.querySelector('button').onclick = () => toast.remove();
       container.appendChild(toast);
       setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4500);
     }
@@ -2683,7 +2651,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           sahabatDakwahList = nextSahabat;
           mitraDakwahList = nextMitra;
           masjidBinaanList = nextMasjid;
-          dpcList = ensureAll12PasangkayuDpcs(nextDpc.length > 0 ? nextDpc : dpcList);
+          dpcList = ensureAll12PasangkayuDpcs(nextDpc);
           khutbahJumatList = nextKhutbah;
           taklimList = nextTaklim;
         } else {
@@ -2698,7 +2666,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           showToast(`Data SIDAK berhasil dimuat dari Supabase (${(data || []).length} baris).`, 'success');
         }
       } catch (err) {
-        console.warn('Memuat data SIDAK dari Supabase dilewati:', err);
+        console.warn('Memuat data Supabase SIDAK dilewati:', err);
         if (sbText) sbText.textContent = 'Lokal / Siap';
         if (!silent) {
           showToast(`Gagal memuat data dari Supabase: ${err.message}`, 'error');
@@ -2725,18 +2693,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const gh = getSidakGithubConfig();
       if (gh.token && gh.user && gh.repo) {
         syncBackupToGitHub(false);
-      }
-    }
-
-    async function deleteRecordFromSupabase(recordId) {
-      if (!sidakSupabaseClient || !recordId) return;
-      try {
-        await sidakSupabaseClient
-          .from(SIDAK_SUPABASE_TABLE)
-          .delete()
-          .eq('id', recordId);
-      } catch (err) {
-        console.warn('Gagal menghapus baris di Supabase SIDAK:', err);
       }
     }
 
@@ -2958,6 +2914,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     async function handleLogout() {
       localStorage.removeItem(SIDAK_KEYS.SESSION);
+      if (extKaderPollingInterval) {
+        clearInterval(extKaderPollingInterval);
+        extKaderPollingInterval = null;
+      }
       if (sidakSupabaseClient) {
         try { await sidakSupabaseClient.auth.signOut(); } catch (_e) {}
       }
@@ -2969,6 +2929,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function toggleMobileSidebar(open) {
       const sb = document.getElementById('app-sidebar');
       const bd = document.getElementById('mobile-sidebar-backdrop');
+      if (!sb || !bd) return;
       if (open) {
         sb.classList.remove('-translate-x-full');
         bd.classList.remove('hidden');
@@ -3047,6 +3008,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         document.getElementById('topbar-title').textContent = active.title;
       }
 
+      // Sidebar otomatis tersembunyi setelah memilih laman
       toggleMobileSidebar(false);
       refreshAllViews();
     }
@@ -3118,7 +3080,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function renderDashboardCharts() {
       if (typeof window.Chart === 'undefined') return;
 
-      // Grafik 1: Sebaran 6 Program Masjid Binaan
       const progCanvas = document.getElementById('chart-masjid-program');
       if (progCanvas) {
         chartMasjidProgram = destroyChartSafely(chartMasjidProgram);
@@ -3152,7 +3113,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         });
       }
 
-      // Grafik 2: Status Kelembagaan DPC
       const statusCanvas = document.getElementById('chart-dpc-status');
       if (statusCanvas) {
         chartDpcStatus = destroyChartSafely(chartDpcStatus);
@@ -3181,7 +3141,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         });
       }
 
-      // Grafik 3: Masjid Binaan (otomatis) & KKI Binaan per DPC
       const dpcMasjidCanvas = document.getElementById('chart-dpc-masjid');
       if (dpcMasjidCanvas) {
         chartDpcMasjid = destroyChartSafely(chartDpcMasjid);
@@ -3229,8 +3188,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     };
 
     let extKaderSupabaseClient = null;
-    let extKaderRealtimeChannel = null;
-    let extKaderSyncTimer = null;
+    let extKaderPollingInterval = null;
 
     function getExternalKaderConfig() {
       return {
@@ -3385,7 +3343,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
         const timeLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         updateMasterKaderStatusLabel(
-          `Real-Time Aktif • DPD Pasangkayu (${kaderMasterList.length} kader • Sinkron ${timeLabel})`,
+          `Auto-Sync Aktif • DPD Pasangkayu (${kaderMasterList.length} kader • Sinkron ${timeLabel})`,
           true
         );
 
@@ -3404,53 +3362,20 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function initExternalKaderRealtime() {
+      // Menggunakan HTTP REST polling berkala (tanpa WebSocket) agar kompatibel dengan sandbox Canvas
+      if (extKaderPollingInterval) {
+        clearInterval(extKaderPollingInterval);
+        extKaderPollingInterval = null;
+      }
+
       const cfg = getExternalKaderConfig();
-      if (!cfg.sbUrl || !cfg.sbKey || !window.supabase) return;
+      if (!cfg.sbUrl && !cfg.jsonUrl) return;
 
-      if (!extKaderSupabaseClient || extKaderSupabaseClient.supabaseUrl !== cfg.sbUrl) {
-        extKaderSupabaseClient = window.supabase.createClient(cfg.sbUrl, cfg.sbKey, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
-      }
-
-      if (extKaderRealtimeChannel) {
-        try {
-          extKaderSupabaseClient.removeChannel(extKaderRealtimeChannel);
-        } catch (_e) {}
-        extKaderRealtimeChannel = null;
-      }
-
-      extKaderRealtimeChannel = extKaderSupabaseClient
-        .channel('sidak-pasangkayu-kader-live')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'data_utama' },
-          (payloadEvent) => {
-            const newRow = payloadEvent.new || {};
-            const oldRow = payloadEvent.old || {};
-            const isKaderChange =
-              newRow.tipe_data === 'kader' ||
-              oldRow.tipe_data === 'kader' ||
-              String(newRow.id || oldRow.id || '').startsWith('KDR-');
-
-            if (!isKaderChange) return;
-
-            clearTimeout(extKaderSyncTimer);
-            extKaderSyncTimer = setTimeout(async () => {
-              await pullExternalKaderNow(true);
-              showToast('Data kader DPD Pasangkayu otomatis diperbarui dari SIKAD.', 'success');
-            }, 400);
-          }
-        )
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            const timeLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            updateMasterKaderStatusLabel(
-              `Real-Time Terhubung • DPD Pasangkayu (${kaderMasterList.length} kader • ${timeLabel})`,
-              true
-            );
-          }
-        });
+      extKaderPollingInterval = setInterval(() => {
+        if (document.visibilityState === 'visible' && localStorage.getItem(SIDAK_KEYS.SESSION)) {
+          pullExternalKaderNow(true);
+        }
+      }, 45000);
     }
 
     async function clearExternalKaderData() {
@@ -3528,7 +3453,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (boxEl) boxEl.classList.add('hidden');
     }
 
-    // --- Tab 1: Sahabat Dakwah ---
     function renderGsdSahabatTable() {
       document.getElementById('badge-count-sahabat').textContent = sahabatDakwahList.length;
       const tbody = document.getElementById('gsd-sahabat-tbody');
@@ -3632,7 +3556,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       refreshAllViews();
     }
 
-    // --- Tab 2: Mitra Dakwah ---
     function renderGsdMitraTable() {
       document.getElementById('badge-count-mitra').textContent = mitraDakwahList.length;
       const tbody = document.getElementById('gsd-mitra-tbody');
@@ -3773,7 +3696,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
     }
 
-    // --- Fitur Tambah Massal (Template Excel) & Unduh Data GSD ---
     function openGsdBulkModal(tab) {
       gsdBulkActiveTab = tab;
       gsdBulkParsedRows = [];
@@ -4324,7 +4246,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             <p class="text-xs text-slate-600">${escapeHtml(rec.alamat || 'Alamat belum dilengkapi di jadwal khutbah')}</p>
             ${rec.latest_tanggal ? `
               <p class="text-[11px] text-slate-500">
-                Terakhir: <strong class="text-slate-700">Jumat, ${escapeHtml(formatTanggalJumatId(rec.latest_tanggal))}</strong>
+                Terakhir: <strong class="text-slate-700">${escapeHtml(formatTanggalJumatId(rec.latest_tanggal))}</strong>
                 ${rec.latest_khatib ? `• ${escapeHtml(rec.latest_khatib)}` : ''}
               </p>
             ` : ''}
@@ -4697,44 +4619,41 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         : 'bg-sky-emerald-gradient';
 
       const checklistPills = evalData.items.map(req => `
-        <div class="flex items-start gap-2 p-2.5 rounded-xl border text-xs ${
+        <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] ${
           req.done
-            ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950'
+            ? 'bg-emerald-50/85 border-emerald-300 text-emerald-950'
             : 'bg-slate-50 border-slate-200 text-slate-500'
         }">
-          <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 mt-0.5 ${
+          <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-extrabold shrink-0 ${
             req.done ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-white'
           }">
             ${req.done ? '✓' : '•'}
           </span>
           <div class="min-w-0">
-            <span class="font-extrabold block leading-tight">${escapeHtml(req.label)}</span>
-            <span class="text-[11px] opacity-80 block truncate mt-0.5">${escapeHtml(req.detail)}</span>
+            <span class="font-extrabold block leading-tight truncate">${escapeHtml(req.label)}</span>
+            <span class="text-[10px] opacity-80 block truncate">${escapeHtml(req.detail)}</span>
           </div>
         </div>
       `).join('');
 
       return `
-        <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-50/70 to-emerald-50/70 border border-sky-200/80 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Progres Pemenuhan 6 Syarat Mutlak DPC</span>
-              <p class="text-[11px] text-slate-600">Masjid Binaan & Taklim terhitung otomatis dari laman Masjid Binaan</p>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold tabular-nums ${
+        <div class="p-3 rounded-xl bg-gradient-to-br from-sky-50/70 to-emerald-50/70 border border-sky-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Progres 6 Syarat Mutlak</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
               evalData.completedCount === 6
                 ? 'bg-emerald-600 text-white'
                 : 'bg-white text-sky-900 border border-sky-200'
             }">
-              ${evalData.completedCount} / 6 Syarat (${evalData.pct}%)
+              ${evalData.completedCount}/6 (${evalData.pct}%)
             </span>
           </div>
 
-          <div class="w-full h-2.5 rounded-full bg-white border border-sky-200 overflow-hidden">
+          <div class="w-full h-2 rounded-full bg-white border border-sky-200 overflow-hidden">
             <div class="h-full rounded-full transition-all duration-300 ${barColorClass}" style="width: ${evalData.pct}%;"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             ${checklistPills}
           </div>
         </div>
@@ -4778,26 +4697,26 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const sixProgressHtml = renderDpcSixProgressHtml(evalData);
         const hasKetua = Boolean(String(dpc.ketua_dpc || '').trim());
 
-        let cardFrameClass = 'border-2 border-amber-300/90 border-l-8 border-l-amber-500';
-        let headerStripClass = 'bg-gradient-to-r from-amber-50 via-amber-100/60 to-white border-b border-amber-200';
+        let cardFrameClass = 'border border-amber-300 border-l-4 border-l-amber-500';
+        let headerStripClass = 'bg-gradient-to-r from-amber-50 via-amber-100/50 to-white border-b border-amber-200';
         let indexBadgeClass = 'bg-amber-500 text-white';
-        let statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Status: Penjajakan</span>`;
+        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Penjajakan</span>`;
 
         if (dpc.status === 'Eksis') {
-          cardFrameClass = 'border-2 border-sky-300/90 border-l-8 border-l-sky-600';
-          headerStripClass = 'bg-gradient-to-r from-sky-50 via-sky-100/60 to-white border-b border-sky-200';
+          cardFrameClass = 'border border-sky-300 border-l-4 border-l-sky-600';
+          headerStripClass = 'bg-gradient-to-r from-sky-50 via-sky-100/50 to-white border-b border-sky-200';
           indexBadgeClass = 'bg-sky-600 text-white';
-          statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300">Status: Eksis</span>`;
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">Eksis</span>`;
         } else if (dpc.status === 'Mandiri') {
-          cardFrameClass = 'border-2 border-emerald-300/90 border-l-8 border-l-emerald-600';
-          headerStripClass = 'bg-gradient-to-r from-emerald-50 via-teal-50/80 to-white border-b border-emerald-200';
+          cardFrameClass = 'border border-emerald-300 border-l-4 border-l-emerald-600';
+          headerStripClass = 'bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border-b border-emerald-200';
           indexBadgeClass = 'bg-emerald-600 text-white';
-          statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-400">Status: Mandiri</span>`;
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-400">Mandiri</span>`;
         }
 
         const readyMandiriBanner = (dpc.status !== 'Mandiri' && evalData.canPromoteToMandiri)
-          ? `<div class="p-3.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2">
-              <span>🎉 Rekomendasi Sistem: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi ke-6 syarat mutlak dan Siap Naik Status ke Mandiri!</span>
+          ? `<div class="p-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] font-extrabold">
+              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" memenuhi ke-6 syarat dan Siap Naik Status ke Mandiri!
              </div>`
           : '';
 
@@ -4808,29 +4727,32 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const logsRows = logs.length > 0
             ? logs.map((l) => `
                 <tr class="border-t border-slate-100">
-                  <td class="py-2.5 px-3 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(l.tanggal || '-')}</td>
-                  <td class="py-2.5 px-3 font-bold text-slate-900 text-xs">${escapeHtml(l.aktivitas || '-')}</td>
-                  <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(l.hasil || '-')}</td>
+                  <td class="py-1.5 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(l.tanggal || '-')}</td>
+                  <td class="py-1.5 px-2.5 font-bold text-slate-900 text-[11px]">${escapeHtml(l.aktivitas || '-')}</td>
+                  <td class="py-1.5 px-2.5 font-semibold text-sky-800 text-[11px] whitespace-nowrap">${escapeHtml(l.pic || '-')}</td>
+                  <td class="py-1.5 px-2.5 text-[11px] text-slate-600">${escapeHtml(l.hasil || '-')}</td>
                 </tr>
               `).join('')
-            : `<tr><td colspan="3" class="py-4 px-3 text-center text-xs text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
+            : `<tr><td colspan="4" class="py-3 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
 
           conditionalSectionHtml = `
-            <div class="space-y-4 pt-2">
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Log Aktivitas Penjajakan</h4>
-                  <button type="button" onclick="openDpcLogModal('${escapeHtml(dpc.id)}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-2xs cursor-pointer">
+            <div class="space-y-3 pt-1">
+              <!-- Daftar Log Aktivitas Penjajakan -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Log Aktivitas Penjajakan</h4>
+                  <button type="button" onclick="openDpcLogModal('${escapeHtml(dpc.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold shadow-2xs cursor-pointer">
                     + Tambah Log Penjajakan
                   </button>
                 </div>
-                <div class="border border-amber-200/80 rounded-xl overflow-hidden">
+                <div class="border border-amber-200/80 rounded-xl overflow-x-auto max-h-40 overflow-y-auto">
                   <table class="w-full text-left border-collapse">
-                    <thead>
-                      <tr class="bg-amber-50 text-amber-900 text-[11px] font-bold uppercase">
-                        <th class="py-2 px-3 w-28">Tanggal</th>
-                        <th class="py-2 px-3">Aktivitas Penjajakan</th>
-                        <th class="py-2 px-3">Keterangan Hasil</th>
+                    <thead class="sticky top-0">
+                      <tr class="bg-amber-50 text-amber-900 text-[10px] font-bold uppercase">
+                        <th class="py-1.5 px-2.5 whitespace-nowrap">Tanggal</th>
+                        <th class="py-1.5 px-2.5">Aktivitas</th>
+                        <th class="py-1.5 px-2.5 whitespace-nowrap">PIC / PJ</th>
+                        <th class="py-1.5 px-2.5">Hasil</th>
                       </tr>
                     </thead>
                     <tbody>${logsRows}</tbody>
@@ -4838,47 +4760,45 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 </div>
               </div>
 
-              <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200 space-y-3">
-                <div>
-                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Syarat Alih Status ke Eksis</h4>
-                  <p class="text-[11px] text-slate-600">Alih status dari Penjajakan ke Eksis baru dapat dilakukan apabila <strong>SK Pengurus</strong> dan <strong>Alamat Markaz DPC</strong> sudah terisi.</p>
-                </div>
+              <!-- Pengisian Syarat Alih Status ke Eksis -->
+              <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
+                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Syarat Alih Status ke Eksis</h4>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor / Unggahan SK Pengurus <span class="text-rose-500">*</span></label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nomor / Unggahan SK Pengurus <span class="text-rose-500">*</span></label>
                     <input
                       type="text"
                       value="${escapeHtml(dpc.sk_pengurus || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)"
                       placeholder="Contoh: SK-025/DPD-WI-PKY/2026"
-                      class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Alamat Markaz DPC <span class="text-rose-500">*</span></label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Alamat Markaz DPC <span class="text-rose-500">*</span></label>
                     <input
                       type="text"
                       value="${escapeHtml(dpc.alamat_markaz || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)"
                       placeholder="Alamat sekretariat / markaz DPC"
-                      class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-sky-200/70">
-                  <span class="text-[11px] font-semibold ${evalData.canPromoteToEksis ? 'text-emerald-700' : 'text-amber-700'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
+                  <span class="text-[10px] font-semibold ${evalData.canPromoteToEksis ? 'text-emerald-700' : 'text-amber-700'}">
                     ${evalData.canPromoteToEksis
-                      ? '✓ Syarat SK Pengurus & Markaz DPC terpenuhi.'
-                      : '⚠ Lengkapi SK Pengurus dan Alamat Markaz DPC untuk membuka tombol Naik Status ke Eksis.'}
+                      ? '✓ SK Pengurus & Markaz DPC lengkap.'
+                      : '⚠ Isi SK Pengurus & Markaz untuk naik status.'}
                   </span>
 
                   <button
                     type="button"
                     onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', 'Eksis')"
                     ${evalData.canPromoteToEksis ? '' : 'disabled'}
-                    class="px-4 py-2 rounded-xl bg-sky-emerald-gradient disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs cursor-pointer"
+                    class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
                   >
                     Alih Status ke Eksis &rarr;
                   </button>
@@ -4888,68 +4808,65 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           `;
         } else if (dpc.status === 'Eksis') {
           conditionalSectionHtml = `
-            <div class="space-y-4 pt-2">
-              <div class="p-4 rounded-2xl bg-white border border-sky-200 space-y-3">
-                <div>
-                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Formulir & Checklist Kelengkapan DPC Eksis</h4>
-                  <p class="text-[11px] text-slate-600">Lengkapi SK Pengurus, Alamat Markaz, Masjid Markaz, dan jumlah KKI Binaan. Alih status ke Mandiri terbuka otomatis setelah ke-6 syarat terpenuhi.</p>
-                </div>
+            <div class="pt-1">
+              <div class="p-3 rounded-xl bg-white border border-sky-200 space-y-2.5">
+                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Kelengkapan DPC Eksis</h4>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nomor / Dokumen SK Pengurus</label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nomor / Dokumen SK Pengurus</label>
                     <input
                       type="text"
                       value="${escapeHtml(dpc.sk_pengurus || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)"
                       placeholder="Nomor SK Pengurus DPC"
-                      class="w-full px-3 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Alamat Sekretariat / Markaz DPC</label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Alamat Sekretariat / Markaz DPC</label>
                     <input
                       type="text"
                       value="${escapeHtml(dpc.alamat_markaz || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)"
                       placeholder="Alamat lengkap Markaz DPC"
-                      class="w-full px-3 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Masjid Markaz</label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nama Masjid Markaz</label>
                     <input
                       type="text"
                       value="${escapeHtml(dpc.masjid_markaz || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)"
                       placeholder="Nama Masjid Markaz DPC"
-                      class="w-full px-3 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Jumlah KKI Binaan</label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Jumlah KKI Binaan</label>
                     <input
                       type="number"
                       min="0"
                       value="${Number(dpc.kki_binaan_count) || 0}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)"
-                      class="w-full px-3 py-2 bg-sky-50/40 border border-sky-200 rounded-xl text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                  <span class="text-[11px] font-semibold ${evalData.canPromoteToMandiri ? 'text-emerald-700' : 'text-slate-500'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                  <span class="text-[10px] font-semibold ${evalData.canPromoteToMandiri ? 'text-emerald-700' : 'text-slate-500'}">
                     ${evalData.canPromoteToMandiri
-                      ? '✓ Ke-6 syarat mutlak telah terpenuhi! Siap naik status ke Mandiri.'
-                      : `Terpenuhi ${evalData.completedCount}/6 syarat. Lengkapi seluruh 6 syarat untuk naik ke Mandiri.`}
+                      ? '✓ Ke-6 syarat terpenuhi!'
+                      : `Terpenuhi ${evalData.completedCount}/6 syarat.`}
                   </span>
 
                   <button
                     type="button"
                     onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', 'Mandiri')"
                     ${evalData.canPromoteToMandiri ? '' : 'disabled'}
-                    class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-extrabold shadow-xs cursor-pointer"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
                   >
                     Alih Status ke Mandiri &rarr;
                   </button>
@@ -4959,23 +4876,23 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           `;
         } else {
           conditionalSectionHtml = `
-            <div class="pt-2">
-              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="pt-1">
+              <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <div>
                   <span class="text-[10px] font-bold uppercase text-emerald-800 block">SK Pengurus</span>
-                  <input type="text" value="${escapeHtml(dpc.sk_pengurus || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)" class="mt-1 w-full px-2.5 py-1.5 bg-white border border-emerald-200 rounded-lg font-bold text-slate-900" />
+                  <input type="text" value="${escapeHtml(dpc.sk_pengurus || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
                 </div>
                 <div>
                   <span class="text-[10px] font-bold uppercase text-emerald-800 block">Sekretariat / Markaz</span>
-                  <input type="text" value="${escapeHtml(dpc.alamat_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)" class="mt-1 w-full px-2.5 py-1.5 bg-white border border-emerald-200 rounded-lg font-bold text-slate-900" />
+                  <input type="text" value="${escapeHtml(dpc.alamat_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
                 </div>
                 <div>
                   <span class="text-[10px] font-bold uppercase text-emerald-800 block">Masjid Markaz</span>
-                  <input type="text" value="${escapeHtml(dpc.masjid_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)" class="mt-1 w-full px-2.5 py-1.5 bg-white border border-emerald-200 rounded-lg font-bold text-slate-900" />
+                  <input type="text" value="${escapeHtml(dpc.masjid_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
                 </div>
                 <div>
                   <span class="text-[10px] font-bold uppercase text-emerald-800 block">KKI Binaan</span>
-                  <input type="number" min="0" value="${Number(dpc.kki_binaan_count) || 0}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)" class="mt-1 w-full px-2.5 py-1.5 bg-white border border-emerald-200 rounded-lg font-bold text-slate-900" />
+                  <input type="number" min="0" value="${Number(dpc.kki_binaan_count) || 0}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
                 </div>
               </div>
             </div>
@@ -4983,26 +4900,26 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
 
         return `
-          <article class="bg-white rounded-2xl shadow-md overflow-hidden transition-all ${cardFrameClass}">
-            <!-- Header Berwarna Pembeda Setiap DPC -->
-            <div class="px-5 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 ${headerStripClass}">
-              <div class="flex items-start gap-3 flex-1 min-w-0">
-                <span class="px-2.5 py-1 rounded-xl font-mono text-xs font-extrabold shadow-2xs shrink-0 mt-0.5 ${indexBadgeClass}">
-                  DPC #${String(idx + 1).padStart(2, '0')}
+          <article class="bg-white rounded-xl shadow-xs overflow-hidden transition-all ${cardFrameClass}">
+            <!-- Header Kompak DPC -->
+            <div class="px-4 py-3 flex items-start justify-between gap-2 ${headerStripClass}">
+              <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                <span class="px-2 py-0.5 rounded-lg font-mono text-[11px] font-extrabold shadow-2xs shrink-0 mt-0.5 ${indexBadgeClass}">
+                  #${String(idx + 1).padStart(2, '0')}
                 </span>
                 <div class="flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">${escapeHtml(dpc.nama_dpc)}</h3>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="text-base font-extrabold text-slate-900 tracking-tight truncate">${escapeHtml(dpc.nama_dpc)}</h3>
                     ${statusBadge}
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-white text-sky-900 border border-sky-200 shadow-2xs tabular-nums">
-                      🕌 ${evalData.autoMetrics.totalMasjid} Masjid Binaan (Otomatis)
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white text-sky-900 border border-sky-200 tabular-nums">
+                      🕌 ${evalData.autoMetrics.totalMasjid} Masjid
                     </span>
                   </div>
 
-                  <!-- Input Langsung Ketua DPC (Bisa Ditambahkan / Diubah Kapan Saja) -->
-                  <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                    <label for="ketua-dpc-input-${escapeHtml(dpc.id)}" class="text-xs font-bold text-slate-700 shrink-0">
-                      Ketua DPC:
+                  <!-- Input Ringkas Ketua DPC -->
+                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    <label for="ketua-dpc-input-${escapeHtml(dpc.id)}" class="text-[11px] font-bold text-slate-700 shrink-0">
+                      Ketua:
                     </label>
                     <input
                       type="text"
@@ -5010,48 +4927,38 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                       value="${escapeHtml(dpc.ketua_dpc || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'ketua_dpc', this.value.trim())"
                       onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-                      placeholder="Belum diisi — ketik nama Ketua DPC di sini..."
-                      class="w-full sm:w-72 px-3 py-1.5 bg-white/95 hover:bg-white focus:bg-white border border-slate-300 focus:border-sky-500 rounded-xl text-xs font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"
+                      placeholder="Belum diisi — ketik Ketua DPC..."
+                      class="flex-1 min-w-[150px] px-2.5 py-1 bg-white/95 hover:bg-white focus:bg-white border border-slate-300 focus:border-sky-500 rounded-lg text-xs font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
                     />
                     <button
                       type="button"
                       onclick="saveDpcKetuaButton('${escapeHtml(dpc.id)}')"
-                      class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-2xs transition-colors cursor-pointer"
+                      class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
                     >
-                      Simpan Ketua
+                      Simpan
                     </button>
                     ${hasKetua
-                      ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold">✓ Terisi</span>`
-                      : `<span class="px-2 py-0.5 rounded-md bg-white/80 text-slate-500 border border-slate-200 text-[10px] font-semibold">Dapat ditambahkan nanti</span>`
+                      ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold">✓</span>`
+                      : ''
                     }
                   </div>
                 </div>
               </div>
 
-              <button type="button" onclick="confirmDeleteDpc('${escapeHtml(dpc.id)}')" class="self-start lg:self-center px-3 py-1.5 rounded-xl bg-white hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold transition-colors cursor-pointer shrink-0">
-                Hapus DPC
+              <button type="button" onclick="confirmDeleteDpc('${escapeHtml(dpc.id)}')" title="Hapus DPC" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer shrink-0">
+                Hapus
               </button>
             </div>
 
-            <!-- Isi Kartu DPC -->
-            <div class="p-5 sm:p-6 space-y-4">
+            <!-- Isi Kartu DPC Kompak -->
+            <div class="p-3.5 sm:p-4 space-y-3">
               ${readyMandiriBanner}
-
-              <!-- Progres 6 Syarat Selalu Muncul di Penjajakan, Eksis, dan Mandiri -->
               ${sixProgressHtml}
-
-              <!-- Conditional Rendering Sesuai Status -->
               ${conditionalSectionHtml}
             </div>
           </article>
         `;
       }).join('');
-    }
-
-    function saveDpcKetuaButton(dpcId) {
-      const inputEl = document.getElementById(`ketua-dpc-input-${dpcId}`);
-      if (!inputEl) return;
-      updateDpcField(dpcId, 'ketua_dpc', inputEl.value.trim());
     }
 
     function openAddDpcModal() {
@@ -5146,6 +5053,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('dpc-log-target-id').value = dpc.id;
       document.getElementById('dpc-log-tanggal').value = new Date().toISOString().slice(0, 10);
       document.getElementById('dpc-log-modal-sub').textContent = `Catatan lapangan untuk ${dpc.nama_dpc}`;
+
+      const picDatalist = document.getElementById('dpc-log-pic-datalist');
+      if (picDatalist) {
+        const names = new Set();
+        if (dpc.ketua_dpc) names.add(dpc.ketua_dpc);
+        kaderMasterList.forEach(k => {
+          if (k.nama_lengkap) names.add(k.nama_lengkap);
+        });
+        picDatalist.innerHTML = Array.from(names)
+          .map(n => `<option value="${escapeHtml(n)}"></option>`)
+          .join('');
+      }
+      if (dpc.ketua_dpc) {
+        document.getElementById('dpc-log-pic').value = dpc.ketua_dpc;
+      }
+
       document.getElementById('modal-dpc-log').classList.remove('hidden');
     }
 
@@ -5158,15 +5081,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const dpcId = document.getElementById('dpc-log-target-id').value;
       const tanggal = document.getElementById('dpc-log-tanggal').value;
       const aktivitas = document.getElementById('dpc-log-aktivitas').value.trim();
+      const pic = document.getElementById('dpc-log-pic').value.trim();
       const hasil = document.getElementById('dpc-log-hasil').value.trim();
 
       const idx = dpcList.findIndex(d => d.id === dpcId);
-      if (idx === -1 || !tanggal || !aktivitas || !hasil) return;
+      if (idx === -1 || !tanggal || !aktivitas || !pic || !hasil) return;
 
       const currentLogs = Array.isArray(dpcList[idx].logs_penjajakan) ? dpcList[idx].logs_penjajakan : [];
       dpcList[idx] = {
         ...dpcList[idx],
-        logs_penjajakan: [{ tanggal, aktivitas, hasil }, ...currentLogs]
+        logs_penjajakan: [{ tanggal, aktivitas, pic, hasil }, ...currentLogs]
       };
 
       await persistAndDualSync();
@@ -5193,7 +5117,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
-    // 12. LAMAN KHUTBAH JUMAT (KALENDER PEKANAN & IMPORT MASSAL EXCEL)
+    // 12A. LAMAN KHUTBAH JUMAT (KALENDER PEKANAN & IMPORT MASSAL EXCEL)
     // =========================================================================
     const BULAN_ID_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
@@ -5352,10 +5276,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
       }
 
-      const existingMasjidNames = new Set(
-        masjidBinaanList.map(m => String(m.nama_masjid || '').trim().toLowerCase()).filter(Boolean)
-      );
-
       const filtered = khutbahJumatList
         .filter(item => {
           const itemFriday = item.tanggal ? getFridayOfWeek(new Date(item.tanggal + 'T00:00:00')) : '';
@@ -5375,14 +5295,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return;
       }
 
+      const registeredNamesLower = new Set(
+        masjidBinaanList.map(m => String(m.nama_masjid || '').trim().toLowerCase()).filter(Boolean)
+      );
+
       emptyEl.classList.add('hidden');
       tbody.innerHTML = filtered.map((item, idx) => {
-        const isRegisteredBinaan = existingMasjidNames.has(String(item.nama_masjid || '').trim().toLowerCase());
-        const recTag = !isRegisteredBinaan
-          ? `<button type="button" onclick="navigateTo('masjid')" title="Klik untuk melihat rekomendasi di laman Masjid Binaan" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 mt-1 ml-1 cursor-pointer">
-              💡 Rekomendasi Binaan
-             </button>`
-          : '';
+        const isRegisteredBinaan = registeredNamesLower.has(String(item.nama_masjid || '').trim().toLowerCase());
+        const binaanStatusBadge = isRegisteredBinaan
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 mt-1">✓ Masjid Binaan</span>`
+          : `<button type="button" onclick="navigateTo('masjid')" title="Klik untuk menetapkan sebagai Masjid Binaan" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 mt-1 cursor-pointer">💡 Rekomendasi Binaan</button>`;
 
         const gmapsHtml = item.gmaps
           ? `<a href="${escapeHtml(item.gmaps)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold">
@@ -5395,11 +5317,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
             <td class="py-3.5 px-4">
               <div class="font-extrabold text-slate-900">${escapeHtml(item.nama_masjid)}</div>
-              <div class="flex flex-wrap items-center">
+              <div class="flex flex-wrap items-center gap-1">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 mt-1">
                   ${escapeHtml(item.wilayah_dpc || '-')}
                 </span>
-                ${recTag}
+                ${binaanStatusBadge}
               </div>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
@@ -5488,24 +5410,23 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
 
       if (kaderMasterList.length === 0) {
-        boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-[11px] text-slate-500 italic">Direktori Kader di laman Master masih kosong. Silakan tarik data kader atau ketik nama khatib secara manual.</div>`;
+        boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-[11px] text-slate-500 italic">Direktori Kader di laman Master belum terisi. Silakan ketik nama khatib secara manual.</div>`;
         boxEl.classList.remove('hidden');
         return;
       }
 
       const matches = kaderMasterList.filter(k =>
         (k.nama_lengkap || '').toLowerCase().includes(q) ||
-        (k.id_kader || '').toLowerCase().includes(q) ||
-        (k.dpc || '').toLowerCase().includes(q)
+        (k.id_kader || '').toLowerCase().includes(q)
       ).slice(0, 10);
 
       if (matches.length === 0) {
-        boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-[11px] text-slate-500 italic">Nama kader tidak ditemukan di Master — Direktori Kader.</div>`;
+        boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-[11px] text-slate-500 italic">Nama kader tidak ditemukan pada Master — Direktori Kader.</div>`;
       } else {
         boxEl.innerHTML = matches.map(k => `
           <button type="button" onclick="selectKhutbahKhatibSuggestion('${escapeHtml(k.nama_lengkap)}')" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 transition-colors cursor-pointer">
             <span class="text-xs font-extrabold text-sky-900 block">${escapeHtml(k.nama_lengkap)}</span>
-            <span class="text-[10px] text-slate-500">${escapeHtml(k.id_kader || '-')} • ${escapeHtml(k.marhalah || '-')} • ${escapeHtml(k.dpc || '-')}</span>
+            <span class="text-[10px] text-slate-500">${escapeHtml(k.id_kader || '-')} • ${escapeHtml(k.marhalah || '-')} • ${escapeHtml(k.dpc || k.dpd || '-')}</span>
           </button>
         `).join('');
       }
@@ -5534,7 +5455,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         document.getElementById('khutbah-tanggal').value = item.tanggal;
         document.getElementById('khutbah-khatib-utama').value = item.khatib_utama;
         document.getElementById('khutbah-khatib-pengganti').value = item.khatib_pengganti || '';
-        document.getElementById('khutbah-alamat').value = item.alamat || '';
+        document.getElementById('khutbah-alamat').value = item.alamat === '-' ? '' : (item.alamat || '');
         document.getElementById('khutbah-gmaps').value = item.gmaps || '';
         handleKhutbahMasjidInputChange();
       } else {
@@ -5548,6 +5469,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function closeKhutbahFormModal() {
+      document.getElementById('khutbah-khatib-suggest')?.classList.add('hidden');
       document.getElementById('modal-khutbah-form').classList.add('hidden');
     }
 
@@ -5580,7 +5502,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         tanggal: fridayIso,
         khatib_utama: khatibUtama,
         khatib_pengganti: khatibPengganti,
-        alamat: alamat || (matchedMasjid ? matchedMasjid.alamat : '') || '',
+        alamat: alamat || (matchedMasjid ? matchedMasjid.alamat : '') || '-',
         gmaps: gmaps || (matchedMasjid ? matchedMasjid.gmaps : '') || ''
       };
 
@@ -5602,6 +5524,18 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       refreshAllViews();
     }
 
+    async function deleteRecordFromSupabase(recordId) {
+      if (!sidakSupabaseClient || !recordId) return;
+      try {
+        await sidakSupabaseClient
+          .from(SIDAK_SUPABASE_TABLE)
+          .delete()
+          .eq('id', recordId);
+      } catch (err) {
+        console.warn('Gagal menghapus baris di Supabase SIDAK:', err);
+      }
+    }
+
     function confirmDeleteKhutbah(id) {
       openConfirmModal({
         title: 'Hapus Jadwal Khutbah Jumat',
@@ -5617,7 +5551,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
     }
 
-    // --- Import Massal & Ekspor Excel Jadwal Khutbah Jumat ---
     function openKhutbahBulkModal() {
       khutbahBulkParsedRows = [];
       document.getElementById('khutbah-bulk-file-input').value = '';
@@ -5650,7 +5583,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         'Tanggal Jumat (YYYY-MM-DD)': CURRENT_WEEK_FRIDAY_ISO,
         'Nama Khatib Terjadwal': 'Ust. Irfan Hakim, S.Sos.I.',
         'Khatib Pengganti': 'Ust. Muhammad Yusuf, S.Pd.I.',
-        'Alamat Masjid': sampleMasjid.alamat || '',
+        'Alamat Masjid': sampleMasjid.alamat,
         'Link GMaps': sampleMasjid.gmaps || ''
       }];
       const ws = XLSX.utils.json_to_sheet(sampleRows);
@@ -5660,7 +5593,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const refMasjid = masjidBinaanList.map(m => ({
         'Nama Masjid Binaan': m.nama_masjid,
         'Wilayah DPC': m.wilayah_dpc,
-        'Alamat': m.alamat || '-',
+        'Alamat': m.alamat,
         'GMaps': m.gmaps || '-'
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(refMasjid), 'Referensi_Masjid_Binaan');
@@ -5728,8 +5661,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
               tanggal: fridayIso,
               khatib_utama: khatibUtama,
               khatib_pengganti: khatibPengganti,
-              alamat: alamatRaw || (matchedMasjid ? matchedMasjid.alamat : '') || '',
-              gmaps: gmapsRaw || (matchedMasjid ? matchedMasjid.gmaps : '') || ''
+              alamat: alamatRaw || (matchedMasjid ? matchedMasjid.alamat : '-'),
+              gmaps: gmapsRaw || (matchedMasjid ? matchedMasjid.gmaps : '')
             };
 
             return { rowNum: idx + 2, valid, payload };
@@ -5800,32 +5733,82 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
-    // 12B. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI 1080x1080)
+    // 12B. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG MULTI-UKURAN & TATA LETAK)
     // =========================================================================
+    const BULAN_ID_FULL_LIST = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
     let khutbahJpgCurrentSlide = 0;
-    let cachedSafeLogoImage = null;
-    const JPG_ITEMS_PER_SLIDE = 8;
+    let cachedFrameLogoImage = null;
+    let frameLogoLoadAttempted = false;
+
+    function formatTanggalLengkapNoDayId(isoDate) {
+      if (!isoDate) return '-';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      const y = parts[0];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      const monthFull = BULAN_ID_FULL_LIST[mIdx] || parts[1];
+      return `${d} ${monthFull} ${y}`;
+    }
+
+    function getJpgItemsPerSlide(height) {
+      if (height >= 1800) return 11;
+      if (height >= 1300) return 9;
+      return 7;
+    }
+
+    function parseSelectedPosterDimensions() {
+      const val = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const parts = val.split('x').map(Number);
+      const width = parts[0] || 1080;
+      const height = parts[1] || 1080;
+      return { width, height };
+    }
+
+    function handleJpgFontScaleChange(val) {
+      const label = document.getElementById('jpg-font-scale-label');
+      if (label) label.textContent = `${val}%`;
+      renderKhutbahJpgCanvas();
+    }
 
     function preloadSafeLogoForCanvas() {
-      if (cachedSafeLogoImage) return;
-      const img = new Image();
-      img.onload = function () {
-        try {
-          const testCanvas = document.createElement('canvas');
-          testCanvas.width = 8;
-          testCanvas.height = 8;
-          const tctx = testCanvas.getContext('2d');
-          tctx.drawImage(img, 0, 0, 8, 8);
-          testCanvas.toDataURL('image/png');
-          cachedSafeLogoImage = img;
-          if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
-            renderKhutbahJpgCanvas();
-          }
-        } catch (_e) {
-          cachedSafeLogoImage = null;
-        }
-      };
-      img.src = 'logo.png';
+      if (cachedFrameLogoImage || frameLogoLoadAttempted) return;
+      frameLogoLoadAttempted = true;
+
+      // Muat logo.png melalui Blob URL terlebih dahulu agar canvas tidak tainted saat toDataURL
+      fetch('logo.png')
+        .then(resp => {
+          if (!resp.ok) throw new Error('Logo fetch failed');
+          return resp.blob();
+        })
+        .then(blob => {
+          const objUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = function () {
+            cachedFrameLogoImage = img;
+            if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
+              renderKhutbahJpgCanvas();
+            }
+          };
+          img.src = objUrl;
+        })
+        .catch(() => {
+          const img = new Image();
+          img.onload = function () {
+            cachedFrameLogoImage = img;
+            if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
+              renderKhutbahJpgCanvas();
+            }
+          };
+          img.onerror = function () {
+            cachedFrameLogoImage = null;
+          };
+          img.src = 'logo.png';
+        });
     }
 
     function getKhutbahActiveItemsForPoster() {
@@ -5855,7 +5838,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const dpcSel = document.getElementById('jpg-poster-dpc-filter');
       if (dpcSel) {
         const dpcNames = dpcList.map(d => d.nama_dpc);
-        dpcSel.innerHTML = `<option value="ALL">Semua Wilayah DPC (Sesuai Jadwal Aktif)</option>` +
+        dpcSel.innerHTML = `<option value="ALL">Semua Wilayah (Sesuai Jadwal Aktif)</option>` +
           dpcNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
       }
 
@@ -5863,9 +5846,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const subInput = document.getElementById('jpg-poster-subtitle');
       if (subInput) {
         if (selectedKhutbahWeeks.length > 0) {
-          subInput.value = [...selectedKhutbahWeeks].sort().map(d => `Jumat, ${formatTanggalJumatId(d)}`).join(' • ');
+          subInput.value = [...selectedKhutbahWeeks].sort().map(d => formatTanggalLengkapNoDayId(d)).join('  •  ');
         } else {
-          subInput.value = `Jumat, ${formatTanggalJumatId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO)}`;
+          subInput.value = formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO);
         }
       }
 
@@ -5883,8 +5866,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function changeKhutbahJpgSlide(delta) {
+      const { height } = parseSelectedPosterDimensions();
+      const itemsPerSlide = getJpgItemsPerSlide(height);
       const items = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(items.length / JPG_ITEMS_PER_SLIDE));
+      const totalSlides = Math.max(1, Math.ceil(items.length / itemsPerSlide));
       khutbahJpgCurrentSlide = (khutbahJpgCurrentSlide + delta + totalSlides) % totalSlides;
       renderKhutbahJpgCanvas();
     }
@@ -5930,9 +5915,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return lines;
     }
 
-    function drawWahdahVectorEmblem(ctx, cx, cy, r) {
+    function drawWahdahOriginalLogoFallback(ctx, cx, cy, r) {
+      // Hanya dipakai apabila file logo.png belum tersedia
       ctx.save();
-      // Lingkaran dasar gradasi langit & hijau Wahdah
       const bgGrad = ctx.createRadialGradient(cx, cy - r * 0.2, r * 0.1, cx, cy, r);
       bgGrad.addColorStop(0, '#e0f2fe');
       bgGrad.addColorStop(0.65, '#bae6fd');
@@ -5946,21 +5931,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.strokeStyle = '#0e859e';
       ctx.stroke();
 
-      // Garis lintang & bujur bola dunia
-      ctx.strokeStyle = 'rgba(14, 133, 158, 0.35)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, r * 0.55, r * 0.95, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - r * 0.92, cy);
-      ctx.lineTo(cx + r * 0.92, cy);
-      ctx.stroke();
-
-      // Menara hijau di tengah
       ctx.fillStyle = '#047857';
       ctx.fillRect(cx - r * 0.11, cy - r * 0.55, r * 0.22, r * 1.15);
-      // Kubah & puncak menara
       ctx.beginPath();
       ctx.moveTo(cx - r * 0.16, cy - r * 0.55);
       ctx.lineTo(cx, cy - r * 0.88);
@@ -5968,35 +5940,38 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.closePath();
       ctx.fill();
 
-      // Pita bawah emas
       ctx.fillStyle = '#dfa217';
       drawCanvasRoundedRect(ctx, cx - r * 0.72, cy + r * 0.55, r * 1.44, r * 0.28, 6);
       ctx.fill();
       ctx.restore();
     }
 
-    function drawSidakFrameTemplate(ctx, size, footerText) {
+    function drawSidakFrameTemplate(ctx, width, height, footerText) {
+      const sx = width / 1080;
+
       // 1. Latar Belakang Putih Keabuan Bertekstur Lipatan Kertas Halus
       ctx.fillStyle = '#f6f7f9';
-      ctx.fillRect(0, 0, size, size);
+      ctx.fillRect(0, 0, width, height);
 
-      const crease1 = ctx.createLinearGradient(0, 180, 920, 860);
+      const crease1 = ctx.createLinearGradient(0, height * 0.16, width * 0.85, height * 0.80);
       crease1.addColorStop(0, 'rgba(255, 255, 255, 0)');
       crease1.addColorStop(0.46, 'rgba(203, 213, 225, 0.30)');
       crease1.addColorStop(0.52, 'rgba(255, 255, 255, 0.85)');
       crease1.addColorStop(1, 'rgba(226, 232, 240, 0.20)');
       ctx.fillStyle = crease1;
-      ctx.fillRect(0, 0, size, size);
+      ctx.fillRect(0, 0, width, height);
 
-      const crease2 = ctx.createLinearGradient(760, 0, 620, 1080);
+      const crease2 = ctx.createLinearGradient(width * 0.70, 0, width * 0.57, height);
       crease2.addColorStop(0, 'rgba(203, 213, 225, 0.24)');
       crease2.addColorStop(0.5, 'rgba(255, 255, 255, 0.75)');
       crease2.addColorStop(1, 'rgba(203, 213, 225, 0.22)');
       ctx.fillStyle = crease2;
-      ctx.fillRect(0, 0, size, size);
+      ctx.fillRect(0, 0, width, height);
 
       // 2. Ornamen Lengkung Pojok Kiri Atas (Merah, Teal, Biru Muda)
       ctx.save();
+      ctx.scale(sx, sx);
+
       ctx.fillStyle = '#d32027';
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -6048,65 +6023,71 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       // 3. Ornamen Lengkung Pojok Kanan Bawah (Emas, Cyan, Teal)
       ctx.save();
+      ctx.translate(width, height);
+      ctx.scale(sx, sx);
+
       ctx.fillStyle = '#dfa217';
       ctx.beginPath();
-      ctx.moveTo(size, size);
-      ctx.lineTo(825, size);
-      ctx.quadraticCurveTo(895, 860, size, 725);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-255, 0);
+      ctx.quadraticCurveTo(-185, -220, 0, -355);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(size, size);
-      ctx.lineTo(862, size);
-      ctx.quadraticCurveTo(925, 895, size, 775);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-218, 0);
+      ctx.quadraticCurveTo(-155, -185, 0, -305);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#2cb7d3';
       ctx.beginPath();
-      ctx.moveTo(size, size);
-      ctx.lineTo(895, size);
-      ctx.quadraticCurveTo(950, 920, size, 815);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-185, 0);
+      ctx.quadraticCurveTo(-130, -160, 0, -265);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(size, size);
-      ctx.lineTo(942, size);
-      ctx.quadraticCurveTo(985, 955, size, 865);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-138, 0);
+      ctx.quadraticCurveTo(-95, -125, 0, -215);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#0e859e';
       ctx.beginPath();
-      ctx.moveTo(size, size);
-      ctx.lineTo(958, size);
-      ctx.quadraticCurveTo(998, 970, size, 885);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-122, 0);
+      ctx.quadraticCurveTo(-82, -110, 0, -195);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(size, size);
-      ctx.lineTo(1012, size);
-      ctx.quadraticCurveTo(1038, 1015, size, 960);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-68, 0);
+      ctx.quadraticCurveTo(-42, -65, 0, -120);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
 
       // 4. Lingkaran Polka-Dot Teal di Kiri Tengah
       ctx.save();
+      const leftDotY = height * 0.33;
+      const leftDotR = 118 * sx;
       ctx.beginPath();
-      ctx.arc(16, 355, 118, 0, Math.PI * 2);
+      ctx.arc(16 * sx, leftDotY, leftDotR, 0, Math.PI * 2);
       ctx.clip();
       ctx.fillStyle = '#0e859e';
-      for (let gx = -110; gx <= 145; gx += 13) {
-        for (let gy = 230; gy <= 480; gy += 13) {
+      const stepL = 13 * sx;
+      for (let gx = -110 * sx; gx <= 145 * sx; gx += stepL) {
+        for (let gy = leftDotY - leftDotR - stepL; gy <= leftDotY + leftDotR + stepL; gy += stepL) {
           ctx.beginPath();
-          ctx.arc(gx, gy, 2.7, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 2.7 * sx, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -6114,125 +6095,147 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       // 5. Lingkaran Polka-Dot Abu Gelap di Kanan Tengah
       ctx.save();
+      const rightDotX = width - 105 * sx;
+      const rightDotY = height * 0.48;
+      const rightDotR = 142 * sx;
       ctx.beginPath();
-      ctx.arc(975, 515, 142, 0, Math.PI * 2);
+      ctx.arc(rightDotX, rightDotY, rightDotR, 0, Math.PI * 2);
       ctx.clip();
       ctx.fillStyle = '#474b4f';
-      for (let gx = 825; gx <= 1125; gx += 16) {
-        for (let gy = 365; gy <= 665; gy += 16) {
+      const stepR = 16 * sx;
+      for (let gx = rightDotX - rightDotR - stepR; gx <= rightDotX + rightDotR + stepR; gx += stepR) {
+        for (let gy = rightDotY - rightDotR - stepR; gy <= rightDotY + rightDotR + stepR; gy += stepR) {
           ctx.beginPath();
-          ctx.arc(gx, gy, 3.3, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 3.3 * sx, 0, Math.PI * 2);
           ctx.fill();
         }
       }
       ctx.restore();
 
-      // 6. Header Kiri: Logo + Dewan Pimpinan Daerah Wahdah Islamiyah Pasangkayu
-      if (cachedSafeLogoImage) {
-        ctx.drawImage(cachedSafeLogoImage, 124, 66, 78, 78);
+      // 6. Header Kiri: Logo Asli Frame + Dewan Pimpinan Daerah Wahdah Islamiyah Pasangkayu
+      ctx.save();
+      ctx.scale(sx, sx);
+
+      if (cachedFrameLogoImage) {
+        ctx.drawImage(cachedFrameLogoImage, 124, 64, 80, 80);
       } else {
-        drawWahdahVectorEmblem(ctx, 163, 105, 38);
+        drawWahdahOriginalLogoFallback(ctx, 164, 104, 38);
       }
 
       ctx.fillStyle = '#0e859e';
       ctx.font = '700 21px Inter, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('Dewan Pimpinan Daerah', 216, 100);
-      ctx.fillText('Wahdah Islamiyah Pasangkayu', 216, 126);
+      ctx.fillText('Dewan Pimpinan Daerah', 218, 99);
+      ctx.fillText('Wahdah Islamiyah Pasangkayu', 218, 125);
 
       // 7. Header Kanan: Segitiga Emas + Departemen Dakwah dan Pengembangan Masjid
       ctx.fillStyle = '#d49a2a';
       ctx.beginPath();
-      ctx.moveTo(640, 86);
-      ctx.lineTo(655, 95);
-      ctx.lineTo(640, 105);
+      ctx.moveTo(640, 85);
+      ctx.lineTo(655, 94);
+      ctx.lineTo(640, 104);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#3f4347';
       ctx.font = '700 19px Inter, system-ui, sans-serif';
-      ctx.fillText('Departemen Dakwah dan', 668, 100);
-      ctx.fillText('Pengembangan Masjid', 668, 124);
+      ctx.fillText('Departemen Dakwah dan', 668, 99);
+      ctx.fillText('Pengembangan Masjid', 668, 123);
+      ctx.restore();
 
       // 8. Footer Media Sosial (Facebook, Twitter, Instagram, YouTube + Teks)
+      ctx.save();
       const cleanFooter = footerText || 'Wahdah Islamiyah Pasangkayu';
-      ctx.font = '600 22px Inter, system-ui, sans-serif';
+      ctx.font = `600 ${Math.round(22 * sx)}px Inter, system-ui, sans-serif`;
       const textWidth = ctx.measureText(cleanFooter).width;
-      const iconsBlockWidth = 148;
+      const iconsBlockWidth = 148 * sx;
       const totalFooterWidth = iconsBlockWidth + textWidth;
-      const startX = (size - totalFooterWidth) / 2;
-      const baseY = 1022;
+      const startX = (width - totalFooterWidth) / 2;
+      const baseY = height - 56 * sx;
 
       ctx.fillStyle = '#138ea8';
       ctx.strokeStyle = '#138ea8';
 
       // Ikon 1: Facebook 'f'
-      ctx.font = '800 26px Inter, system-ui, sans-serif';
-      ctx.fillText('f', startX + 2, baseY + 8);
+      ctx.font = `800 ${Math.round(26 * sx)}px Inter, system-ui, sans-serif`;
+      ctx.fillText('f', startX + 2 * sx, baseY + 8 * sx);
 
-      // Ikon 2: Twitter bird sederhana
-      const twX = startX + 34;
+      // Ikon 2: Twitter bird
+      const twX = startX + 34 * sx;
       ctx.beginPath();
-      ctx.moveTo(twX, baseY + 4);
-      ctx.quadraticCurveTo(twX + 10, baseY + 7, twX + 18, baseY - 4);
-      ctx.quadraticCurveTo(twX + 14, baseY - 2, twX + 11, baseY - 5);
-      ctx.quadraticCurveTo(twX + 6, baseY - 8, twX + 4, baseY - 1);
-      ctx.quadraticCurveTo(twX - 2, baseY - 2, twX - 4, baseY - 5);
-      ctx.quadraticCurveTo(twX - 4, baseY + 1, twX, baseY + 4);
+      ctx.moveTo(twX, baseY + 4 * sx);
+      ctx.quadraticCurveTo(twX + 10 * sx, baseY + 7 * sx, twX + 18 * sx, baseY - 4 * sx);
+      ctx.quadraticCurveTo(twX + 14 * sx, baseY - 2 * sx, twX + 11 * sx, baseY - 5 * sx);
+      ctx.quadraticCurveTo(twX + 6 * sx, baseY - 8 * sx, twX + 4 * sx, baseY - 1 * sx);
+      ctx.quadraticCurveTo(twX - 2 * sx, baseY - 2 * sx, twX - 4 * sx, baseY - 5 * sx);
+      ctx.quadraticCurveTo(twX - 4 * sx, baseY + 1 * sx, twX, baseY + 4 * sx);
       ctx.fill();
 
-      // Ikon 3: Instagram kamera kotak membulat
-      const igX = startX + 66;
-      ctx.lineWidth = 2.2;
-      drawCanvasRoundedRect(ctx, igX, baseY - 12, 24, 24, 6);
+      // Ikon 3: Instagram
+      const igX = startX + 66 * sx;
+      ctx.lineWidth = 2.2 * sx;
+      drawCanvasRoundedRect(ctx, igX, baseY - 12 * sx, 24 * sx, 24 * sx, 6 * sx);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(igX + 12, baseY, 5.5, 0, Math.PI * 2);
+      ctx.arc(igX + 12 * sx, baseY, 5.5 * sx, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(igX + 18.5, baseY - 6.5, 1.4, 0, Math.PI * 2);
+      ctx.arc(igX + 18.5 * sx, baseY - 6.5 * sx, 1.4 * sx, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ikon 4: YouTube play rectangle
-      const ytX = startX + 102;
-      drawCanvasRoundedRect(ctx, ytX, baseY - 10, 28, 20, 5);
+      // Ikon 4: YouTube
+      const ytX = startX + 102 * sx;
+      drawCanvasRoundedRect(ctx, ytX, baseY - 10 * sx, 28 * sx, 20 * sx, 5 * sx);
       ctx.fill();
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(ytX + 11, baseY - 5);
-      ctx.lineTo(ytX + 19, baseY);
-      ctx.lineTo(ytX + 11, baseY + 5);
+      ctx.moveTo(ytX + 11 * sx, baseY - 5 * sx);
+      ctx.lineTo(ytX + 19 * sx, baseY);
+      ctx.lineTo(ytX + 11 * sx, baseY + 5 * sx);
       ctx.closePath();
       ctx.fill();
 
       // Teks Footer
       ctx.fillStyle = '#138ea8';
-      ctx.font = '600 22px Inter, system-ui, sans-serif';
-      ctx.fillText(cleanFooter, startX + iconsBlockWidth, baseY + 7);
+      ctx.font = `600 ${Math.round(22 * sx)}px Inter, system-ui, sans-serif`;
+      ctx.fillText(cleanFooter, startX + iconsBlockWidth, baseY + 7 * sx);
+      ctx.restore();
     }
 
     function renderKhutbahJpgCanvas() {
       const canvas = document.getElementById('khutbah-jpg-canvas');
       if (!canvas) return;
+
+      const { width, height } = parseSelectedPosterDimensions();
+      canvas.width = width;
+      canvas.height = height;
+
+      const dimBadge = document.getElementById('jpg-preview-dimension-badge');
+      if (dimBadge) dimBadge.textContent = `Pratinjau Hasil Ekspor JPG (${width} × ${height} px)`;
+      const dlBtnLabel = document.getElementById('btn-download-jpg-label');
+      if (dlBtnLabel) dlBtnLabel.textContent = `Unduh Poster JPG (${width} × ${height})`;
+
       const ctx = canvas.getContext('2d');
-      const size = 1080;
+      const sx = width / 1080;
+      const fontScale = (Number(document.getElementById('jpg-font-scale')?.value) || 100) / 100;
 
       const posterTitle = (document.getElementById('jpg-poster-title')?.value || 'JADWAL KHUTBAH JUMAT').trim().toUpperCase();
-      const posterSubtitle = (document.getElementById('jpg-poster-subtitle')?.value || '').trim();
-      const showPengganti = Boolean(document.getElementById('jpg-show-pengganti')?.checked);
+      const posterOrgSubtitle = (document.getElementById('jpg-poster-org-subtitle')?.value || 'DPD WAHDAH ISLAMIYAH PASANGKAYU').trim().toUpperCase();
+      const posterDateSubtitle = (document.getElementById('jpg-poster-subtitle')?.value || '').trim();
       const showAlamat = Boolean(document.getElementById('jpg-show-alamat')?.checked);
       const footerText = (document.getElementById('jpg-footer-text')?.value || 'Wahdah Islamiyah Pasangkayu').trim();
 
-      // Gambar Frame Persegi Dasar
-      drawSidakFrameTemplate(ctx, size, footerText);
+      // 1. Gambar Frame Dasar (Logo asli tidak diubah)
+      drawSidakFrameTemplate(ctx, width, height, footerText);
 
       const allItems = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(allItems.length / JPG_ITEMS_PER_SLIDE));
+      const itemsPerSlide = getJpgItemsPerSlide(height);
+      const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       if (khutbahJpgCurrentSlide >= totalSlides) khutbahJpgCurrentSlide = 0;
 
-      const startIdx = khutbahJpgCurrentSlide * JPG_ITEMS_PER_SLIDE;
-      const pageItems = allItems.slice(startIdx, startIdx + JPG_ITEMS_PER_SLIDE);
+      const startIdx = khutbahJpgCurrentSlide * itemsPerSlide;
+      const pageItems = allItems.slice(startIdx, startIdx + itemsPerSlide);
 
       // Update UI pagination modal
       const pagBox = document.getElementById('jpg-pagination-box');
@@ -6249,186 +6252,256 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
       }
 
-      // Banner Judul Utama Poster
-      const pillX = 210;
-      const pillY = 166;
-      const pillW = 660;
-      const pillH = 60;
+      // 2. Judul Utama Megah: JADWAL KHUTBAH JUMAT & Sub Judul: DPD WAHDAH ISLAMIYAH PASANGKAYU
+      const bannerW = 876 * sx;
+      const bannerH = 112 * sx;
+      const bannerX = (width - bannerW) / 2;
+      const bannerY = 160 * sx;
 
       ctx.save();
-      const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
-      pillGrad.addColorStop(0, '#0284c7');
-      pillGrad.addColorStop(0.55, '#0d9488');
-      pillGrad.addColorStop(1, '#059669');
-      ctx.fillStyle = pillGrad;
-      drawCanvasRoundedRect(ctx, pillX, pillY, pillW, pillH, 30);
+      // Bayangan lembut banner utama
+      ctx.shadowColor = 'rgba(2, 132, 199, 0.24)';
+      ctx.shadowBlur = 22 * sx;
+      ctx.shadowOffsetY = 8 * sx;
+
+      const heroGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
+      heroGrad.addColorStop(0, '#0369a1');
+      heroGrad.addColorStop(0.35, '#0284c7');
+      heroGrad.addColorStop(0.70, '#0d9488');
+      heroGrad.addColorStop(1, '#047857');
+      ctx.fillStyle = heroGrad;
+      drawCanvasRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 24 * sx);
       ctx.fill();
 
-      // Aksen garis emas bawah pill judul
+      // Bingkai garis emas mewah ganda
+      ctx.shadowColor = 'transparent';
       ctx.strokeStyle = '#dfa217';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 4 * sx;
       ctx.stroke();
 
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.5 * sx;
+      drawCanvasRoundedRect(ctx, bannerX + 6 * sx, bannerY + 6 * sx, bannerW - 12 * sx, bannerH - 12 * sx, 19 * sx);
+      ctx.stroke();
+
+      // Teks Judul Utama
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 28px Inter, system-ui, sans-serif';
+      ctx.font = `800 ${Math.round(35 * sx)}px Inter, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(posterTitle || 'JADWAL KHUTBAH JUMAT', size / 2, pillY + pillH / 2 + 1);
+      ctx.fillText(posterTitle || 'JADWAL KHUTBAH JUMAT', width / 2, bannerY + 41 * sx);
+
+      // Garis aksen emas pemisah di tengah banner
+      const divLineW = 340 * sx;
+      const goldLineGrad = ctx.createLinearGradient(width / 2 - divLineW / 2, 0, width / 2 + divLineW / 2, 0);
+      goldLineGrad.addColorStop(0, 'rgba(223, 162, 23, 0)');
+      goldLineGrad.addColorStop(0.5, '#fde047');
+      goldLineGrad.addColorStop(1, 'rgba(223, 162, 23, 0)');
+      ctx.strokeStyle = goldLineGrad;
+      ctx.lineWidth = 2.2 * sx;
+      ctx.beginPath();
+      ctx.moveTo(width / 2 - divLineW / 2, bannerY + 65 * sx);
+      ctx.lineTo(width / 2 + divLineW / 2, bannerY + 65 * sx);
+      ctx.stroke();
+
+      // Sub Judul Lembaga dengan ornamen ketupat emas kiri-kanan
+      const subOrgText = posterOrgSubtitle || 'DPD WAHDAH ISLAMIYAH PASANGKAYU';
+      ctx.fillStyle = '#fef08a';
+      ctx.font = `800 ${Math.round(18.5 * sx)}px Inter, system-ui, sans-serif`;
+      ctx.fillText(subOrgText, width / 2, bannerY + 88 * sx);
+
+      const subTextW = ctx.measureText(subOrgText).width;
+      ctx.fillStyle = '#fde047';
+      [-1, 1].forEach(dir => {
+        const dx = width / 2 + dir * (subTextW / 2 + 18 * sx);
+        const dy = bannerY + 88 * sx;
+        const dr = 5 * sx;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - dr);
+        ctx.lineTo(dx + dr, dy);
+        ctx.lineTo(dx, dy + dr);
+        ctx.lineTo(dx - dr, dy);
+        ctx.closePath();
+        ctx.fill();
+      });
       ctx.restore();
 
-      // Subjudul Tanggal & Info Slide
-      const slideSuffix = totalSlides > 1 ? `  •  Bagian ${khutbahJpgCurrentSlide + 1}/${totalSlides}` : '';
-      const fullSubtitle = (posterSubtitle || `Jumat, ${formatTanggalJumatId(CURRENT_WEEK_FRIDAY_ISO)}`) + slideSuffix;
+      // 3. Keterangan Tanggal Besar, Nampak, Tanpa Hari Jumat & Bulan Lengkap
+      const slideSuffix = totalSlides > 1 ? `   •   Bagian ${khutbahJpgCurrentSlide + 1}/${totalSlides}` : '';
+      const rawDateText = posterDateSubtitle || formatTanggalLengkapNoDayId(CURRENT_WEEK_FRIDAY_ISO);
+      const cleanDateText = rawDateText.replace(/^hari\s+jumat\s*,?\s*/i, '').replace(/^jumat\s*,?\s*/i, '').trim() + slideSuffix;
 
+      const datePillY = bannerY + bannerH + 14 * sx;
+      const datePillH = 48 * sx;
       ctx.save();
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '700 20px Inter, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(fullSubtitle, size / 2, 256);
-      ctx.restore();
+      ctx.font = `800 ${Math.round(24 * sx)}px Inter, system-ui, sans-serif`;
+      const dateTextW = ctx.measureText(cleanDateText).width;
+      const datePillW = Math.min(860 * sx, Math.max(360 * sx, dateTextW + 68 * sx));
+      const datePillX = (width - datePillW) / 2;
 
-      // Area Tabel Jadwal Khutbah Jumat (y = 282 s.d. 958)
-      const tableX = 96;
-      const tableY = 282;
-      const tableW = 888;
-      const headerH = 48;
-
-      // Header Tabel
-      ctx.save();
-      const thGrad = ctx.createLinearGradient(tableX, tableY, tableX + tableW, tableY);
-      thGrad.addColorStop(0, '#0284c7');
-      thGrad.addColorStop(0.5, '#0d9488');
-      thGrad.addColorStop(1, '#10b981');
-      ctx.fillStyle = thGrad;
-      drawCanvasRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
+      ctx.fillStyle = '#ffffff';
+      drawCanvasRoundedRect(ctx, datePillX, datePillY, datePillW, datePillH, 24 * sx);
       ctx.fill();
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 16px Inter, system-ui, sans-serif';
-      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = '#dfa217';
+      ctx.lineWidth = 3 * sx;
+      ctx.stroke();
 
+      ctx.fillStyle = '#0369a1';
       ctx.textAlign = 'center';
-      ctx.fillText('NO', tableX + 36, tableY + headerH / 2);
-
-      ctx.textAlign = 'left';
-      ctx.fillText('MASJID & WILAYAH DPC', tableX + 82, tableY + headerH / 2);
-      ctx.fillText('KHATIB JUMAT', tableX + 520, tableY + headerH / 2);
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cleanDateText, width / 2, datePillY + datePillH / 2 + 1 * sx);
       ctx.restore();
 
+      // 4. Tata Letak Proporsional Otomatis untuk Daftar Masjid & Khatib Jumat
+      const safeTopY = datePillY + datePillH + 18 * sx;
+      const safeBottomY = height - 106 * sx;
+      const totalSafeH = safeBottomY - safeTopY;
+
+      const tableX = 84 * sx;
+      const tableW = width - 168 * sx;
+      const headerH = 52 * sx;
+
       if (pageItems.length === 0) {
+        const emptyBoxY = safeTopY + (totalSafeH - 220 * sx) / 2;
         ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        drawCanvasRoundedRect(ctx, tableX, tableY + headerH + 12, tableW, 180, 18);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        drawCanvasRoundedRect(ctx, tableX, emptyBoxY, tableW, 200 * sx, 20 * sx);
         ctx.fill();
         ctx.strokeStyle = '#bae6fd';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 * sx;
         ctx.stroke();
 
-        ctx.fillStyle = '#475569';
-        ctx.font = '700 20px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.font = `800 ${Math.round(22 * sx)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText('Belum ada jadwal Khutbah Jumat pada pekan/filter ini.', size / 2, tableY + headerH + 92);
-        ctx.font = '500 16px Inter, system-ui, sans-serif';
+        ctx.fillText('Belum ada jadwal Khutbah Jumat pada pekan/filter ini.', width / 2, emptyBoxY + 86 * sx);
+        ctx.font = `500 ${Math.round(17 * sx)}px Inter, system-ui, sans-serif`;
         ctx.fillStyle = '#64748b';
-        ctx.fillText('Tambahkan jadwal pada laman Khutbah Jumat terlebih dahulu.', size / 2, tableY + headerH + 124);
+        ctx.fillText('Tambahkan jadwal pada laman Khutbah Jumat terlebih dahulu.', width / 2, emptyBoxY + 122 * sx);
         ctx.restore();
         return;
       }
 
-      const availableBodyH = 620;
-      const rowGap = 8;
-      const rawRowH = Math.floor((availableBodyH - (pageItems.length - 1) * rowGap) / Math.max(pageItems.length, 6));
-      const rowH = Math.max(70, Math.min(92, rawRowH));
+      // Hitung tinggi baris proporsional terhadap jumlah item & tinggi area aman
+      const rowGap = Math.round(11 * sx);
+      const maxRowH = (showAlamat ? 124 : 108) * sx;
+      const minRowH = (showAlamat ? 82 : 72) * sx;
+      const idealRowH = (totalSafeH - headerH - 12 * sx - (pageItems.length - 1) * rowGap) / pageItems.length;
+      const rowH = Math.max(minRowH, Math.min(maxRowH, idealRowH));
+
+      const totalTableBlockH = headerH + 12 * sx + pageItems.length * rowH + (pageItems.length - 1) * rowGap;
+      // Pusatkan secara vertikal jika item sedikit agar tetap proporsional
+      const tableStartY = safeTopY + Math.max(0, (totalSafeH - totalTableBlockH) * 0.42);
+
+      // Header Tabel
+      ctx.save();
+      const thGrad = ctx.createLinearGradient(tableX, tableStartY, tableX + tableW, tableStartY);
+      thGrad.addColorStop(0, '#0284c7');
+      thGrad.addColorStop(0.5, '#0d9488');
+      thGrad.addColorStop(1, '#059669');
+      ctx.fillStyle = thGrad;
+      drawCanvasRoundedRect(ctx, tableX, tableStartY, tableW, headerH, 16 * sx);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(18 * sx)}px Inter, system-ui, sans-serif`;
+      ctx.textBaseline = 'middle';
+
+      ctx.textAlign = 'center';
+      ctx.fillText('NO', tableX + 42 * sx, tableStartY + headerH / 2);
+
+      ctx.textAlign = 'left';
+      const dividerX = tableX + tableW * 0.52;
+      ctx.fillText('NAMA MASJID', tableX + 92 * sx, tableStartY + headerH / 2);
+      ctx.fillText('KHATIB JUMAT', dividerX + 24 * sx, tableStartY + headerH / 2);
+      ctx.restore();
+
+      // Ukuran font Nama Masjid & Khatib Jumat diperbesar agar sangat jelas terbaca
+      const densityBoost = pageItems.length <= 4 ? 1.12 : (pageItems.length <= 6 ? 1.05 : 1.0);
+      const mainFontSize = Math.round(23.5 * sx * fontScale * densityBoost);
+      const addrFontSize = Math.round(14.5 * sx * fontScale);
 
       pageItems.forEach((item, idx) => {
         const globalNo = startIdx + idx + 1;
-        const ry = tableY + headerH + 10 + idx * (rowH + rowGap);
+        const ry = tableStartY + headerH + 12 * sx + idx * (rowH + rowGap);
 
         ctx.save();
-        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.94)' : 'rgba(240, 249, 255, 0.94)';
-        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 14);
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 249, 255, 0.96)';
+        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16 * sx);
         ctx.fill();
 
         ctx.strokeStyle = idx % 2 === 0 ? '#bae6fd' : '#a7f3d0';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8 * sx;
         ctx.stroke();
 
-        // Nomor Urut
+        // Lencana Nomor Urut
+        const badgeR = Math.min(22 * sx, rowH * 0.28);
         ctx.fillStyle = '#0e859e';
         ctx.beginPath();
-        ctx.arc(tableX + 36, ry + rowH / 2, 18, 0, Math.PI * 2);
+        ctx.arc(tableX + 42 * sx, ry + rowH / 2, badgeR, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 16px Inter, system-ui, sans-serif';
+        ctx.font = `800 ${Math.round(18 * sx)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(globalNo), tableX + 36, ry + rowH / 2 + 1);
+        ctx.fillText(String(globalNo), tableX + 42 * sx, ry + rowH / 2 + 1 * sx);
 
-        // Kolom Masjid & Wilayah DPC
-        const colMasjidX = tableX + 82;
-        const colMasjidMaxW = 415;
+        // Kolom Nama Masjid (Tanpa DPC)
+        const colMasjidX = tableX + 92 * sx;
+        const colMasjidMaxW = dividerX - colMasjidX - 18 * sx;
+        const hasValidAlamat = showAlamat && item.alamat && item.alamat !== '-';
 
         ctx.textAlign = 'left';
-        ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = '#0f172a';
-        ctx.font = '800 18px Inter, system-ui, sans-serif';
-        const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 1);
-        ctx.fillText(masjidLines[0], colMasjidX, ry + 30);
+        ctx.font = `800 ${mainFontSize}px Inter, system-ui, sans-serif`;
 
-        // Pill DPC + Alamat opsional
-        const dpcText = item.wilayah_dpc || 'DPC Pasangkayu';
-        ctx.font = '700 13px Inter, system-ui, sans-serif';
-        const dpcBadgeW = Math.min(200, ctx.measureText(dpcText).width + 18);
-        ctx.fillStyle = '#d1fae5';
-        drawCanvasRoundedRect(ctx, colMasjidX, ry + 39, dpcBadgeW, 22, 7);
-        ctx.fill();
+        if (hasValidAlamat) {
+          ctx.textBaseline = 'alphabetic';
+          const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 1);
+          ctx.fillText(masjidLines[0], colMasjidX, ry + rowH * 0.45);
 
-        ctx.fillStyle = '#065f46';
-        ctx.fillText(dpcText, colMasjidX + 9, ry + 54);
-
-        if (showAlamat && item.alamat && item.alamat !== '-') {
           ctx.fillStyle = '#475569';
-          ctx.font = '500 13px Inter, system-ui, sans-serif';
-          const addrLines = wrapCanvasText(ctx, item.alamat, colMasjidMaxW - dpcBadgeW - 10, 1);
-          ctx.fillText(addrLines[0], colMasjidX + dpcBadgeW + 8, ry + 54);
+          ctx.font = `600 ${addrFontSize}px Inter, system-ui, sans-serif`;
+          const addrLines = wrapCanvasText(ctx, item.alamat, colMasjidMaxW, 1);
+          ctx.fillText(addrLines[0], colMasjidX, ry + rowH * 0.78);
+        } else {
+          const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 2);
+          ctx.textBaseline = 'middle';
+          if (masjidLines.length === 1) {
+            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2);
+          } else {
+            const lineOffset = mainFontSize * 0.62;
+            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2 - lineOffset);
+            ctx.fillText(masjidLines[1], colMasjidX, ry + rowH / 2 + lineOffset);
+          }
         }
 
-        // Garis pemisah vertikal tipis
+        // Garis pemisah vertikal tengah
         ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1.4 * sx;
         ctx.beginPath();
-        ctx.moveTo(tableX + 506, ry + 12);
-        ctx.lineTo(tableX + 506, ry + rowH - 12);
+        ctx.moveTo(dividerX, ry + 14 * sx);
+        ctx.lineTo(dividerX, ry + rowH - 14 * sx);
         ctx.stroke();
 
-        // Kolom Khatib Terjadwal & Pengganti
-        const colKhatibX = tableX + 520;
-        const colKhatibMaxW = 352;
-        const hasPengganti = showPengganti && Boolean(String(item.khatib_pengganti || '').trim());
+        // Kolom Khatib Jumat: Apabila ada khatib pengganti, HANYA tampilkan khatib pengganti!
+        const colKhatibX = dividerX + 24 * sx;
+        const colKhatibMaxW = tableX + tableW - colKhatibX - 18 * sx;
+        const khatibPenggantiClean = String(item.khatib_pengganti || '').trim();
+        const khatibTampil = khatibPenggantiClean || String(item.khatib_utama || '-').trim();
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = '800 18px Inter, system-ui, sans-serif';
-        const khatibLines = wrapCanvasText(ctx, item.khatib_utama || '-', colKhatibMaxW, hasPengganti ? 1 : 2);
+        ctx.font = `800 ${mainFontSize}px Inter, system-ui, sans-serif`;
+        ctx.textBaseline = 'middle';
+        const khatibLines = wrapCanvasText(ctx, khatibTampil, colKhatibMaxW, 2);
         if (khatibLines.length === 1) {
-          ctx.fillText(khatibLines[0], colKhatibX, hasPengganti ? ry + 31 : ry + rowH / 2 + 6);
+          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2);
         } else {
-          ctx.fillText(khatibLines[0], colKhatibX, ry + 30);
-          ctx.fillText(khatibLines[1], colKhatibX, ry + 53);
-        }
-
-        if (hasPengganti) {
-          const badalLabel = `Pengganti: ${item.khatib_pengganti}`;
-          ctx.font = '700 13px Inter, system-ui, sans-serif';
-          const badalText = wrapCanvasText(ctx, badalLabel, colKhatibMaxW - 16, 1)[0];
-          const badalW = Math.min(colKhatibMaxW, ctx.measureText(badalText).width + 16);
-
-          ctx.fillStyle = '#fef3c7';
-          drawCanvasRoundedRect(ctx, colKhatibX, ry + 39, badalW, 22, 7);
-          ctx.fill();
-
-          ctx.fillStyle = '#92400e';
-          ctx.fillText(badalText, colKhatibX + 8, ry + 54);
+          const lineOffset = mainFontSize * 0.62;
+          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2 - lineOffset);
+          ctx.fillText(khatibLines[1], colKhatibX, ry + rowH / 2 + lineOffset);
         }
 
         ctx.restore();
@@ -6440,29 +6513,33 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (!canvas) return;
       renderKhutbahJpgCanvas();
 
+      const { width, height } = parseSelectedPosterDimensions();
+      const itemsPerSlide = getJpgItemsPerSlide(height);
       const targetFridays = getActiveKhutbahTargetFridays();
       const dateSlug = selectedKhutbahWeeks[0] || targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO;
       const allItems = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(allItems.length / JPG_ITEMS_PER_SLIDE));
+      const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       const slideSlug = totalSlides > 1 ? `_Slide_${khutbahJpgCurrentSlide + 1}` : '';
 
       try {
         const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
         const link = document.createElement('a');
         link.href = dataUrl;
-        link.download = `SIDAK_Jadwal_Khutbah_Jumat_${dateSlug}${slideSlug}.jpg`;
+        link.download = `SIDAK_Jadwal_Khutbah_Jumat_${dateSlug}_${width}x${height}${slideSlug}.jpg`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast('Poster JPG persegi (1080x1080) berhasil diunduh.', 'success');
+        showToast(`Poster JPG (${width}×${height}) berhasil diunduh.`, 'success');
       } catch (err) {
         showToast(`Gagal mengekspor JPG: ${err.message}`, 'error');
       }
     }
 
     function downloadAllKhutbahJpgSlides() {
+      const { height } = parseSelectedPosterDimensions();
+      const itemsPerSlide = getJpgItemsPerSlide(height);
       const allItems = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(allItems.length / JPG_ITEMS_PER_SLIDE));
+      const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       const originalSlide = khutbahJpgCurrentSlide;
 
       for (let s = 0; s < totalSlides; s++) {
