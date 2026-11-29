@@ -3187,19 +3187,19 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
     }
 
-    function resolvePelatihanDisplayName(rawToken) {
+function resolvePelatihanDisplayName(rawToken) {
       const clean = String(rawToken || '').trim();
       if (!clean) return '';
       const lower = clean.toLowerCase();
 
-      if (pelatihanMasterMap && pelatihanMasterMap[lower]) {
+      if (pelatihanMasterMap && Object.prototype.hasOwnProperty.call(pelatihanMasterMap, lower) && pelatihanMasterMap[lower]) {
         return pelatihanMasterMap[lower];
       }
-      if (BUILTIN_PELATIHAN_NAMES[lower]) {
+      if (BUILTIN_PELATIHAN_NAMES && Object.prototype.hasOwnProperty.call(BUILTIN_PELATIHAN_NAMES, lower) && BUILTIN_PELATIHAN_NAMES[lower]) {
         return BUILTIN_PELATIHAN_NAMES[lower];
       }
 
-      // Jika format lama masih berbentuk "[KODE] Nama Pelatihan", ambil nama pelatihannya saja
+      // Jika format sudah berbentuk "[KODE] Nama Pelatihan", ambil bagian nama pelatihannya
       const bracketMatch = clean.match(/^\[[^\]]+\]\s*(.+)$/);
       if (bracketMatch && bracketMatch[1]) {
         return bracketMatch[1].trim();
@@ -3210,13 +3210,15 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     function getResolvedKaderPelatihanNames(kaderObj) {
       if (!kaderObj || typeof kaderObj !== 'object') return [];
-      const rawIds = Array.isArray(kaderObj.pelatihan_ids) ? kaderObj.pelatihan_ids : [];
+      const rawIds = Array.isArray(kaderObj.pelatihan_ids)
+        ? kaderObj.pelatihan_ids
+        : (Array.isArray(kaderObj.riwayat_pelatihan) ? kaderObj.riwayat_pelatihan : []);
       const rawNames = Array.isArray(kaderObj.pelatihan_names) ? kaderObj.pelatihan_names : [];
 
       const seen = new Set();
       const result = [];
 
-      // Prioritaskan konversi dari pelatihan_ids agar selalu memakai nama pelatihan terbaru
+      // Selalu utamakan pemetaan dari ID/kode pelatihan agar nama terbaru dari master selalu terpakai
       const sourceTokens = rawIds.length > 0 ? rawIds : rawNames;
       sourceTokens.forEach(token => {
         const resolved = resolvePelatihanDisplayName(token);
