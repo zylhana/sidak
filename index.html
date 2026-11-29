@@ -2947,6 +2947,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let selectedKhutbahWeeks = [];
     let khutbahBulkParsedRows = [];
 
+    // State Ekspor Poster JPG Khutbah Jumat
+    let khutbahJpgCurrentSlide = 0;
+    let cachedFrameLogoImage = null;
+    let frameLogoLoadAttempted = false;
+
     let gsdBulkActiveTab = 'sahabat';
     let gsdBulkParsedRows = [];
 
@@ -3120,6 +3125,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return list;
     }
 
+    function safeParseArray(raw) {
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+
     function loadAllDataFromLocal() {
       try {
         const rawKader = localStorage.getItem(SIDAK_KEYS.KADER_MASTER);
@@ -3130,15 +3145,15 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const rawKhutbah = localStorage.getItem(SIDAK_KEYS.KHUTBAH);
         const rawTaklim = localStorage.getItem(SIDAK_KEYS.TAKLIM);
 
-        kaderMasterList = rawKader ? JSON.parse(rawKader) : [];
-        sahabatDakwahList = rawSahabat ? JSON.parse(rawSahabat) : [];
-        mitraDakwahList = rawMitra ? JSON.parse(rawMitra) : [];
-        masjidBinaanList = rawMasjid ? JSON.parse(rawMasjid) : [];
-        khutbahJumatList = rawKhutbah ? JSON.parse(rawKhutbah) : [];
-        taklimList = rawTaklim ? JSON.parse(rawTaklim) : [];
+        kaderMasterList = safeParseArray(rawKader);
+        sahabatDakwahList = safeParseArray(rawSahabat);
+        mitraDakwahList = safeParseArray(rawMitra);
+        masjidBinaanList = safeParseArray(rawMasjid);
+        khutbahJumatList = safeParseArray(rawKhutbah);
+        taklimList = safeParseArray(rawTaklim);
 
         if (rawDpc) {
-          const parsedDpc = JSON.parse(rawDpc);
+          const parsedDpc = safeParseArray(rawDpc);
           dpcList = ensureAll12PasangkayuDpcs(parsedDpc);
         } else {
           dpcList = buildInitial12PasangkayuDpcs();
@@ -3643,23 +3658,31 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function refreshAllViews() {
-      updateDashboardCards();
-      if (currentPage === 'dashboard') {
-        renderDashboardCharts();
-      }
-      renderMasterKaderTable();
-      renderGsdSahabatTable();
-      renderGsdMitraTable();
-      populateMasjidDpcFilterOptions();
-      renderMasjidRecommendations();
-      renderMasjidView();
-      initKhutbahYearOptions();
-      initKhatibFilterYearOptions();
-      renderKhutbahWeeksCalendar();
-      renderKhutbahTable();
-      renderKhatibDirectoryTable();
-      renderTaklimTable();
-      renderDpcList();
+      const renderTasks = [
+        () => updateDashboardCards(),
+        () => { if (currentPage === 'dashboard') renderDashboardCharts(); },
+        () => renderMasterKaderTable(),
+        () => renderGsdSahabatTable(),
+        () => renderGsdMitraTable(),
+        () => populateMasjidDpcFilterOptions(),
+        () => renderMasjidRecommendations(),
+        () => renderMasjidView(),
+        () => initKhutbahYearOptions(),
+        () => initKhatibFilterYearOptions(),
+        () => renderKhutbahWeeksCalendar(),
+        () => renderKhutbahTable(),
+        () => renderKhatibDirectoryTable(),
+        () => renderTaklimTable(),
+        () => renderDpcList()
+      ];
+
+      renderTasks.forEach(task => {
+        try {
+          task();
+        } catch (err) {
+          console.error('Gagal merender komponen tampilan SIDAK:', err);
+        }
+      });
     }
 
     // =========================================================================
@@ -3689,7 +3712,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('kpi-gsd-mitra').textContent = mitraCount;
 
       document.getElementById('kpi-total-masjid').textContent = totalMasjid;
-      document.getElementById('kpi-masjid-sub').textContent = `${khutbahActiveCount} masjid aktif program Khutbah Jumat`;
+      document.getElementById('kpi-masjid-sub').textContent = `${khutbahActiveCount} masjid aktif program khutbah Jumat`;
 
       document.getElementById('kpi-total-dpc').textContent = totalDpc;
       document.getElementById('kpi-dpc-penjajakan').textContent = penjajakanCount;
@@ -3712,10 +3735,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (typeof window.Chart === 'undefined') return;
 
       const dark = isDarkModeActive();
+      const tickColor = dark ? '#94a3b8' : '#475569';
       const gridColor = dark ? 'rgba(56, 189, 248, 0.14)' : '#e0f2fe';
-      const tickColor = dark ? '#cbd5e1' : '#475569';
-      const doughnutBorder = dark ? '#0f2137' : '#ffffff';
+      const legendColor = dark ? '#e2e8f0' : '#334155';
 
+      // Grafik 1: Sebaran 6 Program Masjid Binaan
       const progCanvas = document.getElementById('chart-masjid-program');
       if (progCanvas) {
         chartMasjidProgram = destroyChartSafely(chartMasjidProgram);
@@ -3749,6 +3773,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         });
       }
 
+      // Grafik 2: Status Kelembagaan DPC
       const statusCanvas = document.getElementById('chart-dpc-status');
       if (statusCanvas) {
         chartDpcStatus = destroyChartSafely(chartDpcStatus);
@@ -3763,9 +3788,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             labels: hasAny ? ['Penjajakan', 'Eksis', 'Mandiri'] : ['Belum ada DPC'],
             datasets: [{
               data: hasAny ? [pCount, eCount, mCount] : [1],
-              backgroundColor: hasAny ? ['#f59e0b', '#0284c7', '#10b981'] : [dark ? '#1e3a5f' : '#e2e8f0'],
+              backgroundColor: hasAny ? ['#f59e0b', '#0284c7', '#10b981'] : ['#334155'],
               borderWidth: 2,
-              borderColor: doughnutBorder
+              borderColor: dark ? '#0f2137' : '#ffffff'
             }]
           },
           options: {
@@ -3777,6 +3802,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         });
       }
 
+      // Grafik 3: Masjid Binaan (otomatis) & KKI Binaan per DPC
       const dpcMasjidCanvas = document.getElementById('chart-dpc-masjid');
       if (dpcMasjidCanvas) {
         chartDpcMasjid = destroyChartSafely(chartDpcMasjid);
@@ -3808,7 +3834,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             maintainAspectRatio: false,
             plugins: {
               legend: {
-                labels: { color: tickColor }
+                labels: { color: legendColor }
               }
             },
             scales: {
@@ -3821,7 +3847,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
-    // 8. LAMAN MASTER — DIREKTORI KADER (FILTER DPD PASANGKAYU & AUTO-SYNC)
+    // 8. LAMAN MASTER — DIREKTORI KADER (FILTER DPD PASANGKAYU & POLLING HTTP)
     // =========================================================================
     const DEFAULT_SIKAD_EXT_CONFIG = {
       sbUrl: 'https://zrpfcotcvbnmzvbtwyxr.supabase.co',
@@ -3930,36 +3956,34 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             });
           }
 
-          const { data, error } = await extKaderSupabaseClient
-            .from('data_utama')
-            .select('id, tipe_data, payload')
-            .in('tipe_data', ['kader', 'pelatihan']);
+          const [kaderRes, pltRes] = await Promise.all([
+            extKaderSupabaseClient
+              .from('data_utama')
+              .select('id, tipe_data, payload')
+              .eq('tipe_data', 'kader')
+              .eq('payload->>dpd', 'DPD Pasangkayu'),
+            extKaderSupabaseClient
+              .from('data_utama')
+              .select('id, tipe_data, payload')
+              .eq('tipe_data', 'pelatihan')
+          ]);
 
-          if (error) throw error;
+          if (kaderRes.error) throw kaderRes.error;
 
-          const pelatihanMap = new Map();
-          (data || []).forEach(r => {
-            if (r.tipe_data === 'pelatihan' && r.payload) {
-              const p = typeof r.payload === 'string' ? JSON.parse(r.payload) : r.payload;
-              const pid = String(p.id || r.id || '').trim();
-              if (pid) {
-                pelatihanMap.set(pid, {
-                  kode: String(p.kode || '').trim(),
-                  nama: String(p.nama || '').trim()
-                });
-              }
+          const pelatihanLookup = new Map();
+          (pltRes.data || []).forEach(r => {
+            const p = typeof r.payload === 'string' ? JSON.parse(r.payload) : (r.payload || {});
+            const pid = String(p.id || r.id || '').trim();
+            if (pid) {
+              pelatihanLookup.set(pid, `${p.kode || ''} ${p.nama || ''}`.trim());
             }
           });
 
-          (data || []).forEach((r, idx) => {
-            if (r.tipe_data !== 'kader') return;
+          (kaderRes.data || []).forEach((r, idx) => {
             const p = typeof r.payload === 'string' ? JSON.parse(r.payload) : (r.payload || {});
             if (p.nama_lengkap && isDomisiliPasangkayu(p)) {
               const pIds = Array.isArray(p.pelatihan_ids) ? p.pelatihan_ids.map(String) : [];
-              const pelatihanNames = pIds.map(pid => {
-                const info = pelatihanMap.get(pid);
-                return info ? `${info.kode} ${info.nama}`.trim() : pid;
-              });
+              const pNames = pIds.map(pid => pelatihanLookup.get(pid) || pid).filter(Boolean);
               extracted.push({
                 id: p.id_kader || r.id || `KDR-${idx + 1}`,
                 id_kader: p.id_kader || '-',
@@ -3969,7 +3993,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 dpc: p.dpc || p.dpd || 'DPD Pasangkayu',
                 no_whatsapp: p.no_whatsapp || '-',
                 pelatihan_ids: pIds,
-                pelatihan_names: pelatihanNames
+                pelatihan_names: pNames
               });
             }
           });
@@ -3979,17 +4003,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const data = await resp.json();
           const rows = Array.isArray(data) ? data : (data.records || []);
 
-          const pelatihanMap = new Map();
+          const pelatihanLookup = new Map();
           rows.forEach(r => {
-            if (r.tipe_data === 'pelatihan' && r.payload) {
-              const p = r.payload;
+            const p = r.payload ? r.payload : r;
+            if (r.tipe_data === 'pelatihan' && p) {
               const pid = String(p.id || r.id || '').trim();
-              if (pid) {
-                pelatihanMap.set(pid, {
-                  kode: String(p.kode || '').trim(),
-                  nama: String(p.nama || '').trim()
-                });
-              }
+              if (pid) pelatihanLookup.set(pid, `${p.kode || ''} ${p.nama || ''}`.trim());
             }
           });
 
@@ -3997,10 +4016,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             const p = r.payload ? r.payload : r;
             if (p && p.nama_lengkap && isDomisiliPasangkayu(p)) {
               const pIds = Array.isArray(p.pelatihan_ids) ? p.pelatihan_ids.map(String) : [];
-              const pelatihanNames = pIds.map(pid => {
-                const info = pelatihanMap.get(pid);
-                return info ? `${info.kode} ${info.nama}`.trim() : pid;
-              });
+              const pNames = pIds.map(pid => pelatihanLookup.get(pid) || pid).filter(Boolean);
               extracted.push({
                 id: p.id_kader || r.id || `KDR-${idx + 1}`,
                 id_kader: p.id_kader || '-',
@@ -4010,7 +4026,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 dpc: p.dpc || p.dpd || 'DPD Pasangkayu',
                 no_whatsapp: p.no_whatsapp || '-',
                 pelatihan_ids: pIds,
-                pelatihan_names: pelatihanNames
+                pelatihan_names: pNames
               });
             }
           });
@@ -4027,7 +4043,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
         const timeLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         updateMasterKaderStatusLabel(
-          `Auto-Sync Aktif • DPD Pasangkayu (${kaderMasterList.length} kader • Sinkron ${timeLabel})`,
+          `Tersinkron • DPD Pasangkayu (${kaderMasterList.length} kader • ${timeLabel})`,
           true
         );
 
@@ -4046,15 +4062,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function initExternalKaderRealtime() {
-      // Menggunakan HTTP REST polling berkala (tanpa WebSocket) agar kompatibel dengan sandbox Canvas
       if (extKaderPollingInterval) {
         clearInterval(extKaderPollingInterval);
         extKaderPollingInterval = null;
       }
-
-      const cfg = getExternalKaderConfig();
-      if (!cfg.sbUrl && !cfg.jsonUrl) return;
-
+      // Sinkronisasi HTTP REST berkala (aman tanpa WebSocket)
       extKaderPollingInterval = setInterval(() => {
         if (document.visibilityState === 'visible' && localStorage.getItem(SIDAK_KEYS.SESSION)) {
           pullExternalKaderNow(true);
@@ -4137,8 +4149,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (boxEl) boxEl.classList.add('hidden');
     }
 
+    // --- Tab 1: Sahabat Dakwah ---
     function renderGsdSahabatTable() {
-      document.getElementById('badge-count-sahabat').textContent = sahabatDakwahList.length;
+      const badgeEl = document.getElementById('badge-count-sahabat');
+      if (badgeEl) badgeEl.textContent = sahabatDakwahList.length;
       const tbody = document.getElementById('gsd-sahabat-tbody');
       const emptyEl = document.getElementById('gsd-sahabat-empty');
       if (!tbody || !emptyEl) return;
@@ -4146,9 +4160,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const q = (document.getElementById('search-gsd-sahabat')?.value || '').trim().toLowerCase();
       const filtered = sahabatDakwahList.filter(item =>
         !q ||
-        item.kader_pic.toLowerCase().includes(q) ||
-        item.nama_sahabat.toLowerCase().includes(q) ||
-        item.no_wa.toLowerCase().includes(q) ||
+        (item.kader_pic || '').toLowerCase().includes(q) ||
+        (item.nama_sahabat || '').toLowerCase().includes(q) ||
+        (item.no_wa || '').toLowerCase().includes(q) ||
         (item.alamat || '').toLowerCase().includes(q)
       );
 
@@ -4240,8 +4254,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       refreshAllViews();
     }
 
+    // --- Tab 2: Mitra Dakwah ---
     function renderGsdMitraTable() {
-      document.getElementById('badge-count-mitra').textContent = mitraDakwahList.length;
+      const badgeEl = document.getElementById('badge-count-mitra');
+      if (badgeEl) badgeEl.textContent = mitraDakwahList.length;
       const tbody = document.getElementById('gsd-mitra-tbody');
       const emptyEl = document.getElementById('gsd-mitra-empty');
       if (!tbody || !emptyEl) return;
@@ -4249,9 +4265,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const q = (document.getElementById('search-gsd-mitra')?.value || '').trim().toLowerCase();
       const filtered = mitraDakwahList.filter(item =>
         !q ||
-        item.kader_pic.toLowerCase().includes(q) ||
-        item.nama_sahabat.toLowerCase().includes(q) ||
-        item.no_wa.toLowerCase().includes(q) ||
+        (item.kader_pic || '').toLowerCase().includes(q) ||
+        (item.nama_sahabat || '').toLowerCase().includes(q) ||
+        (item.no_wa || '').toLowerCase().includes(q) ||
         (item.kelompok_belajar || '').toLowerCase().includes(q) ||
         (item.pembina_kb || '').toLowerCase().includes(q) ||
         (item.ketua_kb || '').toLowerCase().includes(q)
@@ -4270,7 +4286,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <td class="py-3 px-3 font-bold text-sky-800 whitespace-nowrap">${escapeHtml(item.kader_pic)}</td>
           <td class="py-3 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(item.nama_sahabat)}</td>
           <td class="py-3 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${escapeHtml(item.no_wa)}</td>
-          <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.tanggal_mulai ? formatTanggalJumatId(item.tanggal_mulai) : '-')}</td>
+          <td class="py-3 px-3 whitespace-nowrap font-semibold text-sky-900">${escapeHtml(item.tanggal_mulai ? formatTanggalJumatId(item.tanggal_mulai) : '-')}</td>
           <td class="py-3 px-3 text-slate-600">${escapeHtml(item.alamat || '-')}</td>
           <td class="py-3 px-3 font-bold text-emerald-800 whitespace-nowrap">${escapeHtml(item.kelompok_belajar || '-')}</td>
           <td class="py-3 px-3 text-slate-800 whitespace-nowrap">${escapeHtml(item.pembina_kb || '-')}</td>
@@ -4313,6 +4329,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       } else {
         document.getElementById('mitra-edit-id').value = '';
         document.getElementById('modal-mitra-title').textContent = 'Tambah Mitra Dakwah';
+        document.getElementById('mitra-tanggal-mulai').value = getTodayLocalIso();
       }
 
       document.getElementById('modal-gsd-mitra').classList.remove('hidden');
@@ -4580,6 +4597,69 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
       showToast('File Excel berhasil diunduh.', 'success');
     }
+
+    // =========================================================================
+    // 10. LAMAN MASJID BINAAN & DRAWER AKTIVASI 6 PROGRAM
+    // =========================================================================
+    function setMasjidViewMode(mode) {
+      masjidViewMode = mode;
+      const btnCard = document.getElementById('btn-masjid-view-card');
+      const btnTable = document.getElementById('btn-masjid-view-table');
+      const gridEl = document.getElementById('masjid-card-grid');
+      const tableWrap = document.getElementById('masjid-table-wrapper');
+
+      if (mode === 'table') {
+        btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-sky-900 shadow-2xs cursor-pointer';
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-sky-700 hover:text-slate-900 cursor-pointer';
+        gridEl.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+      } else {
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-sky-900 shadow-2xs cursor-pointer';
+        btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-sky-700 hover:text-slate-900 cursor-pointer';
+        tableWrap.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+      }
+      renderMasjidView();
+    }
+
+    function populateMasjidDpcFilterOptions() {
+      const filterSelect = document.getElementById('filter-masjid-dpc');
+      const addSelect = document.getElementById('masjid-dpc');
+      const dpcNames = dpcList.map(d => d.nama_dpc);
+
+      if (filterSelect) {
+        const prev = filterSelect.value;
+        filterSelect.innerHTML = `<option value="ALL">Semua Wilayah DPC</option>` +
+          dpcNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+        if (prev && dpcNames.includes(prev)) filterSelect.value = prev;
+      }
+
+      if (addSelect) {
+        const prevAdd = addSelect.value;
+        addSelect.innerHTML = dpcNames.length > 0
+          ? dpcNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')
+          : `<option value="DPC Pasangkayu">DPC Pasangkayu</option>`;
+        if (prevAdd && dpcNames.includes(prevAdd)) addSelect.value = prevAdd;
+      }
+    }
+
+    function resetMasjidFilter() {
+      document.getElementById('search-masjid').value = '';
+      document.getElementById('filter-masjid-dpc').value = 'ALL';
+      document.getElementById('filter-masjid-program').value = 'ALL';
+      renderMasjidView();
+    }
+
+    function renderProgramPillsHtml(programsObj) {
+      return MASJID_PROGRAMS.map(p => {
+        const active = Boolean(programsObj?.[p.key]);
+        if (active) {
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${p.activeClass}">${p.icon} ${escapeHtml(p.label)}</span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-50 text-slate-400 border border-slate-200">${escapeHtml(p.label)}</span>`;
+      }).join(' ');
+    }
+
     function getMasjidCurrentYearKhutbahSchedules(masjidObj) {
       const currentYearStr = String(new Date().getFullYear());
       const targetId = String(masjidObj?.id || '').trim();
@@ -5868,6 +5948,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     // 12A. LAMAN KHUTBAH JUMAT (KALENDER PEKANAN & IMPORT MASSAL EXCEL)
     // =========================================================================
     const BULAN_ID_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const BULAN_ID_FULL_LIST = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
     function formatTanggalJumatId(isoDate) {
       if (!isoDate) return '-';
@@ -5877,6 +5958,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const mIdx = parseInt(parts[1], 10) - 1;
       const d = parseInt(parts[2], 10);
       return `${d} ${BULAN_ID_SHORT[mIdx] || parts[1]} ${y}`;
+    }
+
+    function formatTanggalLengkapNoDayId(isoDate) {
+      if (!isoDate) return '-';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      const y = parts[0];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      return `${d} ${BULAN_ID_FULL_LIST[mIdx] || parts[1]} ${y}`;
     }
 
     function getAllFridaysInYear(yearNum) {
@@ -6549,13 +6640,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         : '';
       const combined = `${pNames} ${pIds}`;
 
-      if (/dki[\s\-_]*3|diklat\s+khatib\s+(dan|&)\s+imam\s*3/.test(combined)) {
+      if (/dki[\s\-_]*(3|iii)|diklat\s+khatib\s+(dan|&)\s+imam[\s\-_]*(tingkat\s*)?(3|iii)/.test(combined)) {
         return { code: 'DKI 3', label: 'Berkualifikasi DKI 3' };
       }
-      if (/dki[\s\-_]*2|diklat\s+khatib\s+(dan|&)\s+imam\s*2/.test(combined)) {
+      if (/dki[\s\-_]*(2|ii)|diklat\s+khatib\s+(dan|&)\s+imam[\s\-_]*(tingkat\s*)?(2|ii)/.test(combined)) {
         return { code: 'DKI 2', label: 'Berkualifikasi DKI 2' };
       }
-      if (/dki[\s\-_]*1|diklat\s+khatib\s+(dan|&)\s+imam(\s*1)?/.test(combined)) {
+      if (/dki[\s\-_]*(1|i)?\b|diklat\s+khatib\s+(dan|&)\s+imam/.test(combined)) {
         return { code: 'DKI 1', label: 'Berkualifikasi DKI 1' };
       }
 
