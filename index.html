@@ -868,6 +868,7 @@
                         <th class="py-3.5 px-4">Marhalah</th>
                         <th class="py-3.5 px-4">DPC / Domisili</th>
                         <th class="py-3.5 px-4">No. WhatsApp</th>
+                        <th class="py-3.5 px-4">Riwayat Daurah & Pelatihan</th>
                       </tr>
                     </thead>
                     <tbody id="master-kader-tbody" class="divide-y divide-slate-100 text-sm">
@@ -2684,6 +2685,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         </div>
 
         <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div id="khatib-detail-master-info" class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 text-xs space-y-1.5">
+            <!-- Info keterhubungan Master Kader & riwayat pelatihan diisi dinamis oleh JS -->
+          </div>
+
           <div class="flex items-center justify-between text-xs">
             <span class="font-bold text-slate-600">Daftar Masjid & Tanggal Khutbah Terjadwal:</span>
             <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-900 border border-sky-200 font-extrabold tabular-nums">
@@ -2736,12 +2741,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <input type="hidden" id="khatib-old-name" value="" />
 
           <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
-            Seluruh jadwal khutbah dengan nama khatib <strong id="khatib-old-name-label">-</strong> akan otomatis diperbarui ke nama baru.
+            Seluruh jadwal khutbah dengan nama khatib <strong id="khatib-old-name-label">-</strong> akan otomatis diperbarui ke nama baru. Pilih dari rekomendasi <strong>Master Kader</strong> agar terhubung otomatis dengan riwayat diklatnya.
           </div>
 
-          <div>
+          <div class="relative">
             <label for="khatib-new-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Khatib Baru <span class="text-rose-500">*</span></label>
-            <input type="text" id="khatib-new-name" required placeholder="Masukkan nama lengkap khatib" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input
+              type="text"
+              id="khatib-new-name"
+              required
+              autocomplete="off"
+              oninput="handleKhatibRenameAutocomplete()"
+              onfocus="handleKhatibRenameAutocomplete()"
+              placeholder="Ketik nama khatib atau pilih dari Master Kader..."
+              class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <div id="khatib-rename-suggest" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-sky-200 max-h-48 overflow-y-auto z-30 divide-y divide-slate-100"></div>
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
@@ -2827,8 +2842,33 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       EXT_KADER_URL: 'sidak_ext_kader_json_url',
       EXT_KADER_SB_URL: 'sidak_ext_kader_sb_url',
       EXT_KADER_SB_KEY: 'sidak_ext_kader_sb_key',
+      PELATIHAN_MAP: 'sidak_pasangkayu_pelatihan_map_v1',
       DISMISSED_MASJID_RECS: 'sidak_pasangkayu_dismissed_masjid_recs_v1',
       THEME: 'sidak_pasangkayu_theme_v1'
+    };
+
+    const BUILTIN_PELATIHAN_NAMES = {
+      'plt-01': "Daurah Marhalah Ta'rifiyah",
+      'dt-01': "Daurah Marhalah Ta'rifiyah",
+      'plt-02': 'Daurah Marhalah Takwiniyah',
+      'dm-01': 'Daurah Marhalah Takwiniyah',
+      'plt-03': 'Pelatihan Murabbi Dasar',
+      'pmd-01': 'Pelatihan Murabbi Dasar',
+      'plt-04': 'Daurah Pengelolaan Halaqah',
+      'dph-01': 'Daurah Pengelolaan Halaqah',
+      'plt-05': 'Pelatihan Dai & Khotib',
+      'pdk-01': 'Pelatihan Dai & Khotib',
+      'plt-06': 'Manajemen Organisasi & Kepemimpinan',
+      'mok-01': 'Manajemen Organisasi & Kepemimpinan',
+      'dki-1': 'Diklat Khatib dan Imam 1',
+      'dki-01': 'Diklat Khatib dan Imam 1',
+      'dki 1': 'Diklat Khatib dan Imam 1',
+      'dki-2': 'Diklat Khatib dan Imam 2',
+      'dki-02': 'Diklat Khatib dan Imam 2',
+      'dki 2': 'Diklat Khatib dan Imam 2',
+      'dki-3': 'Diklat Khatib dan Imam 3',
+      'dki-03': 'Diklat Khatib dan Imam 3',
+      'dki 3': 'Diklat Khatib dan Imam 3'
     };
 
     const SIDAK_SUPABASE_TABLE = 'sidak_data_utama';
@@ -2934,6 +2974,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let dpcStatusFilter = 'ALL';
 
     let kaderMasterList = [];
+    let pelatihanMasterMap = {};
     let sahabatDakwahList = [];
     let mitraDakwahList = [];
     let masjidBinaanList = [];
@@ -3091,6 +3132,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function saveAllDataToLocal() {
       try {
         localStorage.setItem(SIDAK_KEYS.KADER_MASTER, JSON.stringify(kaderMasterList));
+        localStorage.setItem(SIDAK_KEYS.PELATIHAN_MAP, JSON.stringify(pelatihanMasterMap));
         localStorage.setItem(SIDAK_KEYS.SAHABAT, JSON.stringify(sahabatDakwahList));
         localStorage.setItem(SIDAK_KEYS.MITRA, JSON.stringify(mitraDakwahList));
         localStorage.setItem(SIDAK_KEYS.MASJID, JSON.stringify(masjidBinaanList));
@@ -3135,8 +3177,61 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
     }
 
+    function safeParseObject(raw) {
+      if (!raw) return {};
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function resolvePelatihanDisplayName(rawToken) {
+      const clean = String(rawToken || '').trim();
+      if (!clean) return '';
+      const lower = clean.toLowerCase();
+
+      if (pelatihanMasterMap && pelatihanMasterMap[lower]) {
+        return pelatihanMasterMap[lower];
+      }
+      if (BUILTIN_PELATIHAN_NAMES[lower]) {
+        return BUILTIN_PELATIHAN_NAMES[lower];
+      }
+
+      // Jika format lama masih berbentuk "[KODE] Nama Pelatihan", ambil nama pelatihannya saja
+      const bracketMatch = clean.match(/^\[[^\]]+\]\s*(.+)$/);
+      if (bracketMatch && bracketMatch[1]) {
+        return bracketMatch[1].trim();
+      }
+
+      return clean;
+    }
+
+    function getResolvedKaderPelatihanNames(kaderObj) {
+      if (!kaderObj || typeof kaderObj !== 'object') return [];
+      const rawIds = Array.isArray(kaderObj.pelatihan_ids) ? kaderObj.pelatihan_ids : [];
+      const rawNames = Array.isArray(kaderObj.pelatihan_names) ? kaderObj.pelatihan_names : [];
+
+      const seen = new Set();
+      const result = [];
+
+      // Prioritaskan konversi dari pelatihan_ids agar selalu memakai nama pelatihan terbaru
+      const sourceTokens = rawIds.length > 0 ? rawIds : rawNames;
+      sourceTokens.forEach(token => {
+        const resolved = resolvePelatihanDisplayName(token);
+        if (resolved && !seen.has(resolved.toLowerCase())) {
+          seen.add(resolved.toLowerCase());
+          result.push(resolved);
+        }
+      });
+
+      return result;
+    }
+
     function loadAllDataFromLocal() {
       try {
+        const rawPltMap = localStorage.getItem(SIDAK_KEYS.PELATIHAN_MAP);
         const rawKader = localStorage.getItem(SIDAK_KEYS.KADER_MASTER);
         const rawSahabat = localStorage.getItem(SIDAK_KEYS.SAHABAT);
         const rawMitra = localStorage.getItem(SIDAK_KEYS.MITRA);
@@ -3145,7 +3240,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const rawKhutbah = localStorage.getItem(SIDAK_KEYS.KHUTBAH);
         const rawTaklim = localStorage.getItem(SIDAK_KEYS.TAKLIM);
 
-        kaderMasterList = safeParseArray(rawKader);
+        pelatihanMasterMap = { ...BUILTIN_PELATIHAN_NAMES, ...safeParseObject(rawPltMap) };
+        kaderMasterList = safeParseArray(rawKader).map(k => ({
+          ...k,
+          pelatihan_names: getResolvedKaderPelatihanNames(k)
+        }));
         sahabatDakwahList = safeParseArray(rawSahabat);
         mitraDakwahList = safeParseArray(rawMitra);
         masjidBinaanList = safeParseArray(rawMasjid);
@@ -3890,12 +3989,17 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (!tbody || !emptyEl) return;
 
       const q = (document.getElementById('search-master-kader')?.value || '').trim().toLowerCase();
-      const filtered = kaderMasterList.filter(k =>
-        !q ||
-        (k.nama_lengkap || '').toLowerCase().includes(q) ||
-        (k.id_kader || '').toLowerCase().includes(q) ||
-        (k.dpc || '').toLowerCase().includes(q)
-      );
+      const filtered = kaderMasterList.filter(k => {
+        const resolvedNames = getResolvedKaderPelatihanNames(k);
+        const pltNamesText = resolvedNames.join(' ').toLowerCase();
+        const pltIdsText = Array.isArray(k.pelatihan_ids) ? k.pelatihan_ids.join(' ').toLowerCase() : '';
+        return !q ||
+          (k.nama_lengkap || '').toLowerCase().includes(q) ||
+          (k.id_kader || '').toLowerCase().includes(q) ||
+          (k.dpc || '').toLowerCase().includes(q) ||
+          pltNamesText.includes(q) ||
+          pltIdsText.includes(q);
+      });
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
@@ -3904,16 +4008,31 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
 
       emptyEl.classList.add('hidden');
-      tbody.innerHTML = filtered.map((k, idx) => `
-        <tr class="hover:bg-sky-50/60">
-          <td class="py-3 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
-          <td class="py-3 px-4 font-mono text-xs font-extrabold text-sky-800">${escapeHtml(k.id_kader || '-')}</td>
-          <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(k.nama_lengkap || '-')}</td>
-          <td class="py-3 px-4 text-xs font-semibold text-emerald-700">${escapeHtml(k.marhalah || '-')}</td>
-          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(k.dpc || k.dpd || '-')}</td>
-          <td class="py-3 px-4 font-mono text-xs text-slate-700">${escapeHtml(k.no_whatsapp || '-')}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map((k, idx) => {
+        const pList = getResolvedKaderPelatihanNames(k);
+
+        const pelatihanPillsHtml = pList.length > 0
+          ? `<div class="flex flex-wrap gap-1 max-w-md">${pList.map(pName => {
+              const isDki = /dki|diklat\s+khatib/i.test(String(pName));
+              const pillCls = isDki
+                ? 'bg-amber-100 text-amber-950 border-amber-300 font-extrabold'
+                : 'bg-sky-50 text-sky-900 border-sky-200 font-semibold';
+              return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] ${pillCls}">${escapeHtml(pName)}</span>`;
+            }).join('')}</div>`
+          : `<span class="text-xs text-slate-400 italic">Belum ada riwayat daurah/pelatihan</span>`;
+
+        return `
+          <tr class="hover:bg-sky-50/60">
+            <td class="py-3 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4 font-mono text-xs font-extrabold text-sky-800 whitespace-nowrap">${escapeHtml(k.id_kader || '-')}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(k.nama_lengkap || '-')}</td>
+            <td class="py-3 px-4 text-xs font-semibold text-emerald-700 whitespace-nowrap">${escapeHtml(k.marhalah || '-')}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(k.dpc || k.dpd || '-')}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${escapeHtml(k.no_whatsapp || '-')}</td>
+            <td class="py-3 px-4">${pelatihanPillsHtml}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function openExternalKaderSyncModal() {
@@ -3959,9 +4078,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const [kaderRes, pltRes] = await Promise.all([
             extKaderSupabaseClient
               .from('data_utama')
-              .select('id, tipe_data, payload')
-              .eq('tipe_data', 'kader')
-              .eq('payload->>dpd', 'DPD Pasangkayu'),
+              .select('id, tipe_data, payload'),
             extKaderSupabaseClient
               .from('data_utama')
               .select('id, tipe_data, payload')
@@ -3970,20 +4087,38 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
           if (kaderRes.error) throw kaderRes.error;
 
-          const pelatihanLookup = new Map();
-          (pltRes.data || []).forEach(r => {
-            const p = typeof r.payload === 'string' ? JSON.parse(r.payload) : (r.payload || {});
-            const pid = String(p.id || r.id || '').trim();
-            if (pid) {
-              pelatihanLookup.set(pid, `${p.kode || ''} ${p.nama || ''}`.trim());
-            }
-          });
+          const nextPltMap = { ...BUILTIN_PELATIHAN_NAMES };
+          const registerPltRow = (rowObj) => {
+            if (!rowObj) return;
+            const p = typeof rowObj.payload === 'string' ? JSON.parse(rowObj.payload) : (rowObj.payload || {});
+            const rowId = String(rowObj.id || '').trim();
+            const isPltRow = rowObj.tipe_data === 'pelatihan' || rowId.toUpperCase().startsWith('PLT-');
+            if (!isPltRow) return;
+
+            const pid = String(p.id || rowId).trim();
+            const pkode = String(p.kode || '').trim();
+            const pnama = String(p.nama || p.nama_pelatihan || p.nama_daurah || '').trim();
+            const displayLabel = pnama || pkode || pid;
+            if (!displayLabel) return;
+
+            if (rowId) nextPltMap[rowId.toLowerCase()] = displayLabel;
+            if (pid) nextPltMap[pid.toLowerCase()] = displayLabel;
+            if (pkode) nextPltMap[pkode.toLowerCase()] = displayLabel;
+          };
+
+          (pltRes.data || []).forEach(registerPltRow);
+          (kaderRes.data || []).forEach(registerPltRow);
+          pelatihanMasterMap = nextPltMap;
 
           (kaderRes.data || []).forEach((r, idx) => {
             const p = typeof r.payload === 'string' ? JSON.parse(r.payload) : (r.payload || {});
-            if (p.nama_lengkap && isDomisiliPasangkayu(p)) {
-              const pIds = Array.isArray(p.pelatihan_ids) ? p.pelatihan_ids.map(String) : [];
-              const pNames = pIds.map(pid => pelatihanLookup.get(pid) || pid).filter(Boolean);
+            const isKaderRow = r.tipe_data === 'kader' || String(r.id || '').toUpperCase().startsWith('KDR-');
+            if (isKaderRow && p.nama_lengkap && isDomisiliPasangkayu(p)) {
+              const rawIds = Array.isArray(p.pelatihan_ids)
+                ? p.pelatihan_ids
+                : (Array.isArray(p.riwayat_pelatihan) ? p.riwayat_pelatihan : []);
+              const pIds = rawIds.map(String);
+              const pNames = getResolvedKaderPelatihanNames({ pelatihan_ids: pIds });
               extracted.push({
                 id: p.id_kader || r.id || `KDR-${idx + 1}`,
                 id_kader: p.id_kader || '-',
@@ -4003,20 +4138,33 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const data = await resp.json();
           const rows = Array.isArray(data) ? data : (data.records || []);
 
-          const pelatihanLookup = new Map();
+          const nextPltMap = { ...BUILTIN_PELATIHAN_NAMES };
           rows.forEach(r => {
             const p = r.payload ? r.payload : r;
-            if (r.tipe_data === 'pelatihan' && p) {
-              const pid = String(p.id || r.id || '').trim();
-              if (pid) pelatihanLookup.set(pid, `${p.kode || ''} ${p.nama || ''}`.trim());
+            const rowId = String(r.id || '').trim();
+            if ((r.tipe_data === 'pelatihan' || rowId.toUpperCase().startsWith('PLT-')) && p) {
+              const pid = String(p.id || rowId).trim();
+              const pkode = String(p.kode || '').trim();
+              const pnama = String(p.nama || p.nama_pelatihan || p.nama_daurah || '').trim();
+              const displayLabel = pnama || pkode || pid;
+              if (displayLabel) {
+                if (rowId) nextPltMap[rowId.toLowerCase()] = displayLabel;
+                if (pid) nextPltMap[pid.toLowerCase()] = displayLabel;
+                if (pkode) nextPltMap[pkode.toLowerCase()] = displayLabel;
+              }
             }
           });
+          pelatihanMasterMap = nextPltMap;
 
           rows.forEach((r, idx) => {
             const p = r.payload ? r.payload : r;
-            if (p && p.nama_lengkap && isDomisiliPasangkayu(p)) {
-              const pIds = Array.isArray(p.pelatihan_ids) ? p.pelatihan_ids.map(String) : [];
-              const pNames = pIds.map(pid => pelatihanLookup.get(pid) || pid).filter(Boolean);
+            const isKaderRow = r.tipe_data === 'kader' || String(r.id || '').toUpperCase().startsWith('KDR-') || Boolean(p?.nama_lengkap);
+            if (isKaderRow && p && p.nama_lengkap && isDomisiliPasangkayu(p)) {
+              const rawIds = Array.isArray(p.pelatihan_ids)
+                ? p.pelatihan_ids
+                : (Array.isArray(p.riwayat_pelatihan) ? p.riwayat_pelatihan : []);
+              const pIds = rawIds.map(String);
+              const pNames = getResolvedKaderPelatihanNames({ pelatihan_ids: pIds });
               extracted.push({
                 id: p.id_kader || r.id || `KDR-${idx + 1}`,
                 id_kader: p.id_kader || '-',
@@ -4051,7 +4199,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         refreshAllViews();
 
         if (!silent) {
-          showToast(`Berhasil menarik ${kaderMasterList.length} kader domisili DPD Pasangkayu.`, 'success');
+          showToast(`Berhasil menarik ${kaderMasterList.length} kader domisili DPD Pasangkayu beserta riwayat pelatihannya.`, 'success');
         }
       } catch (err) {
         updateMasterKaderStatusLabel(`Gagal sinkronisasi kader: ${err.message}`, false);
@@ -4066,7 +4214,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         clearInterval(extKaderPollingInterval);
         extKaderPollingInterval = null;
       }
-      // Sinkronisasi HTTP REST berkala (aman tanpa WebSocket)
       extKaderPollingInterval = setInterval(() => {
         if (document.visibilityState === 'visible' && localStorage.getItem(SIDAK_KEYS.SESSION)) {
           pullExternalKaderNow(true);
@@ -4160,9 +4307,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const q = (document.getElementById('search-gsd-sahabat')?.value || '').trim().toLowerCase();
       const filtered = sahabatDakwahList.filter(item =>
         !q ||
-        (item.kader_pic || '').toLowerCase().includes(q) ||
-        (item.nama_sahabat || '').toLowerCase().includes(q) ||
-        (item.no_wa || '').toLowerCase().includes(q) ||
+        item.kader_pic.toLowerCase().includes(q) ||
+        item.nama_sahabat.toLowerCase().includes(q) ||
+        item.no_wa.toLowerCase().includes(q) ||
         (item.alamat || '').toLowerCase().includes(q)
       );
 
@@ -4265,9 +4412,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const q = (document.getElementById('search-gsd-mitra')?.value || '').trim().toLowerCase();
       const filtered = mitraDakwahList.filter(item =>
         !q ||
-        (item.kader_pic || '').toLowerCase().includes(q) ||
-        (item.nama_sahabat || '').toLowerCase().includes(q) ||
-        (item.no_wa || '').toLowerCase().includes(q) ||
+        item.kader_pic.toLowerCase().includes(q) ||
+        item.nama_sahabat.toLowerCase().includes(q) ||
+        item.no_wa.toLowerCase().includes(q) ||
         (item.kelompok_belajar || '').toLowerCase().includes(q) ||
         (item.pembina_kb || '').toLowerCase().includes(q) ||
         (item.ketua_kb || '').toLowerCase().includes(q)
@@ -4286,7 +4433,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <td class="py-3 px-3 font-bold text-sky-800 whitespace-nowrap">${escapeHtml(item.kader_pic)}</td>
           <td class="py-3 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(item.nama_sahabat)}</td>
           <td class="py-3 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${escapeHtml(item.no_wa)}</td>
-          <td class="py-3 px-3 whitespace-nowrap font-semibold text-sky-900">${escapeHtml(item.tanggal_mulai ? formatTanggalJumatId(item.tanggal_mulai) : '-')}</td>
+          <td class="py-3 px-3 whitespace-nowrap text-slate-700 font-semibold">${item.tanggal_mulai ? escapeHtml(formatTanggalJumatId(item.tanggal_mulai)) : '-'}</td>
           <td class="py-3 px-3 text-slate-600">${escapeHtml(item.alamat || '-')}</td>
           <td class="py-3 px-3 font-bold text-emerald-800 whitespace-nowrap">${escapeHtml(item.kelompok_belajar || '-')}</td>
           <td class="py-3 px-3 text-slate-800 whitespace-nowrap">${escapeHtml(item.pembina_kb || '-')}</td>
@@ -4329,7 +4476,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       } else {
         document.getElementById('mitra-edit-id').value = '';
         document.getElementById('modal-mitra-title').textContent = 'Tambah Mitra Dakwah';
-        document.getElementById('mitra-tanggal-mulai').value = getTodayLocalIso();
       }
 
       document.getElementById('modal-gsd-mitra').classList.remove('hidden');
@@ -4400,6 +4546,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
     }
 
+    // --- Fitur Tambah Massal (Template Excel) & Unduh Data GSD ---
     function openGsdBulkModal(tab) {
       gsdBulkActiveTab = tab;
       gsdBulkParsedRows = [];
@@ -4438,7 +4585,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           'Nama Kader Pengajak / PIC': 'Ust. Irfan Hakim, S.Sos.I.',
           'Nama Sahabat Dakwah': 'Fulan bin Fulan',
           'No WA': '081242000222',
-          'Tanggal Mulai (YYYY-MM-DD)': CURRENT_WEEK_FRIDAY_ISO,
+          'Tanggal Mulai (YYYY-MM-DD)': getTodayLocalIso(),
           'Alamat': 'Desa Motu, Kec. Baras',
           'Kelompok Belajar (KB)': 'KB Dirosa Al-Ikhlas',
           'Pembina KB': 'Ust. Ahmad Fauzan',
@@ -4470,16 +4617,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             const keys = Object.keys(row);
             for (const n of names) {
               const found = keys.find(k => k.trim().toLowerCase() === n.toLowerCase());
-              if (found !== undefined) return String(row[found] ?? '').trim();
+              if (found !== undefined) return row[found];
             }
             return '';
           };
 
           gsdBulkParsedRows = rows.map((row, idx) => {
-            const pic = getCol(row, 'Nama Kader Pengajak / PIC', 'Nama Kader Pengajak', 'PIC');
-            const nama = getCol(row, 'Nama Sahabat Dakwah', 'Nama');
-            const wa = getCol(row, 'No WA', 'No. WA', 'WhatsApp');
-            const alamat = getCol(row, 'Alamat');
+            const pic = String(getCol(row, 'Nama Kader Pengajak / PIC', 'Nama Kader Pengajak', 'PIC') || '').trim();
+            const nama = String(getCol(row, 'Nama Sahabat Dakwah', 'Nama') || '').trim();
+            const wa = String(getCol(row, 'No WA', 'No. WA', 'WhatsApp') || '').trim();
+            const alamat = String(getCol(row, 'Alamat') || '').trim();
             const valid = Boolean(pic && nama && wa);
 
             const payload = gsdBulkActiveTab === 'sahabat'
@@ -4497,13 +4644,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   no_wa: wa,
                   tanggal_mulai: parseFlexibleExcelDate(getCol(row, 'Tanggal Mulai (YYYY-MM-DD)', 'Tanggal Mulai')),
                   alamat,
-                  kelompok_belajar: getCol(row, 'Kelompok Belajar (KB)', 'Kelompok Belajar', 'KB'),
-                  pembina_kb: getCol(row, 'Pembina KB'),
-                  wa_pembina_kb: getCol(row, 'No WA Pembina KB', 'No. WA Pembina KB'),
-                  ketua_kb: getCol(row, 'Ketua KB'),
-                  wa_ketua_kb: getCol(row, 'No WA Ketua KB', 'No. WA Ketua KB'),
-                  lokasi_kb: getCol(row, 'Lokasi KB'),
-                  waktu_kb: getCol(row, 'Waktu KB')
+                  kelompok_belajar: String(getCol(row, 'Kelompok Belajar (KB)', 'Kelompok Belajar', 'KB') || '').trim(),
+                  pembina_kb: String(getCol(row, 'Pembina KB') || '').trim(),
+                  wa_pembina_kb: String(getCol(row, 'No WA Pembina KB', 'No. WA Pembina KB') || '').trim(),
+                  ketua_kb: String(getCol(row, 'Ketua KB') || '').trim(),
+                  wa_ketua_kb: String(getCol(row, 'No WA Ketua KB', 'No. WA Ketua KB') || '').trim(),
+                  lokasi_kb: String(getCol(row, 'Lokasi KB') || '').trim(),
+                  waktu_kb: String(getCol(row, 'Waktu KB') || '').trim()
                 };
 
             return { rowNum: idx + 2, valid, payload };
@@ -4660,63 +4807,30 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }).join(' ');
     }
 
-    function getMasjidCurrentYearKhutbahSchedules(masjidObj) {
+    function getCurrentYearKhutbahForMasjid(masjidObj) {
       const currentYearStr = String(new Date().getFullYear());
       const targetId = String(masjidObj?.id || '').trim();
       const targetName = String(masjidObj?.nama_masjid || '').trim().toLowerCase();
 
       return khutbahJumatList
         .filter(k => {
-          const sameMasjid =
-            (targetId && String(k.masjid_id || '').trim() === targetId) ||
-            (targetName && String(k.nama_masjid || '').trim().toLowerCase() === targetName);
-          const sameYear = String(k.tanggal || '').startsWith(currentYearStr);
-          return sameMasjid && sameYear;
+          const isSameYear = String(k.tanggal || '').startsWith(currentYearStr);
+          if (!isSameYear) return false;
+          const matchId = targetId && String(k.masjid_id || '').trim() === targetId;
+          const matchName = targetName && String(k.nama_masjid || '').trim().toLowerCase() === targetName;
+          return matchId || matchName;
         })
         .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
     }
 
-    function openMasjidKhutbahDetailModal(masjidId) {
-      const m = masjidBinaanList.find(item => item.id === masjidId);
-      if (!m) return;
-
-      const currentYear = new Date().getFullYear();
-      const schedules = getMasjidCurrentYearKhutbahSchedules(m);
-
-      document.getElementById('masjid-khutbah-detail-dpc').textContent = m.wilayah_dpc || 'DPC Pasangkayu';
-      document.getElementById('masjid-khutbah-detail-nama').textContent = m.nama_masjid;
-      document.getElementById('masjid-khutbah-detail-year').textContent = currentYear;
-      document.getElementById('masjid-khutbah-detail-count').textContent = schedules.length;
-
-      const tbody = document.getElementById('masjid-khutbah-detail-tbody');
-      if (schedules.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-5 px-3 text-center text-slate-400 italic">Belum ada jadwal khutbah Jumat terjadwal untuk masjid ini pada tahun ${currentYear}.</td></tr>`;
-      } else {
-        tbody.innerHTML = schedules.map((s, idx) => `
-          <tr class="hover:bg-sky-50/60">
-            <td class="py-2.5 px-3 font-mono text-slate-500">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-bold text-sky-900 whitespace-nowrap">Jumat, ${escapeHtml(formatTanggalJumatId(s.tanggal))}</td>
-            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(s.khatib_utama || '-')}</td>
-            <td class="py-2.5 px-3">${s.khatib_pengganti ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold">${escapeHtml(s.khatib_pengganti)}</span>` : '<span class="text-slate-400">-</span>'}</td>
-          </tr>
-        `).join('');
-      }
-
-      document.getElementById('modal-masjid-khutbah-detail').classList.remove('hidden');
-    }
-
-    function closeMasjidKhutbahDetailModal() {
-      document.getElementById('modal-masjid-khutbah-detail').classList.add('hidden');
-    }
-
     function renderMasjidView() {
-      const currentYear = new Date().getFullYear();
-      const thYearEl = document.getElementById('masjid-th-current-year');
-      if (thYearEl) thYearEl.textContent = currentYear;
-
       const q = (document.getElementById('search-masjid')?.value || '').trim().toLowerCase();
       const dpcVal = document.getElementById('filter-masjid-dpc')?.value || 'ALL';
       const progVal = document.getElementById('filter-masjid-program')?.value || 'ALL';
+      const currentYear = new Date().getFullYear();
+
+      const thYearEl = document.getElementById('masjid-th-current-year');
+      if (thYearEl) thYearEl.textContent = currentYear;
 
       const filtered = masjidBinaanList.filter(m => {
         const matchQ = !q ||
@@ -4749,7 +4863,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         gridEl.classList.remove('hidden');
         gridEl.innerHTML = filtered.map(m => {
           const khutbahAktif = Boolean(m.programs?.khutbah_jumat);
-          const yearSchedules = getMasjidCurrentYearKhutbahSchedules(m);
+          const yearSchedules = getCurrentYearKhutbahForMasjid(m);
           const kafalahBadge = khutbahAktif
             ? `<div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 flex items-center justify-between">
                 <span>Kafalah Khutbah:</span>
@@ -4767,7 +4881,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   <button
                     type="button"
                     onclick="event.stopPropagation(); openMasjidKhutbahDetailModal('${escapeHtml(m.id)}')"
-                    title="Klik untuk melihat detail jadwal khutbah Jumat tahun ${currentYear}"
+                    title="Klik untuk melihat detail jadwal khutbah tahun ${currentYear}"
                     class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 tabular-nums cursor-pointer"
                   >
                     🕌 ${yearSchedules.length}x Khutbah (${currentYear})
@@ -4791,7 +4905,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         tableWrap.classList.remove('hidden');
         tbody.innerHTML = filtered.map((m, idx) => {
           const khutbahAktif = Boolean(m.programs?.khutbah_jumat);
-          const yearSchedules = getMasjidCurrentYearKhutbahSchedules(m);
+          const yearSchedules = getCurrentYearKhutbahForMasjid(m);
           return `
             <tr onclick="openMasjidDrawer('${escapeHtml(m.id)}')" class="hover:bg-sky-50/70 cursor-pointer transition-colors">
               <td class="py-3.5 px-4 font-mono text-slate-500">${idx + 1}</td>
@@ -4805,11 +4919,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 <button
                   type="button"
                   onclick="event.stopPropagation(); openMasjidKhutbahDetailModal('${escapeHtml(m.id)}')"
-                  title="Klik untuk melihat detail jadwal khutbah Jumat tahun ${currentYear}"
+                  title="Klik untuk melihat detail jadwal khutbah tahun ${currentYear}"
                   class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-extrabold tabular-nums cursor-pointer"
                 >
                   <span>${yearSchedules.length} Jadwal</span>
-                  <span class="text-[10px] font-bold underline">Detail</span>
                 </button>
               </td>
               <td class="py-3.5 px-4 whitespace-nowrap font-bold text-sky-800">
@@ -4822,6 +4935,44 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           `;
         }).join('');
       }
+    }
+
+    function openMasjidKhutbahDetailModal(masjidId) {
+      const m = masjidBinaanList.find(item => item.id === masjidId);
+      if (!m) return;
+
+      const currentYear = new Date().getFullYear();
+      const schedules = getCurrentYearKhutbahForMasjid(m);
+
+      document.getElementById('masjid-khutbah-detail-dpc').textContent = m.wilayah_dpc || 'DPC Pasangkayu';
+      document.getElementById('masjid-khutbah-detail-nama').textContent = m.nama_masjid;
+      document.getElementById('masjid-khutbah-detail-year').textContent = currentYear;
+      document.getElementById('masjid-khutbah-detail-count').textContent = schedules.length;
+
+      const tbody = document.getElementById('masjid-khutbah-detail-tbody');
+      if (schedules.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 px-3 text-center text-slate-400 italic">Belum ada jadwal Khutbah Jumat yang tercatat untuk masjid ini pada tahun ${currentYear}.</td></tr>`;
+      } else {
+        tbody.innerHTML = schedules.map((s, idx) => `
+          <tr class="hover:bg-sky-50/60">
+            <td class="py-2.5 px-3 font-mono text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-sky-900 whitespace-nowrap">Jumat, ${escapeHtml(formatTanggalJumatId(s.tanggal))}</td>
+            <td class="py-2.5 px-3 font-extrabold text-slate-900">${escapeHtml(s.khatib_utama || '-')}</td>
+            <td class="py-2.5 px-3">
+              ${s.khatib_pengganti
+                ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-bold">${escapeHtml(s.khatib_pengganti)}</span>`
+                : `<span class="text-slate-400 italic">-</span>`
+              }
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('modal-masjid-khutbah-detail').classList.remove('hidden');
+    }
+
+    function closeMasjidKhutbahDetailModal() {
+      document.getElementById('modal-masjid-khutbah-detail').classList.add('hidden');
     }
 
     function openAddMasjidModal() {
@@ -5026,7 +5177,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             <p class="text-xs text-slate-600">${escapeHtml(rec.alamat || 'Alamat belum dilengkapi di jadwal khutbah')}</p>
             ${rec.latest_tanggal ? `
               <p class="text-[11px] text-slate-500">
-                Terakhir: <strong class="text-slate-700">${escapeHtml(formatTanggalJumatId(rec.latest_tanggal))}</strong>
+                Terakhir: <strong class="text-slate-700">Jumat, ${escapeHtml(formatTanggalJumatId(rec.latest_tanggal))}</strong>
                 ${rec.latest_khatib ? `• ${escapeHtml(rec.latest_khatib)}` : ''}
               </p>
             ` : ''}
@@ -5339,13 +5490,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           key: 'masjid_binaan',
           label: 'Masjid Binaan',
           done: hasMasjidBinaan,
-          detail: `${autoMetrics.totalMasjid} Masjid (Otomatis)`
+          detail: `${autoMetrics.totalMasjid} Masjid`
         },
         {
           key: 'taklim',
           label: 'Taklim',
           done: hasTaklim,
-          detail: `${autoMetrics.totalTaklimAktif} Masjid Taklim Aktif`
+          detail: `${autoMetrics.totalTaklimAktif} Taklim Aktif`
         },
         {
           key: 'kki_binaan',
@@ -5410,8 +5561,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             ${req.done ? '✓' : '•'}
           </span>
           <div class="min-w-0">
-            <span class="font-extrabold block leading-tight truncate">${escapeHtml(req.label)}</span>
-            <span class="text-[10px] opacity-80 block truncate">${escapeHtml(req.detail)}</span>
+            <span class="font-extrabold block leading-none truncate">${escapeHtml(req.label)}</span>
+            <span class="text-[10px] opacity-80 block truncate mt-0.5">${escapeHtml(req.detail)}</span>
           </div>
         </div>
       `).join('');
@@ -5419,8 +5570,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return `
         <div class="p-3 rounded-xl bg-gradient-to-br from-sky-50/70 to-emerald-50/70 border border-sky-200/80 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Progres 6 Syarat Mutlak</span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-900">Progres 6 Syarat DPC</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
               evalData.completedCount === 6
                 ? 'bg-emerald-600 text-white'
                 : 'bg-white text-sky-900 border border-sky-200'
@@ -5429,7 +5580,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             </span>
           </div>
 
-          <div class="w-full h-2 rounded-full bg-white border border-sky-200 overflow-hidden">
+          <div class="w-full h-1.5 rounded-full bg-white border border-sky-200 overflow-hidden">
             <div class="h-full rounded-full transition-all duration-300 ${barColorClass}" style="width: ${evalData.pct}%;"></div>
           </div>
 
@@ -5477,26 +5628,26 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const sixProgressHtml = renderDpcSixProgressHtml(evalData);
         const hasKetua = Boolean(String(dpc.ketua_dpc || '').trim());
 
-        let cardFrameClass = 'border border-amber-300 border-l-4 border-l-amber-500';
-        let headerStripClass = 'bg-gradient-to-r from-amber-50 via-amber-100/50 to-white border-b border-amber-200';
+        let cardFrameClass = 'border border-amber-300/90 border-l-4 border-l-amber-500';
+        let headerStripClass = 'bg-gradient-to-r from-amber-50 via-amber-100/50 to-white border-b border-amber-200/80';
         let indexBadgeClass = 'bg-amber-500 text-white';
         let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Penjajakan</span>`;
 
         if (dpc.status === 'Eksis') {
-          cardFrameClass = 'border border-sky-300 border-l-4 border-l-sky-600';
-          headerStripClass = 'bg-gradient-to-r from-sky-50 via-sky-100/50 to-white border-b border-sky-200';
+          cardFrameClass = 'border border-sky-300/90 border-l-4 border-l-sky-600';
+          headerStripClass = 'bg-gradient-to-r from-sky-50 via-sky-100/50 to-white border-b border-sky-200/80';
           indexBadgeClass = 'bg-sky-600 text-white';
           statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-300">Eksis</span>`;
         } else if (dpc.status === 'Mandiri') {
-          cardFrameClass = 'border border-emerald-300 border-l-4 border-l-emerald-600';
-          headerStripClass = 'bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border-b border-emerald-200';
+          cardFrameClass = 'border border-emerald-300/90 border-l-4 border-l-emerald-600';
+          headerStripClass = 'bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border-b border-emerald-200/80';
           indexBadgeClass = 'bg-emerald-600 text-white';
           statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-400">Mandiri</span>`;
         }
 
         const readyMandiriBanner = (dpc.status !== 'Mandiri' && evalData.canPromoteToMandiri)
-          ? `<div class="p-2.5 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] font-extrabold">
-              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" memenuhi ke-6 syarat dan Siap Naik Status ke Mandiri!
+          ? `<div class="px-3 py-2 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] font-extrabold">
+              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi 6/6 syarat dan Siap Naik Status ke Mandiri!
              </div>`
           : '';
 
@@ -5505,7 +5656,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         if (dpc.status === 'Penjajakan') {
           const logs = Array.isArray(dpc.logs_penjajakan) ? dpc.logs_penjajakan : [];
           const logsRows = logs.length > 0
-            ? logs.map((l, logIdx) => `
+            ? logs.map((l, logIndex) => `
                 <tr class="border-t border-slate-100 hover:bg-amber-50/40 transition-colors">
                   <td class="py-1.5 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(l.tanggal || '-')}</td>
                   <td class="py-1.5 px-2.5 font-bold text-slate-900 text-[11px]">${escapeHtml(l.aktivitas || '-')}</td>
@@ -5514,20 +5665,19 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   <td class="py-1.5 px-2.5 text-right whitespace-nowrap">
                     <button
                       type="button"
-                      onclick="confirmDeleteDpcLog('${escapeHtml(dpc.id)}', ${logIdx})"
+                      onclick="deleteDpcLogEntry('${escapeHtml(dpc.id)}', ${logIndex})"
                       title="Hapus aktivitas penjajakan ini"
-                      class="px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-colors cursor-pointer"
+                      class="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       Hapus
                     </button>
                   </td>
                 </tr>
               `).join('')
-            : `<tr><td colspan="5" class="py-3 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
+            : `<tr><td colspan="5" class="py-2.5 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
 
           conditionalSectionHtml = `
-            <div class="space-y-3 pt-1">
-              <!-- Daftar Log Aktivitas Penjajakan -->
+            <div class="space-y-3">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Log Aktivitas Penjajakan</h4>
@@ -5535,15 +5685,15 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                     + Tambah Log Penjajakan
                   </button>
                 </div>
-                <div class="border border-amber-200/80 rounded-xl overflow-x-auto max-h-40 overflow-y-auto">
+                <div class="border border-amber-200/80 rounded-xl overflow-x-auto">
                   <table class="w-full text-left border-collapse">
-                    <thead class="sticky top-0">
+                    <thead>
                       <tr class="bg-amber-50 text-amber-900 text-[10px] font-bold uppercase">
-                        <th class="py-1.5 px-2.5 whitespace-nowrap">Tanggal</th>
+                        <th class="py-1.5 px-2.5">Tanggal</th>
                         <th class="py-1.5 px-2.5">Aktivitas</th>
-                        <th class="py-1.5 px-2.5 whitespace-nowrap">PIC / PJ</th>
+                        <th class="py-1.5 px-2.5">PIC / PJ</th>
                         <th class="py-1.5 px-2.5">Hasil</th>
-                        <th class="py-1.5 px-2.5 text-right whitespace-nowrap">Aksi</th>
+                        <th class="py-1.5 px-2.5 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody>${logsRows}</tbody>
@@ -5551,13 +5701,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 </div>
               </div>
 
-              <!-- Pengisian Syarat Alih Status ke Eksis -->
               <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
                 <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Syarat Alih Status ke Eksis</h4>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nomor / Unggahan SK Pengurus <span class="text-rose-500">*</span></label>
+                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nomor / Dokumen SK Pengurus <span class="text-rose-500">*</span></label>
                     <input
                       type="text"
                       value="${escapeHtml(dpc.sk_pengurus || '')}"
@@ -5581,8 +5730,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
                   <span class="text-[10px] font-semibold ${evalData.canPromoteToEksis ? 'text-emerald-700' : 'text-amber-700'}">
                     ${evalData.canPromoteToEksis
-                      ? '✓ SK Pengurus & Markaz DPC lengkap.'
-                      : '⚠ Isi SK Pengurus & Markaz untuk naik status.'}
+                      ? '✓ SK Pengurus & Markaz DPC terisi.'
+                      : '⚠ Isi SK Pengurus & Markaz DPC untuk naik ke Eksis.'}
                   </span>
 
                   <button
@@ -5599,100 +5748,96 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           `;
         } else if (dpc.status === 'Eksis') {
           conditionalSectionHtml = `
-            <div class="pt-1">
-              <div class="p-3 rounded-xl bg-white border border-sky-200 space-y-2.5">
-                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Kelengkapan DPC Eksis</h4>
+            <div class="p-3 rounded-xl bg-white border border-sky-200 space-y-2.5">
+              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Kelengkapan DPC Eksis</h4>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nomor / Dokumen SK Pengurus</label>
-                    <input
-                      type="text"
-                      value="${escapeHtml(dpc.sk_pengurus || '')}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)"
-                      placeholder="Nomor SK Pengurus DPC"
-                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Alamat Sekretariat / Markaz DPC</label>
-                    <input
-                      type="text"
-                      value="${escapeHtml(dpc.alamat_markaz || '')}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)"
-                      placeholder="Alamat lengkap Markaz DPC"
-                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nama Masjid Markaz</label>
-                    <input
-                      type="text"
-                      value="${escapeHtml(dpc.masjid_markaz || '')}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)"
-                      placeholder="Nama Masjid Markaz DPC"
-                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Jumlah KKI Binaan</label>
-                    <input
-                      type="number"
-                      min="0"
-                      value="${Number(dpc.kki_binaan_count) || 0}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)"
-                      class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">SK Pengurus</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(dpc.sk_pengurus || '')}"
+                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)"
+                    placeholder="Nomor SK Pengurus DPC"
+                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
                 </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                  <span class="text-[10px] font-semibold ${evalData.canPromoteToMandiri ? 'text-emerald-700' : 'text-slate-500'}">
-                    ${evalData.canPromoteToMandiri
-                      ? '✓ Ke-6 syarat terpenuhi!'
-                      : `Terpenuhi ${evalData.completedCount}/6 syarat.`}
-                  </span>
-
-                  <button
-                    type="button"
-                    onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', 'Mandiri')"
-                    ${evalData.canPromoteToMandiri ? '' : 'disabled'}
-                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
-                  >
-                    Alih Status ke Mandiri &rarr;
-                  </button>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Alamat Markaz DPC</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(dpc.alamat_markaz || '')}"
+                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)"
+                    placeholder="Alamat lengkap Markaz DPC"
+                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
                 </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nama Masjid Markaz</label>
+                  <input
+                    type="text"
+                    value="${escapeHtml(dpc.masjid_markaz || '')}"
+                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)"
+                    placeholder="Nama Masjid Markaz DPC"
+                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Jumlah KKI Binaan</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value="${Number(dpc.kki_binaan_count) || 0}"
+                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)"
+                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                <span class="text-[10px] font-semibold ${evalData.canPromoteToMandiri ? 'text-emerald-700' : 'text-slate-500'}">
+                  ${evalData.canPromoteToMandiri
+                    ? '✓ 6/6 syarat terpenuhi! Siap naik ke Mandiri.'
+                    : `Terpenuhi ${evalData.completedCount}/6 syarat.`}
+                </span>
+
+                <button
+                  type="button"
+                  onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', 'Mandiri')"
+                  ${evalData.canPromoteToMandiri ? '' : 'disabled'}
+                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
+                >
+                  Alih Status ke Mandiri &rarr;
+                </button>
               </div>
             </div>
           `;
         } else {
           conditionalSectionHtml = `
-            <div class="pt-1">
-              <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-emerald-800 block">SK Pengurus</span>
-                  <input type="text" value="${escapeHtml(dpc.sk_pengurus || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-emerald-800 block">Sekretariat / Markaz</span>
-                  <input type="text" value="${escapeHtml(dpc.alamat_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-emerald-800 block">Masjid Markaz</span>
-                  <input type="text" value="${escapeHtml(dpc.masjid_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-emerald-800 block">KKI Binaan</span>
-                  <input type="number" min="0" value="${Number(dpc.kki_binaan_count) || 0}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)" class="mt-0.5 w-full px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-                </div>
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-800 block">SK Pengurus</span>
+                <input type="text" value="${escapeHtml(dpc.sk_pengurus || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-800 block">Sekretariat / Markaz</span>
+                <input type="text" value="${escapeHtml(dpc.alamat_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-800 block">Masjid Markaz</span>
+                <input type="text" value="${escapeHtml(dpc.masjid_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
+              </div>
+              <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-800 block">KKI Binaan</span>
+                <input type="number" min="0" value="${Number(dpc.kki_binaan_count) || 0}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
               </div>
             </div>
           `;
         }
 
         return `
-          <article class="bg-white rounded-xl shadow-xs overflow-hidden transition-all ${cardFrameClass}">
-            <!-- Header Kompak DPC -->
+          <article class="bg-white rounded-2xl shadow-xs overflow-hidden transition-all ${cardFrameClass}">
+            <!-- Header Kompak Pembeda Setiap DPC -->
             <div class="px-4 py-3 flex items-start justify-between gap-2 ${headerStripClass}">
               <div class="flex items-start gap-2.5 flex-1 min-w-0">
                 <span class="px-2 py-0.5 rounded-lg font-mono text-[11px] font-extrabold shadow-2xs shrink-0 mt-0.5 ${indexBadgeClass}">
@@ -5700,14 +5845,14 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 </span>
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
-                    <h3 class="text-base font-extrabold text-slate-900 tracking-tight truncate">${escapeHtml(dpc.nama_dpc)}</h3>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">${escapeHtml(dpc.nama_dpc)}</h3>
                     ${statusBadge}
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-white text-sky-900 border border-sky-200 tabular-nums">
                       🕌 ${evalData.autoMetrics.totalMasjid} Masjid
                     </span>
                   </div>
 
-                  <!-- Input Ringkas Ketua DPC -->
+                  <!-- Input Langsung Ketua DPC -->
                   <div class="mt-2 flex flex-wrap items-center gap-1.5">
                     <label for="ketua-dpc-input-${escapeHtml(dpc.id)}" class="text-[11px] font-bold text-slate-700 shrink-0">
                       Ketua:
@@ -5718,20 +5863,17 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                       value="${escapeHtml(dpc.ketua_dpc || '')}"
                       onchange="updateDpcField('${escapeHtml(dpc.id)}', 'ketua_dpc', this.value.trim())"
                       onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-                      placeholder="Belum diisi — ketik Ketua DPC..."
-                      class="flex-1 min-w-[150px] px-2.5 py-1 bg-white/95 hover:bg-white focus:bg-white border border-slate-300 focus:border-sky-500 rounded-lg text-xs font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                      placeholder="Ketik nama Ketua DPC..."
+                      class="flex-1 min-w-[140px] max-w-[230px] px-2.5 py-1 bg-white/95 hover:bg-white focus:bg-white border border-slate-300 focus:border-sky-500 rounded-lg text-xs font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all"
                     />
                     <button
                       type="button"
                       onclick="saveDpcKetuaButton('${escapeHtml(dpc.id)}')"
-                      class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shadow-2xs transition-colors cursor-pointer shrink-0"
+                      class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[10px] font-bold shadow-2xs transition-colors cursor-pointer"
                     >
                       Simpan
                     </button>
-                    ${hasKetua
-                      ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold">✓</span>`
-                      : ''
-                    }
+                    ${hasKetua ? `<span class="text-[10px] font-extrabold text-emerald-700">✓</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -5742,7 +5884,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             </div>
 
             <!-- Isi Kartu DPC Kompak -->
-            <div class="p-3.5 sm:p-4 space-y-3">
+            <div class="p-4 space-y-3">
               ${readyMandiriBanner}
               ${sixProgressHtml}
               ${conditionalSectionHtml}
@@ -5750,6 +5892,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           </article>
         `;
       }).join('');
+    }
+
+    function saveDpcKetuaButton(dpcId) {
+      const inputEl = document.getElementById(`ketua-dpc-input-${dpcId}`);
+      if (!inputEl) return;
+      updateDpcField(dpcId, 'ketua_dpc', inputEl.value.trim());
     }
 
     function openAddDpcModal() {
@@ -5845,19 +5993,18 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('dpc-log-tanggal').value = new Date().toISOString().slice(0, 10);
       document.getElementById('dpc-log-modal-sub').textContent = `Catatan lapangan untuk ${dpc.nama_dpc}`;
 
+      const picInput = document.getElementById('dpc-log-pic');
       const picDatalist = document.getElementById('dpc-log-pic-datalist');
-      if (picDatalist) {
-        const names = new Set();
-        if (dpc.ketua_dpc) names.add(dpc.ketua_dpc);
-        kaderMasterList.forEach(k => {
-          if (k.nama_lengkap) names.add(k.nama_lengkap);
-        });
-        picDatalist.innerHTML = Array.from(names)
-          .map(n => `<option value="${escapeHtml(n)}"></option>`)
-          .join('');
+      if (picInput && dpc.ketua_dpc) {
+        picInput.value = dpc.ketua_dpc;
       }
-      if (dpc.ketua_dpc) {
-        document.getElementById('dpc-log-pic').value = dpc.ketua_dpc;
+      if (picDatalist) {
+        const namesSet = new Set();
+        if (dpc.ketua_dpc) namesSet.add(dpc.ketua_dpc);
+        kaderMasterList.forEach(k => {
+          if (k.nama_lengkap) namesSet.add(k.nama_lengkap);
+        });
+        picDatalist.innerHTML = Array.from(namesSet).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
       }
 
       document.getElementById('modal-dpc-log').classList.remove('hidden');
@@ -5876,7 +6023,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const hasil = document.getElementById('dpc-log-hasil').value.trim();
 
       const idx = dpcList.findIndex(d => d.id === dpcId);
-      if (idx === -1 || !tanggal || !aktivitas || !pic || !hasil) return;
+      if (idx === -1 || !tanggal || !aktivitas || !pic || !hasil) {
+        showToast('Tanggal, Aktivitas, PIC / PJ, dan Keterangan Hasil wajib diisi.', 'error');
+        return;
+      }
 
       const currentLogs = Array.isArray(dpcList[idx].logs_penjajakan) ? dpcList[idx].logs_penjajakan : [];
       dpcList[idx] = {
@@ -5890,34 +6040,23 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       showToast('Log aktivitas penjajakan berhasil ditambahkan.', 'success');
     }
 
-    function saveDpcKetuaButton(dpcId) {
-      const inputEl = document.getElementById(`ketua-dpc-input-${dpcId}`);
-      if (!inputEl) return;
-      const newVal = inputEl.value.trim();
-      const existing = dpcList.find(d => d.id === dpcId);
-      if (existing && (existing.ketua_dpc || '') === newVal) {
-        showToast('Nama Ketua DPC sudah tersimpan.', 'success');
-        return;
-      }
-      updateDpcField(dpcId, 'ketua_dpc', newVal);
-    }
-
-    function confirmDeleteDpcLog(dpcId, logIdx) {
+    function deleteDpcLogEntry(dpcId, logIndex) {
       const idx = dpcList.findIndex(d => d.id === dpcId);
       if (idx === -1) return;
 
-      const logs = Array.isArray(dpcList[idx].logs_penjajakan) ? dpcList[idx].logs_penjajakan : [];
-      const targetLog = logs[logIdx];
+      const dpcObj = dpcList[idx];
+      const currentLogs = Array.isArray(dpcObj.logs_penjajakan) ? dpcObj.logs_penjajakan : [];
+      const targetLog = currentLogs[logIndex];
       if (!targetLog) return;
 
       openConfirmModal({
-        title: 'Hapus Aktivitas Penjajakan',
-        message: `Apakah Anda yakin ingin menghapus log aktivitas "${targetLog.aktivitas || 'Penjajakan'}" (${targetLog.tanggal || '-'}) pada ${dpcList[idx].nama_dpc}?`,
+        title: 'Hapus Log Penjajakan',
+        message: `Hapus aktivitas "${targetLog.aktivitas}" (${targetLog.tanggal || '-'}) dari log penjajakan ${dpcObj.nama_dpc}?`,
         confirmText: 'Ya, Hapus Log',
         onConfirm: async () => {
-          const updatedLogs = logs.filter((_, i) => i !== logIdx);
+          const updatedLogs = currentLogs.filter((_, i) => i !== logIndex);
           dpcList[idx] = {
-            ...dpcList[idx],
+            ...dpcObj,
             logs_penjajakan: updatedLogs
           };
           await persistAndDualSync();
@@ -5945,10 +6084,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
-    // 12A. LAMAN KHUTBAH JUMAT (KALENDER PEKANAN & IMPORT MASSAL EXCEL)
+    // 12. LAMAN KHUTBAH JUMAT (JADWAL, DIREKTORI KHATIB & IMPORT EXCEL)
     // =========================================================================
     const BULAN_ID_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const BULAN_ID_FULL_LIST = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const BULAN_ID_FULL_LIST = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
 
     function formatTanggalJumatId(isoDate) {
       if (!isoDate) return '-';
@@ -6002,6 +6144,49 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       yearSelect.innerHTML = years.map(y =>
         `<option value="${y}" ${y === khutbahSelectedYear ? 'selected' : ''}>Tahun ${y}</option>`
       ).join('');
+    }
+
+    function initKhatibFilterYearOptions() {
+      const yearSelect = document.getElementById('khatib-filter-year');
+      if (!yearSelect) return;
+      const currentYear = new Date().getFullYear();
+      const prevVal = yearSelect.value;
+      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1, currentYear + 2]);
+      khutbahJumatList.forEach(item => {
+        const y = parseInt(String(item.tanggal || '').slice(0, 4), 10);
+        if (y > 2000) yearsSet.add(y);
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      yearSelect.innerHTML = `<option value="ALL">Semua Tahun</option>` +
+        sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+
+      if (prevVal && (prevVal === 'ALL' || sortedYears.includes(Number(prevVal)))) {
+        yearSelect.value = prevVal;
+      } else {
+        yearSelect.value = String(currentYear);
+      }
+    }
+
+    function switchKhutbahSubTab(tabKey) {
+      const btnJadwal = document.getElementById('tab-khutbah-jadwal');
+      const btnKhatib = document.getElementById('tab-khutbah-khatib');
+      const panelJadwal = document.getElementById('khutbah-panel-jadwal');
+      const panelKhatib = document.getElementById('khutbah-panel-khatib');
+      if (!btnJadwal || !btnKhatib || !panelJadwal || !panelKhatib) return;
+
+      if (tabKey === 'khatib') {
+        btnKhatib.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-emerald-gradient text-white shadow-xs transition-all cursor-pointer';
+        btnJadwal.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer';
+        panelJadwal.classList.add('hidden');
+        panelKhatib.classList.remove('hidden');
+        renderKhatibDirectoryTable();
+      } else {
+        btnJadwal.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-emerald-gradient text-white shadow-xs transition-all cursor-pointer';
+        btnKhatib.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer';
+        panelKhatib.classList.add('hidden');
+        panelJadwal.classList.remove('hidden');
+        renderKhutbahTable();
+      }
     }
 
     function handleKhutbahYearOrMonthChange() {
@@ -6115,6 +6300,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
       }
 
+      const existingMasjidNames = new Set(
+        masjidBinaanList.map(m => String(m.nama_masjid || '').trim().toLowerCase()).filter(Boolean)
+      );
+
       const filtered = khutbahJumatList
         .filter(item => {
           const itemFriday = item.tanggal ? getFridayOfWeek(new Date(item.tanggal + 'T00:00:00')) : '';
@@ -6134,16 +6323,14 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return;
       }
 
-      const registeredNamesLower = new Set(
-        masjidBinaanList.map(m => String(m.nama_masjid || '').trim().toLowerCase()).filter(Boolean)
-      );
-
       emptyEl.classList.add('hidden');
       tbody.innerHTML = filtered.map((item, idx) => {
-        const isRegisteredBinaan = registeredNamesLower.has(String(item.nama_masjid || '').trim().toLowerCase());
-        const binaanStatusBadge = isRegisteredBinaan
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 mt-1">✓ Masjid Binaan</span>`
-          : `<button type="button" onclick="navigateTo('masjid')" title="Klik untuk menetapkan sebagai Masjid Binaan" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 mt-1 cursor-pointer">💡 Rekomendasi Binaan</button>`;
+        const isRegisteredBinaan = existingMasjidNames.has(String(item.nama_masjid || '').trim().toLowerCase());
+        const recTag = !isRegisteredBinaan
+          ? `<button type="button" onclick="navigateTo('masjid')" title="Klik untuk melihat rekomendasi di laman Masjid Binaan" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 mt-1 ml-1 cursor-pointer">
+              💡 Rekomendasi Binaan
+             </button>`
+          : '';
 
         const gmapsHtml = item.gmaps
           ? `<a href="${escapeHtml(item.gmaps)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold">
@@ -6156,11 +6343,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
             <td class="py-3.5 px-4">
               <div class="font-extrabold text-slate-900">${escapeHtml(item.nama_masjid)}</div>
-              <div class="flex flex-wrap items-center gap-1">
+              <div class="flex flex-wrap items-center">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 mt-1">
                   ${escapeHtml(item.wilayah_dpc || '-')}
                 </span>
-                ${binaanStatusBadge}
+                ${recTag}
               </div>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
@@ -6294,7 +6481,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         document.getElementById('khutbah-tanggal').value = item.tanggal;
         document.getElementById('khutbah-khatib-utama').value = item.khatib_utama;
         document.getElementById('khutbah-khatib-pengganti').value = item.khatib_pengganti || '';
-        document.getElementById('khutbah-alamat').value = item.alamat === '-' ? '' : (item.alamat || '');
+        document.getElementById('khutbah-alamat').value = item.alamat || '';
         document.getElementById('khutbah-gmaps').value = item.gmaps || '';
         handleKhutbahMasjidInputChange();
       } else {
@@ -6308,7 +6495,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function closeKhutbahFormModal() {
-      document.getElementById('khutbah-khatib-suggest')?.classList.add('hidden');
       document.getElementById('modal-khutbah-form').classList.add('hidden');
     }
 
@@ -6341,7 +6527,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         tanggal: fridayIso,
         khatib_utama: khatibUtama,
         khatib_pengganti: khatibPengganti,
-        alamat: alamat || (matchedMasjid ? matchedMasjid.alamat : '') || '-',
+        alamat: alamat || (matchedMasjid ? matchedMasjid.alamat : '') || '',
         gmaps: gmaps || (matchedMasjid ? matchedMasjid.gmaps : '') || ''
       };
 
@@ -6390,6 +6576,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
     }
 
+    // --- Import Massal & Ekspor Excel Jadwal Khutbah Jumat ---
     function openKhutbahBulkModal() {
       khutbahBulkParsedRows = [];
       document.getElementById('khutbah-bulk-file-input').value = '';
@@ -6422,7 +6609,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         'Tanggal Jumat (YYYY-MM-DD)': CURRENT_WEEK_FRIDAY_ISO,
         'Nama Khatib Terjadwal': 'Ust. Irfan Hakim, S.Sos.I.',
         'Khatib Pengganti': 'Ust. Muhammad Yusuf, S.Pd.I.',
-        'Alamat Masjid': sampleMasjid.alamat,
+        'Alamat Masjid': sampleMasjid.alamat || '',
         'Link GMaps': sampleMasjid.gmaps || ''
       }];
       const ws = XLSX.utils.json_to_sheet(sampleRows);
@@ -6432,7 +6619,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const refMasjid = masjidBinaanList.map(m => ({
         'Nama Masjid Binaan': m.nama_masjid,
         'Wilayah DPC': m.wilayah_dpc,
-        'Alamat': m.alamat,
+        'Alamat': m.alamat || '-',
         'GMaps': m.gmaps || '-'
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(refMasjid), 'Referensi_Masjid_Binaan');
@@ -6500,8 +6687,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
               tanggal: fridayIso,
               khatib_utama: khatibUtama,
               khatib_pengganti: khatibPengganti,
-              alamat: alamatRaw || (matchedMasjid ? matchedMasjid.alamat : '-'),
-              gmaps: gmapsRaw || (matchedMasjid ? matchedMasjid.gmaps : '')
+              alamat: alamatRaw || (matchedMasjid ? matchedMasjid.alamat : '') || '',
+              gmaps: gmapsRaw || (matchedMasjid ? matchedMasjid.gmaps : '') || ''
             };
 
             return { rowNum: idx + 2, valid, payload };
@@ -6572,92 +6759,117 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
-    // 12A-2. TAB KHATIB JUMAT (KUALIFIKASI DKI 1/2/3, REKAP & EDIT GLOBAL)
+    // 12A. TAB KHATIB JUMAT, KUALIFIKASI DKI (RIWAYAT DIKLAT) & EDIT GLOBAL
     // =========================================================================
-    let activeKhutbahSubTab = 'jadwal';
-
-    function switchKhutbahSubTab(subTab) {
-      activeKhutbahSubTab = subTab;
-      const btnJadwal = document.getElementById('tab-khutbah-jadwal');
-      const btnKhatib = document.getElementById('tab-khutbah-khatib');
-      const panelJadwal = document.getElementById('khutbah-panel-jadwal');
-      const panelKhatib = document.getElementById('khutbah-panel-khatib');
-
-      if (subTab === 'khatib') {
-        btnKhatib.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-emerald-gradient text-white shadow-xs transition-all cursor-pointer';
-        btnJadwal.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer';
-        panelJadwal.classList.add('hidden');
-        panelKhatib.classList.remove('hidden');
-        renderKhatibDirectoryTable();
-      } else {
-        btnJadwal.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-emerald-gradient text-white shadow-xs transition-all cursor-pointer';
-        btnKhatib.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer';
-        panelKhatib.classList.add('hidden');
-        panelJadwal.classList.remove('hidden');
-      }
+    function normalizeKhatibCoreName(name) {
+      return String(name || '')
+        .toLowerCase()
+        .replace(/\b(ustadzah|ustadz|ust|kh|dr|prof|ir|apt|h|hj)\.?\b/g, ' ')
+        .replace(/,\s*(lc|m\.ag|m\.pd\.i|m\.pd|m\.si|m\.t|m\.kes|s\.pd\.i|s\.pd|s\.sos\.i|s\.sos|s\.h\.i|s\.h|s\.kom|s\.e|s\.t|s\.farm|s\.keb|s\.gz|s\.kep|ns|s\.p)\.?/gi, ' ')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
-    function initKhatibFilterYearOptions() {
-      const sel = document.getElementById('khatib-filter-year');
-      if (!sel) return;
-      const prev = sel.value;
-      const currentYear = new Date().getFullYear();
-      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1]);
-      khutbahJumatList.forEach(k => {
-        const y = String(k.tanggal || '').slice(0, 4);
-        if (/^\d{4}$/.test(y)) yearsSet.add(Number(y));
-      });
-      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
-      sel.innerHTML = `<option value="ALL">Semua Tahun</option>` +
-        sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
-
-      if (prev && (prev === 'ALL' || sortedYears.includes(Number(prev)))) {
-        sel.value = prev;
-      } else {
-        sel.value = String(currentYear);
+    function findKaderInMasterByName(khatibName) {
+      const cleanName = String(khatibName || '').trim().toLowerCase();
+      if (!cleanName || kaderMasterList.length === 0) {
+        return { kader: null, matchType: null };
       }
+
+      const exactMatch = kaderMasterList.find(
+        k => String(k.nama_lengkap || '').trim().toLowerCase() === cleanName
+      );
+      if (exactMatch) {
+        return { kader: exactMatch, matchType: 'exact' };
+      }
+
+      const coreQuery = normalizeKhatibCoreName(cleanName);
+      if (coreQuery.length >= 4) {
+        const coreMatch = kaderMasterList.find(
+          k => normalizeKhatibCoreName(k.nama_lengkap) === coreQuery
+        );
+        if (coreMatch) {
+          return { kader: coreMatch, matchType: 'normalized' };
+        }
+      }
+
+      return { kader: null, matchType: null };
     }
 
     function getKhatibDkiQualification(khatibName) {
-      const normName = String(khatibName || '').trim().toLowerCase();
-      if (!normName) {
-        return { code: 'NONE', label: 'Tidak Berkualifikasi' };
+      const { kader, matchType } = findKaderInMasterByName(khatibName);
+
+      if (!kader) {
+        return {
+          code: 'NONE',
+          label: 'Tidak Berkualifikasi',
+          inMaster: false,
+          matchType: null,
+          kader: null,
+          matchedTraining: ''
+        };
       }
 
-      const matchedKader = kaderMasterList.find(
-        k => String(k.nama_lengkap || '').trim().toLowerCase() === normName
-      );
+      const resolvedNames = getResolvedKaderPelatihanNames(kader);
+      const pIdsArr = Array.isArray(kader.pelatihan_ids) ? kader.pelatihan_ids.map(String) : [];
+      const allTrainingEntries = [...resolvedNames, ...pIdsArr];
 
-      if (!matchedKader) {
-        return { code: 'NONE', label: 'Tidak Berkualifikasi' };
+      const findMatchingEntry = (regex) => {
+        const foundRaw = allTrainingEntries.find(entry => regex.test(entry.toLowerCase()));
+        return foundRaw ? resolvePelatihanDisplayName(foundRaw) : '';
+      };
+
+      const dki3Match = findMatchingEntry(/dki[\s\-_]*(3|iii)\b|diklat\s+khatib\s+(dan|&)\s+imam[\s\-_]*(tingkat\s*)?(3|iii)\b/);
+      if (dki3Match) {
+        return {
+          code: 'DKI 3',
+          label: 'Berkualifikasi DKI 3',
+          inMaster: true,
+          matchType,
+          kader,
+          matchedTraining: dki3Match
+        };
       }
 
-      const pNames = Array.isArray(matchedKader.pelatihan_names)
-        ? matchedKader.pelatihan_names.join(' | ').toLowerCase()
-        : '';
-      const pIds = Array.isArray(matchedKader.pelatihan_ids)
-        ? matchedKader.pelatihan_ids.join(' | ').toLowerCase()
-        : '';
-      const combined = `${pNames} ${pIds}`;
-
-      if (/dki[\s\-_]*(3|iii)|diklat\s+khatib\s+(dan|&)\s+imam[\s\-_]*(tingkat\s*)?(3|iii)/.test(combined)) {
-        return { code: 'DKI 3', label: 'Berkualifikasi DKI 3' };
-      }
-      if (/dki[\s\-_]*(2|ii)|diklat\s+khatib\s+(dan|&)\s+imam[\s\-_]*(tingkat\s*)?(2|ii)/.test(combined)) {
-        return { code: 'DKI 2', label: 'Berkualifikasi DKI 2' };
-      }
-      if (/dki[\s\-_]*(1|i)?\b|diklat\s+khatib\s+(dan|&)\s+imam/.test(combined)) {
-        return { code: 'DKI 1', label: 'Berkualifikasi DKI 1' };
+      const dki2Match = findMatchingEntry(/dki[\s\-_]*(2|ii)\b|diklat\s+khatib\s+(dan|&)\s+imam[\s\-_]*(tingkat\s*)?(2|ii)\b/);
+      if (dki2Match) {
+        return {
+          code: 'DKI 2',
+          label: 'Berkualifikasi DKI 2',
+          inMaster: true,
+          matchType,
+          kader,
+          matchedTraining: dki2Match
+        };
       }
 
-      return { code: 'NONE', label: 'Tidak Berkualifikasi' };
+      const dki1Match = findMatchingEntry(/dki[\s\-_]*(1|i)?\b|diklat\s+khatib\s+(dan|&)\s+imam/);
+      if (dki1Match) {
+        return {
+          code: 'DKI 1',
+          label: 'Berkualifikasi DKI 1',
+          inMaster: true,
+          matchType,
+          kader,
+          matchedTraining: dki1Match
+        };
+      }
+
+      return {
+        code: 'NONE',
+        label: 'Tidak Berkualifikasi',
+        inMaster: true,
+        matchType,
+        kader,
+        matchedTraining: ''
+      };
     }
 
     function getAggregatedKhatibDirectory() {
       const yearFilter = document.getElementById('khatib-filter-year')?.value || String(new Date().getFullYear());
       const monthFilter = document.getElementById('khatib-filter-month')?.value || 'ALL';
 
-      // Kumpulkan seluruh nama khatib yang pernah terjadwal (sepanjang waktu)
       const khatibMap = new Map();
 
       const ensureEntry = (rawName) => {
@@ -6740,7 +6952,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (summaryEl) {
         const yearText = yearFilter === 'ALL' ? 'Semua Tahun' : `Tahun ${yearFilter}`;
         const monthText = monthFilter === 'ALL' ? 'Semua Bulan' : `Bulan ${BULAN_ID_FULL_LIST[parseInt(monthFilter, 10) - 1] || monthFilter}`;
-        summaryEl.innerHTML = `Periode perhitungan aktif: <strong>${escapeHtml(monthText)} — ${escapeHtml(yearText)}</strong>. Kualifikasi DKI otomatis dari Diklat Khatib dan Imam pada data Kader.`;
+        summaryEl.innerHTML = `Periode perhitungan aktif: <strong>${escapeHtml(monthText)} — ${escapeHtml(yearText)}</strong>. Status kualifikasi diambil dari riwayat daurah & pelatihan kader pada laman Master.`;
       }
 
       const filtered = allKhatibs.filter(k => {
@@ -6757,14 +6969,40 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       emptyEl.classList.add('hidden');
       tbody.innerHTML = filtered.map((k, idx) => {
+        const qInfo = k.qualification;
+
+        let masterStatusHtml = '';
+        if (!qInfo.inMaster) {
+          masterStatusHtml = `
+            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-300">
+                Belum terdaftar
+              </span>
+              <button
+                type="button"
+                onclick="openKhatibEditModal(decodeURIComponent('${encodeURIComponent(k.nama_khatib)}'))"
+                class="text-[10px] font-bold text-sky-700 hover:underline cursor-pointer"
+              >
+                Hubungkan nama &rarr;
+              </button>
+            </div>
+          `;
+        }
+
         let qualBadgeHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">Tidak Berkualifikasi</span>`;
-        if (k.qualification.code === 'DKI 3') {
+        if (qInfo.code === 'DKI 3') {
           qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-400">🏅 Berkualifikasi DKI 3</span>`;
-        } else if (k.qualification.code === 'DKI 2') {
+        } else if (qInfo.code === 'DKI 2') {
           qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-400">🎖️ Berkualifikasi DKI 2</span>`;
-        } else if (k.qualification.code === 'DKI 1') {
+        } else if (qInfo.code === 'DKI 1') {
           qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-400">📜 Berkualifikasi DKI 1</span>`;
         }
+
+        const qualSourceNote = qInfo.matchedTraining
+          ? `<span class="block text-[10px] font-semibold text-emerald-700 mt-1">Riwayat: ${escapeHtml(qInfo.matchedTraining)}</span>`
+          : (qInfo.inMaster
+              ? `<span class="block text-[10px] text-slate-400 mt-1">Belum tercatat pada Diklat Khatib & Imam</span>`
+              : `<span class="block text-[10px] text-amber-700/90 mt-1">Riwayat diklat tidak tersedia (belum terdaftar)</span>`);
 
         const countPeriod = k.filteredSchedules.length;
         return `
@@ -6772,9 +7010,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
             <td class="py-3.5 px-4">
               <div class="font-extrabold text-slate-900">${escapeHtml(k.nama_khatib)}</div>
-              <span class="text-[11px] text-slate-500">Total sepanjang waktu: ${k.allSchedulesCount} jadwal</span>
+              ${masterStatusHtml}
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">${qualBadgeHtml}</td>
+            <td class="py-3.5 px-4">
+              ${qualBadgeHtml}
+              ${qualSourceNote}
+            </td>
             <td class="py-3.5 px-4 text-center whitespace-nowrap">
               <button
                 type="button"
@@ -6822,6 +7063,33 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('khatib-detail-name').textContent = target.nama_khatib;
       document.getElementById('khatib-detail-total').textContent = target.filteredSchedules.length;
 
+      const masterInfoBox = document.getElementById('khatib-detail-master-info');
+      if (masterInfoBox) {
+        const qInfo = target.qualification;
+        if (qInfo.inMaster && qInfo.kader) {
+          const resolvedPelatihan = getResolvedKaderPelatihanNames(qInfo.kader);
+          const pList = resolvedPelatihan.length > 0
+            ? resolvedPelatihan.map(p => `<span class="inline-flex items-center px-2 py-0.5 rounded bg-white border border-sky-200 text-[11px] font-bold text-sky-900">${escapeHtml(p)}</span>`).join(' ')
+            : '<span class="text-slate-500 italic">Belum ada riwayat daurah/pelatihan tercatat</span>';
+
+          masterInfoBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-emerald-800">Terhubung dengan Master Kader: ${escapeHtml(qInfo.kader.nama_lengkap)} (${escapeHtml(qInfo.kader.id_kader || '-')})</span>
+              <span class="font-semibold text-slate-600">${escapeHtml(qInfo.kader.marhalah || '-')} • ${escapeHtml(qInfo.kader.dpc || '-')}</span>
+            </div>
+            <div class="pt-1">
+              <span class="text-[11px] font-bold text-slate-600 block mb-1">Riwayat Daurah & Pelatihan:</span>
+              <div class="flex flex-wrap gap-1">${pList}</div>
+            </div>
+          `;
+        } else {
+          masterInfoBox.innerHTML = `
+            <div class="font-extrabold text-amber-800">Keterangan: Belum terdaftar dalam laman Master — Direktori Kader.</div>
+            <p class="text-[11px] text-slate-600">Status kualifikasi ditetapkan <strong>Tidak Berkualifikasi</strong> karena riwayat daurah/pelatihan belum tercatat pada laman Master.</p>
+          `;
+        }
+      }
+
       const tbody = document.getElementById('khatib-detail-tbody');
       const sorted = [...target.filteredSchedules].sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
 
@@ -6848,14 +7116,59 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('modal-khatib-detail').classList.add('hidden');
     }
 
+    function handleKhatibRenameAutocomplete() {
+      const inputEl = document.getElementById('khatib-new-name');
+      const boxEl = document.getElementById('khatib-rename-suggest');
+      if (!inputEl || !boxEl) return;
+
+      const q = inputEl.value.trim().toLowerCase();
+      if (q.length < 2 || kaderMasterList.length === 0) {
+        boxEl.classList.add('hidden');
+        return;
+      }
+
+      const matches = kaderMasterList.filter(k =>
+        (k.nama_lengkap || '').toLowerCase().includes(q) ||
+        (k.id_kader || '').toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      if (matches.length === 0) {
+        boxEl.classList.add('hidden');
+        return;
+      }
+
+      boxEl.innerHTML = matches.map(k => {
+        const qual = getKhatibDkiQualification(k.nama_lengkap);
+        return `
+          <button type="button" onclick="selectKhatibRenameSuggestion(decodeURIComponent('${encodeURIComponent(k.nama_lengkap)}'))" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 transition-colors cursor-pointer flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold text-sky-900 block truncate">${escapeHtml(k.nama_lengkap)}</span>
+              <span class="text-[10px] text-slate-500 block truncate">${escapeHtml(k.id_kader || '-')} • ${escapeHtml(k.marhalah || '-')} • ${escapeHtml(k.dpc || '-')}</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">${escapeHtml(qual.label)}</span>
+          </button>
+        `;
+      }).join('');
+      boxEl.classList.remove('hidden');
+    }
+
+    function selectKhatibRenameSuggestion(namaKader) {
+      const inputEl = document.getElementById('khatib-new-name');
+      const boxEl = document.getElementById('khatib-rename-suggest');
+      if (inputEl) inputEl.value = namaKader;
+      if (boxEl) boxEl.classList.add('hidden');
+    }
+
     function openKhatibEditModal(namaKhatib) {
       document.getElementById('khatib-old-name').value = namaKhatib;
       document.getElementById('khatib-old-name-label').textContent = namaKhatib;
       document.getElementById('khatib-new-name').value = namaKhatib;
+      document.getElementById('khatib-rename-suggest')?.classList.add('hidden');
       document.getElementById('modal-khatib-edit').classList.remove('hidden');
     }
 
     function closeKhatibEditModal() {
+      document.getElementById('khatib-rename-suggest')?.classList.add('hidden');
       document.getElementById('modal-khatib-edit').classList.add('hidden');
     }
 
@@ -6895,34 +7208,19 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       showToast(`Nama khatib diubah menjadi "${newName}" dan diterapkan pada ${updatedCount} jadwal.`, 'success');
     }
 
-    function getJpgItemsPerSlide(height) {
-      if (height >= 1800) return 11;
-      if (height >= 1300) return 9;
-      return 7;
-    }
+    // =========================================================================
+    // 12B. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI & MULTI-UKURAN)
+    // =========================================================================
+    const JPG_ITEMS_PER_SLIDE = 8;
 
-    function parseSelectedPosterDimensions() {
-      const val = document.getElementById('jpg-poster-size')?.value || '1080x1080';
-      const parts = val.split('x').map(Number);
-      const width = parts[0] || 1080;
-      const height = parts[1] || 1080;
-      return { width, height };
-    }
-
-    function handleJpgFontScaleChange(val) {
-      const label = document.getElementById('jpg-font-scale-label');
-      if (label) label.textContent = `${val}%`;
-      renderKhutbahJpgCanvas();
-    }
-
-    function preloadSafeLogoForCanvas() {
+    function preloadFrameLogoForCanvas() {
       if (cachedFrameLogoImage || frameLogoLoadAttempted) return;
       frameLogoLoadAttempted = true;
 
       fetch('logo.png')
-        .then(resp => {
-          if (!resp.ok) throw new Error('Logo fetch failed');
-          return resp.blob();
+        .then(res => {
+          if (!res.ok) throw new Error('Logo tidak ditemukan');
+          return res.blob();
         })
         .then(blob => {
           const objUrl = URL.createObjectURL(blob);
@@ -6936,17 +7234,14 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           img.src = objUrl;
         })
         .catch(() => {
-          const img = new Image();
-          img.onload = function () {
-            cachedFrameLogoImage = img;
+          const fallbackImg = new Image();
+          fallbackImg.onload = function () {
+            cachedFrameLogoImage = fallbackImg;
             if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
               renderKhutbahJpgCanvas();
             }
           };
-          img.onerror = function () {
-            cachedFrameLogoImage = null;
-          };
-          img.src = 'logo.png';
+          fallbackImg.src = 'logo.png';
         });
     }
 
@@ -6971,7 +7266,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function openKhutbahJpgExportModal() {
-      preloadSafeLogoForCanvas();
+      preloadFrameLogoForCanvas();
       khutbahJpgCurrentSlide = 0;
 
       const dpcSel = document.getElementById('jpg-poster-dpc-filter');
@@ -6985,7 +7280,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const subInput = document.getElementById('jpg-poster-subtitle');
       if (subInput) {
         if (selectedKhutbahWeeks.length > 0) {
-          subInput.value = [...selectedKhutbahWeeks].sort().map(d => formatTanggalLengkapNoDayId(d)).join('  •  ');
+          subInput.value = [...selectedKhutbahWeeks].sort().map(formatTanggalLengkapNoDayId).join(' • ');
         } else {
           subInput.value = formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO);
         }
@@ -6999,16 +7294,20 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('modal-khutbah-jpg').classList.add('hidden');
     }
 
+    function handleJpgFontScaleChange(val) {
+      const label = document.getElementById('jpg-font-scale-label');
+      if (label) label.textContent = `${val}%`;
+      renderKhutbahJpgCanvas();
+    }
+
     function resetJpgSlideAndRender() {
       khutbahJpgCurrentSlide = 0;
       renderKhutbahJpgCanvas();
     }
 
     function changeKhutbahJpgSlide(delta) {
-      const { height } = parseSelectedPosterDimensions();
-      const itemsPerSlide = getJpgItemsPerSlide(height);
       const items = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(items.length / itemsPerSlide));
+      const totalSlides = Math.max(1, Math.ceil(items.length / JPG_ITEMS_PER_SLIDE));
       khutbahJpgCurrentSlide = (khutbahJpgCurrentSlide + delta + totalSlides) % totalSlides;
       renderKhutbahJpgCanvas();
     }
@@ -7085,13 +7384,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function drawSidakFrameTemplate(ctx, width, height, footerText) {
-      const sx = width / 1080;
-
-      // 1. Latar Belakang Putih Keabuan Bertekstur Lipatan Kertas Halus
       ctx.fillStyle = '#f6f7f9';
       ctx.fillRect(0, 0, width, height);
 
-      const crease1 = ctx.createLinearGradient(0, height * 0.16, width * 0.85, height * 0.80);
+      const crease1 = ctx.createLinearGradient(0, height * 0.16, width * 0.85, height * 0.8);
       crease1.addColorStop(0, 'rgba(255, 255, 255, 0)');
       crease1.addColorStop(0.46, 'rgba(203, 213, 225, 0.30)');
       crease1.addColorStop(0.52, 'rgba(255, 255, 255, 0.85)');
@@ -7099,17 +7395,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.fillStyle = crease1;
       ctx.fillRect(0, 0, width, height);
 
-      const crease2 = ctx.createLinearGradient(width * 0.70, 0, width * 0.57, height);
-      crease2.addColorStop(0, 'rgba(203, 213, 225, 0.24)');
-      crease2.addColorStop(0.5, 'rgba(255, 255, 255, 0.75)');
-      crease2.addColorStop(1, 'rgba(203, 213, 225, 0.22)');
-      ctx.fillStyle = crease2;
-      ctx.fillRect(0, 0, width, height);
-
-      // 2. Ornamen Lengkung Pojok Kiri Atas (Merah, Teal, Biru Muda)
+      // Ornamen Lengkung Pojok Kiri Atas
       ctx.save();
-      ctx.scale(sx, sx);
-
       ctx.fillStyle = '#d32027';
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -7159,210 +7446,204 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.fill();
       ctx.restore();
 
-      // 3. Ornamen Lengkung Pojok Kanan Bawah (Emas, Cyan, Teal)
+      // Ornamen Lengkung Pojok Kanan Bawah
       ctx.save();
-      ctx.translate(width, height);
-      ctx.scale(sx, sx);
-
       ctx.fillStyle = '#dfa217';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-255, 0);
-      ctx.quadraticCurveTo(-185, -220, 0, -355);
+      ctx.moveTo(width, height);
+      ctx.lineTo(width - 255, height);
+      ctx.quadraticCurveTo(width - 185, height - 220, width, height - 355);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-218, 0);
-      ctx.quadraticCurveTo(-155, -185, 0, -305);
+      ctx.moveTo(width, height);
+      ctx.lineTo(width - 218, height);
+      ctx.quadraticCurveTo(width - 155, height - 185, width, height - 305);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#2cb7d3';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-185, 0);
-      ctx.quadraticCurveTo(-130, -160, 0, -265);
+      ctx.moveTo(width, height);
+      ctx.lineTo(width - 185, height);
+      ctx.quadraticCurveTo(width - 130, height - 160, width, height - 265);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-138, 0);
-      ctx.quadraticCurveTo(-95, -125, 0, -215);
+      ctx.moveTo(width, height);
+      ctx.lineTo(width - 138, height);
+      ctx.quadraticCurveTo(width - 95, height - 125, width, height - 215);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#0e859e';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-122, 0);
-      ctx.quadraticCurveTo(-82, -110, 0, -195);
+      ctx.moveTo(width, height);
+      ctx.lineTo(width - 122, height);
+      ctx.quadraticCurveTo(width - 82, height - 110, width, height - 195);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(-68, 0);
-      ctx.quadraticCurveTo(-42, -65, 0, -120);
+      ctx.moveTo(width, height);
+      ctx.lineTo(width - 68, height);
+      ctx.quadraticCurveTo(width - 42, height - 65, width, height - 120);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
 
-      // 4. Lingkaran Polka-Dot Teal di Kiri Tengah
+      // Lingkaran Polka-Dot Teal di Kiri Tengah
       ctx.save();
-      const leftDotY = height * 0.33;
-      const leftDotR = 118 * sx;
       ctx.beginPath();
-      ctx.arc(16 * sx, leftDotY, leftDotR, 0, Math.PI * 2);
+      ctx.arc(16, height * 0.34, 118, 0, Math.PI * 2);
       ctx.clip();
       ctx.fillStyle = '#0e859e';
-      const stepL = 13 * sx;
-      for (let gx = -110 * sx; gx <= 145 * sx; gx += stepL) {
-        for (let gy = leftDotY - leftDotR - stepL; gy <= leftDotY + leftDotR + stepL; gy += stepL) {
+      for (let gx = -110; gx <= 145; gx += 13) {
+        for (let gy = height * 0.34 - 125; gy <= height * 0.34 + 125; gy += 13) {
           ctx.beginPath();
-          ctx.arc(gx, gy, 2.7 * sx, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 2.7, 0, Math.PI * 2);
           ctx.fill();
         }
       }
       ctx.restore();
 
-      // 5. Lingkaran Polka-Dot Abu Gelap di Kanan Tengah
+      // Lingkaran Polka-Dot Abu Gelap di Kanan Tengah
       ctx.save();
-      const rightDotX = width - 105 * sx;
-      const rightDotY = height * 0.48;
-      const rightDotR = 142 * sx;
       ctx.beginPath();
-      ctx.arc(rightDotX, rightDotY, rightDotR, 0, Math.PI * 2);
+      ctx.arc(width - 105, height * 0.48, 142, 0, Math.PI * 2);
       ctx.clip();
       ctx.fillStyle = '#474b4f';
-      const stepR = 16 * sx;
-      for (let gx = rightDotX - rightDotR - stepR; gx <= rightDotX + rightDotR + stepR; gx += stepR) {
-        for (let gy = rightDotY - rightDotR - stepR; gy <= rightDotY + rightDotR + stepR; gy += stepR) {
+      for (let gx = width - 255; gx <= width + 45; gx += 16) {
+        for (let gy = height * 0.48 - 150; gy <= height * 0.48 + 150; gy += 16) {
           ctx.beginPath();
-          ctx.arc(gx, gy, 3.3 * sx, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 3.3, 0, Math.PI * 2);
           ctx.fill();
         }
       }
       ctx.restore();
 
-      // 6. Header Kiri: Logo Asli Frame + Dewan Pimpinan Daerah Wahdah Islamiyah Pasangkayu
-      ctx.save();
-      ctx.scale(sx, sx);
-
+      // Header Kiri: Logo Asli Frame + Dewan Pimpinan Daerah Wahdah Islamiyah Pasangkayu
+      const logoX = 124;
+      const logoY = 64;
+      const logoSize = 80;
       if (cachedFrameLogoImage) {
-        ctx.drawImage(cachedFrameLogoImage, 124, 64, 80, 80);
+        ctx.drawImage(cachedFrameLogoImage, logoX, logoY, logoSize, logoSize);
       } else {
-        drawWahdahOriginalLogoFallback(ctx, 164, 104, 38);
+        drawWahdahOriginalLogoFallback(ctx, logoX + logoSize / 2, logoY + logoSize / 2, 38);
       }
 
       ctx.fillStyle = '#0e859e';
       ctx.font = '700 21px Inter, system-ui, sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText('Dewan Pimpinan Daerah', 218, 99);
-      ctx.fillText('Wahdah Islamiyah Pasangkayu', 218, 125);
+      ctx.fillText('Dewan Pimpinan Daerah', 218, 98);
+      ctx.fillText('Wahdah Islamiyah Pasangkayu', 218, 124);
 
-      // 7. Header Kanan: Segitiga Emas + Departemen Dakwah dan Pengembangan Masjid
+      // Header Kanan: Segitiga Emas + Departemen Dakwah dan Pengembangan Masjid
+      const rightHeaderX = width - 440;
       ctx.fillStyle = '#d49a2a';
       ctx.beginPath();
-      ctx.moveTo(640, 85);
-      ctx.lineTo(655, 94);
-      ctx.lineTo(640, 104);
+      ctx.moveTo(rightHeaderX, 84);
+      ctx.lineTo(rightHeaderX + 15, 93);
+      ctx.lineTo(rightHeaderX, 103);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#3f4347';
       ctx.font = '700 19px Inter, system-ui, sans-serif';
-      ctx.fillText('Departemen Dakwah dan', 668, 99);
-      ctx.fillText('Pengembangan Masjid', 668, 123);
-      ctx.restore();
+      ctx.fillText('Departemen Dakwah dan', rightHeaderX + 28, 98);
+      ctx.fillText('Pengembangan Masjid', rightHeaderX + 28, 122);
 
-      // 8. Footer Media Sosial (Facebook, Twitter, Instagram, YouTube + Teks)
-      ctx.save();
+      // Footer Media Sosial
       const cleanFooter = footerText || 'Wahdah Islamiyah Pasangkayu';
-      ctx.font = `600 ${Math.round(22 * sx)}px Inter, system-ui, sans-serif`;
+      ctx.font = '600 22px Inter, system-ui, sans-serif';
       const textWidth = ctx.measureText(cleanFooter).width;
-      const iconsBlockWidth = 148 * sx;
+      const iconsBlockWidth = 148;
       const totalFooterWidth = iconsBlockWidth + textWidth;
       const startX = (width - totalFooterWidth) / 2;
-      const baseY = height - 56 * sx;
+      const baseY = height - 54;
 
       ctx.fillStyle = '#138ea8';
       ctx.strokeStyle = '#138ea8';
 
-      ctx.font = `800 ${Math.round(26 * sx)}px Inter, system-ui, sans-serif`;
-      ctx.fillText('f', startX + 2 * sx, baseY + 8 * sx);
+      ctx.font = '800 26px Inter, system-ui, sans-serif';
+      ctx.fillText('f', startX + 2, baseY + 8);
 
-      const twX = startX + 34 * sx;
+      const twX = startX + 34;
       ctx.beginPath();
-      ctx.moveTo(twX, baseY + 4 * sx);
-      ctx.quadraticCurveTo(twX + 10 * sx, baseY + 7 * sx, twX + 18 * sx, baseY - 4 * sx);
-      ctx.quadraticCurveTo(twX + 14 * sx, baseY - 2 * sx, twX + 11 * sx, baseY - 5 * sx);
-      ctx.quadraticCurveTo(twX + 6 * sx, baseY - 8 * sx, twX + 4 * sx, baseY - 1 * sx);
-      ctx.quadraticCurveTo(twX - 2 * sx, baseY - 2 * sx, twX - 4 * sx, baseY - 5 * sx);
-      ctx.quadraticCurveTo(twX - 4 * sx, baseY + 1 * sx, twX, baseY + 4 * sx);
+      ctx.moveTo(twX, baseY + 4);
+      ctx.quadraticCurveTo(twX + 10, baseY + 7, twX + 18, baseY - 4);
+      ctx.quadraticCurveTo(twX + 14, baseY - 2, twX + 11, baseY - 5);
+      ctx.quadraticCurveTo(twX + 6, baseY - 8, twX + 4, baseY - 1);
+      ctx.quadraticCurveTo(twX - 2, baseY - 2, twX - 4, baseY - 5);
+      ctx.quadraticCurveTo(twX - 4, baseY + 1, twX, baseY + 4);
       ctx.fill();
 
-      const igX = startX + 66 * sx;
-      ctx.lineWidth = 2.2 * sx;
-      drawCanvasRoundedRect(ctx, igX, baseY - 12 * sx, 24 * sx, 24 * sx, 6 * sx);
+      const igX = startX + 66;
+      ctx.lineWidth = 2.2;
+      drawCanvasRoundedRect(ctx, igX, baseY - 12, 24, 24, 6);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(igX + 12 * sx, baseY, 5.5 * sx, 0, Math.PI * 2);
+      ctx.arc(igX + 12, baseY, 5.5, 0, Math.PI * 2);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(igX + 18.5 * sx, baseY - 6.5 * sx, 1.4 * sx, 0, Math.PI * 2);
+      ctx.arc(igX + 18.5, baseY - 6.5, 1.4, 0, Math.PI * 2);
       ctx.fill();
 
-      const ytX = startX + 102 * sx;
-      drawCanvasRoundedRect(ctx, ytX, baseY - 10 * sx, 28 * sx, 20 * sx, 5 * sx);
+      const ytX = startX + 102;
+      drawCanvasRoundedRect(ctx, ytX, baseY - 10, 28, 20, 5);
       ctx.fill();
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
-      ctx.moveTo(ytX + 11 * sx, baseY - 5 * sx);
-      ctx.lineTo(ytX + 19 * sx, baseY);
-      ctx.lineTo(ytX + 11 * sx, baseY + 5 * sx);
+      ctx.moveTo(ytX + 11, baseY - 5);
+      ctx.lineTo(ytX + 19, baseY);
+      ctx.lineTo(ytX + 11, baseY + 5);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#138ea8';
-      ctx.font = `600 ${Math.round(22 * sx)}px Inter, system-ui, sans-serif`;
-      ctx.fillText(cleanFooter, startX + iconsBlockWidth, baseY + 7 * sx);
-      ctx.restore();
+      ctx.font = '600 22px Inter, system-ui, sans-serif';
+      ctx.fillText(cleanFooter, startX + iconsBlockWidth, baseY + 7);
     }
 
     function renderKhutbahJpgCanvas() {
       const canvas = document.getElementById('khutbah-jpg-canvas');
       if (!canvas) return;
+      const ctx = canvas.getContext('2d');
 
-      const { width, height } = parseSelectedPosterDimensions();
-      canvas.width = width;
-      canvas.height = height;
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const [wStr, hStr] = sizeVal.split('x');
+      const width = Number(wStr) || 1080;
+      const height = Number(hStr) || 1080;
+
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
 
       const dimBadge = document.getElementById('jpg-preview-dimension-badge');
       if (dimBadge) dimBadge.textContent = `Pratinjau Hasil Ekspor JPG (${width} × ${height} px)`;
-      const dlBtnLabel = document.getElementById('btn-download-jpg-label');
-      if (dlBtnLabel) dlBtnLabel.textContent = `Unduh Poster JPG (${width} × ${height})`;
+      const dlLabel = document.getElementById('btn-download-jpg-label');
+      if (dlLabel) dlLabel.textContent = `Unduh Poster JPG (${width} × ${height})`;
 
-      const ctx = canvas.getContext('2d');
-      const sx = width / 1080;
-      const fontScale = (Number(document.getElementById('jpg-font-scale')?.value) || 100) / 100;
+      const scalePct = Number(document.getElementById('jpg-font-scale')?.value) || 100;
+      const fontMult = scalePct / 100;
 
       const posterTitle = (document.getElementById('jpg-poster-title')?.value || 'JADWAL KHUTBAH JUMAT').trim().toUpperCase();
-      const posterOrgSubtitle = (document.getElementById('jpg-poster-org-subtitle')?.value || 'DPD WAHDAH ISLAMIYAH PASANGKAYU').trim().toUpperCase();
-      const posterDateSubtitle = (document.getElementById('jpg-poster-subtitle')?.value || '').trim();
+      const orgSubtitle = (document.getElementById('jpg-poster-org-subtitle')?.value || 'DPD WAHDAH ISLAMIYAH PASANGKAYU').trim().toUpperCase();
+      const dateSubtitle = (document.getElementById('jpg-poster-subtitle')?.value || '').trim();
       const showAlamat = Boolean(document.getElementById('jpg-show-alamat')?.checked);
       const footerText = (document.getElementById('jpg-footer-text')?.value || 'Wahdah Islamiyah Pasangkayu').trim();
 
       drawSidakFrameTemplate(ctx, width, height, footerText);
 
+      const itemsPerSlide = height >= 1600 ? 12 : (height >= 1300 ? 10 : JPG_ITEMS_PER_SLIDE);
       const allItems = getKhutbahActiveItemsForPoster();
-      const itemsPerSlide = getJpgItemsPerSlide(height);
       const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       if (khutbahJpgCurrentSlide >= totalSlides) khutbahJpgCurrentSlide = 0;
 
@@ -7383,240 +7664,218 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
       }
 
-      const bannerW = 876 * sx;
-      const bannerH = 112 * sx;
+      // Banner Judul Utama Megah: JADWAL KHUTBAH JUMAT + DPD WAHDAH ISLAMIYAH PASANGKAYU
+      const bannerW = Math.min(width - 140, 860);
       const bannerX = (width - bannerW) / 2;
-      const bannerY = 160 * sx;
+      const bannerY = 160;
+      const bannerH = 98;
 
       ctx.save();
       ctx.shadowColor = 'rgba(2, 132, 199, 0.24)';
-      ctx.shadowBlur = 22 * sx;
-      ctx.shadowOffsetY = 8 * sx;
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
 
-      const heroGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
-      heroGrad.addColorStop(0, '#0369a1');
-      heroGrad.addColorStop(0.35, '#0284c7');
-      heroGrad.addColorStop(0.70, '#0d9488');
-      heroGrad.addColorStop(1, '#047857');
-      ctx.fillStyle = heroGrad;
-      drawCanvasRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 24 * sx);
+      const bannerGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
+      bannerGrad.addColorStop(0, '#0369a1');
+      bannerGrad.addColorStop(0.5, '#0d9488');
+      bannerGrad.addColorStop(1, '#047857');
+      ctx.fillStyle = bannerGrad;
+      drawCanvasRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 24);
       ctx.fill();
 
       ctx.shadowColor = 'transparent';
       ctx.strokeStyle = '#dfa217';
-      ctx.lineWidth = 4 * sx;
+      ctx.lineWidth = 4;
       ctx.stroke();
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.lineWidth = 1.5 * sx;
-      drawCanvasRoundedRect(ctx, bannerX + 6 * sx, bannerY + 6 * sx, bannerW - 12 * sx, bannerH - 12 * sx, 19 * sx);
-      ctx.stroke();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `800 ${Math.round(35 * sx)}px Inter, system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(posterTitle || 'JADWAL KHUTBAH JUMAT', width / 2, bannerY + 41 * sx);
-
-      const divLineW = 340 * sx;
-      const goldLineGrad = ctx.createLinearGradient(width / 2 - divLineW / 2, 0, width / 2 + divLineW / 2, 0);
-      goldLineGrad.addColorStop(0, 'rgba(223, 162, 23, 0)');
-      goldLineGrad.addColorStop(0.5, '#fde047');
-      goldLineGrad.addColorStop(1, 'rgba(223, 162, 23, 0)');
-      ctx.strokeStyle = goldLineGrad;
-      ctx.lineWidth = 2.2 * sx;
-      ctx.beginPath();
-      ctx.moveTo(width / 2 - divLineW / 2, bannerY + 65 * sx);
-      ctx.lineTo(width / 2 + divLineW / 2, bannerY + 65 * sx);
-      ctx.stroke();
-
-      const subOrgText = posterOrgSubtitle || 'DPD WAHDAH ISLAMIYAH PASANGKAYU';
-      ctx.fillStyle = '#fef08a';
-      ctx.font = `800 ${Math.round(18.5 * sx)}px Inter, system-ui, sans-serif`;
-      ctx.fillText(subOrgText, width / 2, bannerY + 88 * sx);
-
-      const subTextW = ctx.measureText(subOrgText).width;
-      ctx.fillStyle = '#fde047';
-      [-1, 1].forEach(dir => {
-        const dx = width / 2 + dir * (subTextW / 2 + 18 * sx);
-        const dy = bannerY + 88 * sx;
-        const dr = 5 * sx;
+      // Ornamen ketupat emas kiri & kanan di dalam banner
+      ctx.fillStyle = '#fcd34d';
+      [bannerX + 28, bannerX + bannerW - 28].forEach(dx => {
         ctx.beginPath();
-        ctx.moveTo(dx, dy - dr);
-        ctx.lineTo(dx + dr, dy);
-        ctx.lineTo(dx, dy + dr);
-        ctx.lineTo(dx - dr, dy);
+        ctx.moveTo(dx, bannerY + bannerH / 2 - 9);
+        ctx.lineTo(dx + 9, bannerY + bannerH / 2);
+        ctx.lineTo(dx, bannerY + bannerH / 2 + 9);
+        ctx.lineTo(dx - 9, bannerY + bannerH / 2);
         ctx.closePath();
         ctx.fill();
       });
-      ctx.restore();
-
-      const slideSuffix = totalSlides > 1 ? `   •   Bagian ${khutbahJpgCurrentSlide + 1}/${totalSlides}` : '';
-      const rawDateText = posterDateSubtitle || formatTanggalLengkapNoDayId(CURRENT_WEEK_FRIDAY_ISO);
-      const cleanDateText = rawDateText.replace(/^hari\s+jumat\s*,?\s*/i, '').replace(/^jumat\s*,?\s*/i, '').trim() + slideSuffix;
-
-      const datePillY = bannerY + bannerH + 14 * sx;
-      const datePillH = 48 * sx;
-      ctx.save();
-      ctx.font = `800 ${Math.round(24 * sx)}px Inter, system-ui, sans-serif`;
-      const dateTextW = ctx.measureText(cleanDateText).width;
-      const datePillW = Math.min(860 * sx, Math.max(360 * sx, dateTextW + 68 * sx));
-      const datePillX = (width - datePillW) / 2;
 
       ctx.fillStyle = '#ffffff';
-      drawCanvasRoundedRect(ctx, datePillX, datePillY, datePillW, datePillH, 24 * sx);
-      ctx.fill();
-
-      ctx.strokeStyle = '#dfa217';
-      ctx.lineWidth = 3 * sx;
-      ctx.stroke();
-
-      ctx.fillStyle = '#0369a1';
+      ctx.font = `800 ${Math.round(34 * fontMult)}px Inter, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(cleanDateText, width / 2, datePillY + datePillH / 2 + 1 * sx);
+      ctx.fillText(posterTitle || 'JADWAL KHUTBAH JUMAT', width / 2, bannerY + 36);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
+      ctx.fillText(orgSubtitle || 'DPD WAHDAH ISLAMIYAH PASANGKAYU', width / 2, bannerY + 72);
       ctx.restore();
 
-      const safeTopY = datePillY + datePillH + 18 * sx;
-      const safeBottomY = height - 106 * sx;
-      const totalSafeH = safeBottomY - safeTopY;
+      // Lencana Tanggal Besar & Nampak (Tanpa kata "Jumat", Bulan Lengkap)
+      const targetFridays = getActiveKhutbahTargetFridays();
+      const slideSuffix = totalSlides > 1 ? `  •  Bagian ${khutbahJpgCurrentSlide + 1}/${totalSlides}` : '';
+      const displayDateText = (dateSubtitle || formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO)) + slideSuffix;
 
-      const tableX = 84 * sx;
-      const tableW = width - 168 * sx;
-      const headerH = 52 * sx;
+      ctx.save();
+      ctx.font = `800 ${Math.round(25 * fontMult)}px Inter, system-ui, sans-serif`;
+      const dateTextW = ctx.measureText(displayDateText).width;
+      const datePillW = Math.min(width - 160, Math.max(340, dateTextW + 76));
+      const datePillH = 48;
+      const datePillX = (width - datePillW) / 2;
+      const datePillY = bannerY + bannerH + 16;
+
+      ctx.fillStyle = '#ffffff';
+      drawCanvasRoundedRect(ctx, datePillX, datePillY, datePillW, datePillH, 24);
+      ctx.fill();
+      ctx.strokeStyle = '#dfa217';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#0c4a6e';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(displayDateText, width / 2, datePillY + datePillH / 2 + 1);
+      ctx.restore();
+
+      // Area Tabel Jadwal (Tanpa DPC, Nama Masjid & Khatib Diperbesar & Proporsional)
+      const tableX = 84;
+      const tableY = datePillY + datePillH + 22;
+      const tableW = width - 168;
+      const headerH = 52;
+      const footerTopLimit = height - 104;
+
+      ctx.save();
+      const thGrad = ctx.createLinearGradient(tableX, tableY, tableX + tableW, tableY);
+      thGrad.addColorStop(0, '#0284c7');
+      thGrad.addColorStop(0.5, '#0d9488');
+      thGrad.addColorStop(1, '#10b981');
+      ctx.fillStyle = thGrad;
+      drawCanvasRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
+      ctx.textBaseline = 'middle';
+
+      ctx.textAlign = 'center';
+      ctx.fillText('NO', tableX + 38, tableY + headerH / 2);
+
+      const dividerX = tableX + Math.round(tableW * 0.54);
+      ctx.textAlign = 'left';
+      ctx.fillText('NAMA MASJID', tableX + 86, tableY + headerH / 2);
+      ctx.fillText('KHATIB JUMAT', dividerX + 22, tableY + headerH / 2);
+      ctx.restore();
 
       if (pageItems.length === 0) {
-        const emptyBoxY = safeTopY + (totalSafeH - 220 * sx) / 2;
         ctx.save();
         ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-        drawCanvasRoundedRect(ctx, tableX, emptyBoxY, tableW, 200 * sx, 20 * sx);
+        drawCanvasRoundedRect(ctx, tableX, tableY + headerH + 14, tableW, 200, 18);
         ctx.fill();
         ctx.strokeStyle = '#bae6fd';
-        ctx.lineWidth = 2 * sx;
+        ctx.lineWidth = 2;
         ctx.stroke();
 
         ctx.fillStyle = '#334155';
-        ctx.font = `800 ${Math.round(22 * sx)}px Inter, system-ui, sans-serif`;
+        ctx.font = '700 22px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Belum ada jadwal Khutbah Jumat pada pekan/filter ini.', width / 2, emptyBoxY + 86 * sx);
-        ctx.font = `500 ${Math.round(17 * sx)}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = '#64748b';
-        ctx.fillText('Tambahkan jadwal pada laman Khutbah Jumat terlebih dahulu.', width / 2, emptyBoxY + 122 * sx);
+        ctx.fillText('Belum ada jadwal Khutbah Jumat pada pekan ini.', width / 2, tableY + headerH + 102);
         ctx.restore();
         return;
       }
 
-      const rowGap = Math.round(11 * sx);
-      const maxRowH = (showAlamat ? 124 : 108) * sx;
-      const minRowH = (showAlamat ? 82 : 72) * sx;
-      const idealRowH = (totalSafeH - headerH - 12 * sx - (pageItems.length - 1) * rowGap) / pageItems.length;
-      const rowH = Math.max(minRowH, Math.min(maxRowH, idealRowH));
+      const availableBodyH = footerTopLimit - (tableY + headerH + 12);
+      const rowGap = pageItems.length <= 5 ? 14 : 10;
+      const computedRowH = Math.floor((availableBodyH - (pageItems.length - 1) * rowGap) / pageItems.length);
+      const rowH = Math.max(66, Math.min(118, computedRowH));
 
-      const totalTableBlockH = headerH + 12 * sx + pageItems.length * rowH + (pageItems.length - 1) * rowGap;
-      const tableStartY = safeTopY + Math.max(0, (totalSafeH - totalTableBlockH) * 0.42);
+      // Pusatkan secara vertikal jika jumlah masjid sedikit agar proporsional
+      const totalUsedH = pageItems.length * rowH + (pageItems.length - 1) * rowGap;
+      const extraTopOffset = pageItems.length <= 4 ? Math.floor((availableBodyH - totalUsedH) * 0.25) : 0;
 
-      ctx.save();
-      const thGrad = ctx.createLinearGradient(tableX, tableStartY, tableX + tableW, tableStartY);
-      thGrad.addColorStop(0, '#0284c7');
-      thGrad.addColorStop(0.5, '#0d9488');
-      thGrad.addColorStop(1, '#059669');
-      ctx.fillStyle = thGrad;
-      drawCanvasRoundedRect(ctx, tableX, tableStartY, tableW, headerH, 16 * sx);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `800 ${Math.round(18 * sx)}px Inter, system-ui, sans-serif`;
-      ctx.textBaseline = 'middle';
-
-      ctx.textAlign = 'center';
-      ctx.fillText('NO', tableX + 42 * sx, tableStartY + headerH / 2);
-
-      ctx.textAlign = 'left';
-      const dividerX = tableX + tableW * 0.52;
-      ctx.fillText('NAMA MASJID', tableX + 92 * sx, tableStartY + headerH / 2);
-      ctx.fillText('KHATIB JUMAT', dividerX + 24 * sx, tableStartY + headerH / 2);
-      ctx.restore();
-
-      const densityBoost = pageItems.length <= 4 ? 1.12 : (pageItems.length <= 6 ? 1.05 : 1.0);
-      const mainFontSize = Math.round(23.5 * sx * fontScale * densityBoost);
-      const addrFontSize = Math.round(14.5 * sx * fontScale);
+      const masjidFontSize = Math.round((pageItems.length <= 5 ? 24 : 21) * fontMult);
+      const khatibFontSize = Math.round((pageItems.length <= 5 ? 24 : 21) * fontMult);
 
       pageItems.forEach((item, idx) => {
         const globalNo = startIdx + idx + 1;
-        const ry = tableStartY + headerH + 12 * sx + idx * (rowH + rowGap);
+        const ry = tableY + headerH + 12 + extraTopOffset + idx * (rowH + rowGap);
 
         ctx.save();
-        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 249, 255, 0.96)';
-        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16 * sx);
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(240, 249, 255, 0.95)';
+        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16);
         ctx.fill();
 
         ctx.strokeStyle = idx % 2 === 0 ? '#bae6fd' : '#a7f3d0';
-        ctx.lineWidth = 1.8 * sx;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        const badgeR = Math.min(22 * sx, rowH * 0.28);
+        // Nomor Urut
         ctx.fillStyle = '#0e859e';
         ctx.beginPath();
-        ctx.arc(tableX + 42 * sx, ry + rowH / 2, badgeR, 0, Math.PI * 2);
+        ctx.arc(tableX + 38, ry + rowH / 2, 20, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${Math.round(18 * sx)}px Inter, system-ui, sans-serif`;
+        ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(globalNo), tableX + 42 * sx, ry + rowH / 2 + 1 * sx);
+        ctx.fillText(String(globalNo), tableX + 38, ry + rowH / 2 + 1);
 
-        const colMasjidX = tableX + 92 * sx;
-        const colMasjidMaxW = dividerX - colMasjidX - 18 * sx;
-        const hasValidAlamat = showAlamat && item.alamat && item.alamat !== '-';
+        // Kolom Nama Masjid (Tanpa DPC)
+        const colMasjidX = tableX + 86;
+        const colMasjidMaxW = dividerX - colMasjidX - 16;
+        const hasAlamatLine = showAlamat && item.alamat && item.alamat !== '-';
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#0f172a';
-        ctx.font = `800 ${mainFontSize}px Inter, system-ui, sans-serif`;
+        ctx.font = `800 ${masjidFontSize}px Inter, system-ui, sans-serif`;
 
-        if (hasValidAlamat) {
+        if (hasAlamatLine) {
           ctx.textBaseline = 'alphabetic';
-          const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 1);
-          ctx.fillText(masjidLines[0], colMasjidX, ry + rowH * 0.45);
+          const mLine = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 1)[0];
+          ctx.fillText(mLine, colMasjidX, ry + rowH * 0.44);
 
           ctx.fillStyle = '#475569';
-          ctx.font = `600 ${addrFontSize}px Inter, system-ui, sans-serif`;
-          const addrLines = wrapCanvasText(ctx, item.alamat, colMasjidMaxW, 1);
-          ctx.fillText(addrLines[0], colMasjidX, ry + rowH * 0.78);
+          ctx.font = `500 ${Math.round(14 * fontMult)}px Inter, system-ui, sans-serif`;
+          const addrLine = wrapCanvasText(ctx, item.alamat, colMasjidMaxW, 1)[0];
+          ctx.fillText(addrLine, colMasjidX, ry + rowH * 0.76);
         } else {
-          const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 2);
           ctx.textBaseline = 'middle';
+          const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 2);
           if (masjidLines.length === 1) {
-            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2);
+            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2 + 1);
           } else {
-            const lineOffset = mainFontSize * 0.62;
-            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2 - lineOffset);
-            ctx.fillText(masjidLines[1], colMasjidX, ry + rowH / 2 + lineOffset);
+            const lineStep = masjidFontSize + 5;
+            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2 - lineStep / 2 + 1);
+            ctx.fillText(masjidLines[1], colMasjidX, ry + rowH / 2 + lineStep / 2 + 1);
           }
         }
 
+        // Garis Pemisah Vertikal
         ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.4 * sx;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(dividerX, ry + 14 * sx);
-        ctx.lineTo(dividerX, ry + rowH - 14 * sx);
+        ctx.moveTo(dividerX, ry + 14);
+        ctx.lineTo(dividerX, ry + rowH - 14);
         ctx.stroke();
 
-        const colKhatibX = dividerX + 24 * sx;
-        const colKhatibMaxW = tableX + tableW - colKhatibX - 18 * sx;
-        const khatibPenggantiClean = String(item.khatib_pengganti || '').trim();
-        const khatibTampil = khatibPenggantiClean || String(item.khatib_utama || '-').trim();
+        // Kolom Khatib Jumat: Apabila ada khatib pengganti, HANYA tampilkan khatib pengganti
+        const colKhatibX = dividerX + 22;
+        const colKhatibMaxW = tableX + tableW - colKhatibX - 18;
+        const penggantiClean = String(item.khatib_pengganti || '').trim();
+        const activeKhatibName = (penggantiClean && penggantiClean !== '-')
+          ? penggantiClean
+          : (item.khatib_utama || '-');
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = `800 ${mainFontSize}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = '#0c4a6e';
+        ctx.font = `800 ${khatibFontSize}px Inter, system-ui, sans-serif`;
         ctx.textBaseline = 'middle';
-        const khatibLines = wrapCanvasText(ctx, khatibTampil, colKhatibMaxW, 2);
+        const khatibLines = wrapCanvasText(ctx, activeKhatibName, colKhatibMaxW, 2);
         if (khatibLines.length === 1) {
-          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2);
+          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2 + 1);
         } else {
-          const lineOffset = mainFontSize * 0.62;
-          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2 - lineOffset);
-          ctx.fillText(khatibLines[1], colKhatibX, ry + rowH / 2 + lineOffset);
+          const lineStep = khatibFontSize + 5;
+          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2 - lineStep / 2 + 1);
+          ctx.fillText(khatibLines[1], colKhatibX, ry + rowH / 2 + lineStep / 2 + 1);
         }
 
         ctx.restore();
@@ -7628,8 +7887,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (!canvas) return;
       renderKhutbahJpgCanvas();
 
-      const { width, height } = parseSelectedPosterDimensions();
-      const itemsPerSlide = getJpgItemsPerSlide(height);
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const [wStr, hStr] = sizeVal.split('x');
+      const height = Number(hStr) || 1080;
+      const itemsPerSlide = height >= 1600 ? 12 : (height >= 1300 ? 10 : JPG_ITEMS_PER_SLIDE);
+
       const targetFridays = getActiveKhutbahTargetFridays();
       const dateSlug = selectedKhutbahWeeks[0] || targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO;
       const allItems = getKhutbahActiveItemsForPoster();
@@ -7640,19 +7902,21 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
         const link = document.createElement('a');
         link.href = dataUrl;
-        link.download = `SIDAK_Jadwal_Khutbah_Jumat_${dateSlug}_${width}x${height}${slideSlug}.jpg`;
+        link.download = `SIDAK_Jadwal_Khutbah_Jumat_${dateSlug}_${sizeVal}${slideSlug}.jpg`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast(`Poster JPG (${width}×${height}) berhasil diunduh.`, 'success');
+        showToast(`Poster JPG (${wStr}×${hStr}) berhasil diunduh.`, 'success');
       } catch (err) {
         showToast(`Gagal mengekspor JPG: ${err.message}`, 'error');
       }
     }
 
     function downloadAllKhutbahJpgSlides() {
-      const { height } = parseSelectedPosterDimensions();
-      const itemsPerSlide = getJpgItemsPerSlide(height);
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const height = Number(sizeVal.split('x')[1]) || 1080;
+      const itemsPerSlide = height >= 1600 ? 12 : (height >= 1300 ? 10 : JPG_ITEMS_PER_SLIDE);
+
       const allItems = getKhutbahActiveItemsForPoster();
       const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       const originalSlide = khutbahJpgCurrentSlide;
@@ -8172,12 +8436,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (kInput && kBox && !kInput.contains(event.target) && !kBox.contains(event.target)) {
         kBox.classList.add('hidden');
       }
-    });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && localStorage.getItem(SIDAK_KEYS.SESSION)) {
-        loadSidakDataFromSupabase(true);
-        pullExternalKaderNow(true);
+      const krInput = document.getElementById('khatib-new-name');
+      const krBox = document.getElementById('khatib-rename-suggest');
+      if (krInput && krBox && !krInput.contains(event.target) && !krBox.contains(event.target)) {
+        krBox.classList.add('hidden');
       }
     });
 
