@@ -7213,15 +7213,22 @@ function resolvePelatihanDisplayName(rawToken) {
     // =========================================================================
     // 12B. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI & MULTI-UKURAN)
     // =========================================================================
-    const JPG_ITEMS_PER_SLIDE = 8;
+   const POSTER_LOGO_SRC = 'logo-poster.png'; // Ganti ke nama file logo Anda di GitHub
 
     function preloadFrameLogoForCanvas() {
-      if (cachedFrameLogoImage || frameLogoLoadAttempted) return;
-      frameLogoLoadAttempted = true;
+      if (cachedFrameLogoImage) {
+        if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
+          renderKhutbahJpgCanvas();
+        }
+        return;
+      }
 
-      fetch('logo.png')
+      frameLogoLoadAttempted = true;
+      const cacheBuster = `${POSTER_LOGO_SRC}?v=${Date.now()}`;
+
+      fetch(cacheBuster, { cache: 'no-store' })
         .then(res => {
-          if (!res.ok) throw new Error('Logo tidak ditemukan');
+          if (!res.ok) throw new Error('Logo poster tidak ditemukan');
           return res.blob();
         })
         .then(blob => {
@@ -7243,7 +7250,7 @@ function resolvePelatihanDisplayName(rawToken) {
               renderKhutbahJpgCanvas();
             }
           };
-          fallbackImg.src = 'logo.png';
+          fallbackImg.src = POSTER_LOGO_SRC;
         });
     }
 
