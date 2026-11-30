@@ -2412,6 +2412,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-900">Pengaturan Konten & Ukuran Poster</h4>
 
               <div>
+                <label for="jpg-poster-week-select" class="block text-xs font-bold text-slate-700 mb-1">Pilih Jadwal / Pekan Khutbah</label>
+                <select id="jpg-poster-week-select" onchange="handleJpgWeekSelectChange()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-extrabold text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="ACTIVE">Sesuai Pekan Aktif di Kalender</option>
+                </select>
+              </div>
+
+              <div>
                 <label for="jpg-poster-title" class="block text-xs font-bold text-slate-700 mb-1">Judul Utama Poster</label>
                 <input type="text" id="jpg-poster-title" value="JADWAL KHUTBAH JUMAT" oninput="renderKhutbahJpgCanvas()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
               </div>
@@ -2493,7 +2500,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
           <!-- Kolom Pratinjau Langsung Canvas -->
           <div class="lg:col-span-7 bg-slate-100/90 rounded-2xl p-4 sm:p-5 border border-slate-200 flex flex-col items-center justify-center">
-            <span id="jpg-preview-dimension-badge" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Pratinjau Hasil Ekspor JPG (1080 &times; 1080 px)</span>
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-2.5">
+              <span id="jpg-preview-dimension-badge" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pratinjau Hasil Ekspor JPG (1080 &times; 1080 px)</span>
+              <span id="jpg-preview-items-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300 tabular-nums">0 Jadwal</span>
+            </div>
             <canvas id="khutbah-jpg-canvas" width="1080" height="1080" class="w-full max-w-[460px] max-h-[560px] object-contain rounded-2xl shadow-xl border border-sky-200 bg-white"></canvas>
           </div>
         </div>
@@ -2951,8 +2961,29 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }));
     }
 
-    function getFridayOfWeek(dateObj) {
-      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    function normalizeIsoDateOnly(rawDate) {
+      const str = String(rawDate || '').trim();
+      if (!str) return '';
+      const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (slashMatch) {
+        return `${slashMatch[3]}-${slashMatch[2].padStart(2, '0')}-${slashMatch[1].padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function getFridayOfWeek(dateInput) {
+      let d = null;
+      if (dateInput instanceof Date) {
+        d = new Date(dateInput.getFullYear(), dateInput.getMonth(), dateInput.getDate());
+      } else {
+        const cleanIso = normalizeIsoDateOnly(dateInput);
+        if (!cleanIso) return '';
+        const parts = cleanIso.split('-').map(Number);
+        d = new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      if (!d || isNaN(d.getTime())) return '';
       const day = d.getDay();
       const diffToMonday = day === 0 ? -6 : (1 - day);
       d.setDate(d.getDate() + diffToMonday + 4);
@@ -3187,19 +3218,19 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
     }
 
-function resolvePelatihanDisplayName(rawToken) {
+    function resolvePelatihanDisplayName(rawToken) {
       const clean = String(rawToken || '').trim();
       if (!clean) return '';
       const lower = clean.toLowerCase();
 
-      if (pelatihanMasterMap && Object.prototype.hasOwnProperty.call(pelatihanMasterMap, lower) && pelatihanMasterMap[lower]) {
+      if (pelatihanMasterMap && pelatihanMasterMap[lower]) {
         return pelatihanMasterMap[lower];
       }
-      if (BUILTIN_PELATIHAN_NAMES && Object.prototype.hasOwnProperty.call(BUILTIN_PELATIHAN_NAMES, lower) && BUILTIN_PELATIHAN_NAMES[lower]) {
+      if (BUILTIN_PELATIHAN_NAMES[lower]) {
         return BUILTIN_PELATIHAN_NAMES[lower];
       }
 
-      // Jika format sudah berbentuk "[KODE] Nama Pelatihan", ambil bagian nama pelatihannya
+      // Jika format lama masih berbentuk "[KODE] Nama Pelatihan", ambil nama pelatihannya saja
       const bracketMatch = clean.match(/^\[[^\]]+\]\s*(.+)$/);
       if (bracketMatch && bracketMatch[1]) {
         return bracketMatch[1].trim();
@@ -3210,15 +3241,13 @@ function resolvePelatihanDisplayName(rawToken) {
 
     function getResolvedKaderPelatihanNames(kaderObj) {
       if (!kaderObj || typeof kaderObj !== 'object') return [];
-      const rawIds = Array.isArray(kaderObj.pelatihan_ids)
-        ? kaderObj.pelatihan_ids
-        : (Array.isArray(kaderObj.riwayat_pelatihan) ? kaderObj.riwayat_pelatihan : []);
+      const rawIds = Array.isArray(kaderObj.pelatihan_ids) ? kaderObj.pelatihan_ids : [];
       const rawNames = Array.isArray(kaderObj.pelatihan_names) ? kaderObj.pelatihan_names : [];
 
       const seen = new Set();
       const result = [];
 
-      // Selalu utamakan pemetaan dari ID/kode pelatihan agar nama terbaru dari master selalu terpakai
+      // Prioritaskan konversi dari pelatihan_ids agar selalu memakai nama pelatihan terbaru
       const sourceTokens = rawIds.length > 0 ? rawIds : rawNames;
       sourceTokens.forEach(token => {
         const resolved = resolvePelatihanDisplayName(token);
@@ -7213,7 +7242,8 @@ function resolvePelatihanDisplayName(rawToken) {
     // =========================================================================
     // 12B. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI & MULTI-UKURAN)
     // =========================================================================
-   const POSTER_LOGO_SRC = 'logo-poster.png'; // Ganti ke nama file logo Anda di GitHub
+    const JPG_ITEMS_PER_SLIDE = 8;
+    const POSTER_LOGO_SRC = 'logo-poster.png';
 
     function preloadFrameLogoForCanvas() {
       if (cachedFrameLogoImage) {
@@ -7254,15 +7284,43 @@ function resolvePelatihanDisplayName(rawToken) {
         });
     }
 
+    function getJpgItemsPerSlide(height) {
+      return height >= 1600 ? 12 : (height >= 1300 ? 10 : JPG_ITEMS_PER_SLIDE);
+    }
+
+    function getAllScheduledFridaysSorted() {
+      const countsByFriday = new Map();
+      khutbahJumatList.forEach(item => {
+        const cleanTgl = normalizeIsoDateOnly(item.tanggal);
+        const fri = cleanTgl ? (getFridayOfWeek(cleanTgl) || cleanTgl) : '';
+        if (!fri) return;
+        countsByFriday.set(fri, (countsByFriday.get(fri) || 0) + 1);
+      });
+      return Array.from(countsByFriday.entries())
+        .map(([fridayIso, count]) => ({ fridayIso, count }))
+        .sort((a, b) => a.fridayIso.localeCompare(b.fridayIso));
+    }
+
     function getKhutbahActiveItemsForPoster() {
+      const weekMode = document.getElementById('jpg-poster-week-select')?.value || 'ACTIVE';
       const targetFridays = getActiveKhutbahTargetFridays();
       const q = (document.getElementById('search-khutbah')?.value || '').trim().toLowerCase();
       const dpcFilter = document.getElementById('jpg-poster-dpc-filter')?.value || 'ALL';
 
       return khutbahJumatList
         .filter(item => {
-          const itemFriday = item.tanggal ? getFridayOfWeek(new Date(item.tanggal + 'T00:00:00')) : '';
-          const matchWeek = targetFridays.includes(item.tanggal) || targetFridays.includes(itemFriday);
+          const cleanTgl = normalizeIsoDateOnly(item.tanggal);
+          const itemFriday = cleanTgl ? getFridayOfWeek(cleanTgl) : '';
+
+          let matchWeek = true;
+          if (weekMode === 'ALL_SCHEDULES') {
+            matchWeek = true;
+          } else if (weekMode && weekMode !== 'ACTIVE') {
+            matchWeek = cleanTgl === weekMode || itemFriday === weekMode;
+          } else {
+            matchWeek = targetFridays.includes(cleanTgl) || (itemFriday && targetFridays.includes(itemFriday));
+          }
+
           const matchDpc = dpcFilter === 'ALL' || (item.wilayah_dpc || '') === dpcFilter;
           const matchQ = !q ||
             (item.nama_masjid || '').toLowerCase().includes(q) ||
@@ -7272,6 +7330,28 @@ function resolvePelatihanDisplayName(rawToken) {
           return matchWeek && matchDpc && matchQ;
         })
         .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+    }
+
+    function handleJpgWeekSelectChange() {
+      khutbahJpgCurrentSlide = 0;
+      const weekMode = document.getElementById('jpg-poster-week-select')?.value || 'ACTIVE';
+      const subInput = document.getElementById('jpg-poster-subtitle');
+
+      if (subInput) {
+        if (weekMode === 'ALL_SCHEDULES') {
+          const allFridays = getAllScheduledFridaysSorted().map(f => f.fridayIso);
+          subInput.value = allFridays.length > 0
+            ? allFridays.map(formatTanggalLengkapNoDayId).join(' • ')
+            : formatTanggalLengkapNoDayId(CURRENT_WEEK_FRIDAY_ISO);
+        } else if (weekMode !== 'ACTIVE') {
+          subInput.value = formatTanggalLengkapNoDayId(weekMode);
+        } else {
+          const targetFridays = getActiveKhutbahTargetFridays();
+          subInput.value = targetFridays.map(formatTanggalLengkapNoDayId).join(' • ');
+        }
+      }
+
+      renderKhutbahJpgCanvas();
     }
 
     function openKhutbahJpgExportModal() {
@@ -7285,18 +7365,37 @@ function resolvePelatihanDisplayName(rawToken) {
           dpcNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
       }
 
+      const weekSel = document.getElementById('jpg-poster-week-select');
       const targetFridays = getActiveKhutbahTargetFridays();
-      const subInput = document.getElementById('jpg-poster-subtitle');
-      if (subInput) {
-        if (selectedKhutbahWeeks.length > 0) {
-          subInput.value = [...selectedKhutbahWeeks].sort().map(formatTanggalLengkapNoDayId).join(' • ');
+      const scheduledFridays = getAllScheduledFridaysSorted();
+
+      if (weekSel) {
+        let optionsHtml = `<option value="ACTIVE">Pekan Aktif Kalender (${targetFridays.map(formatTanggalLengkapNoDayId).join(', ')})</option>`;
+        scheduledFridays.forEach(entry => {
+          optionsHtml += `<option value="${escapeHtml(entry.fridayIso)}">${escapeHtml(formatTanggalLengkapNoDayId(entry.fridayIso))} (${entry.count} Masjid)</option>`;
+        });
+        if (scheduledFridays.length > 0) {
+          optionsHtml += `<option value="ALL_SCHEDULES">Semua Jadwal Tersimpan (${khutbahJumatList.length} Jadwal)</option>`;
+        }
+        weekSel.innerHTML = optionsHtml;
+
+        // Jika pekan aktif pada kalender belum memiliki jadwal, otomatis pilih pekan terjadwal terdekat/terbaru agar langsung tampil
+        const activeCount = khutbahJumatList.filter(item => {
+          const cleanTgl = normalizeIsoDateOnly(item.tanggal);
+          const itemFri = cleanTgl ? getFridayOfWeek(cleanTgl) : '';
+          return targetFridays.includes(cleanTgl) || (itemFri && targetFridays.includes(itemFri));
+        }).length;
+
+        if (activeCount === 0 && scheduledFridays.length > 0) {
+          const upcomingOrLatest = scheduledFridays.find(f => f.fridayIso >= CURRENT_WEEK_FRIDAY_ISO) || scheduledFridays[scheduledFridays.length - 1];
+          weekSel.value = upcomingOrLatest.fridayIso;
         } else {
-          subInput.value = formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO);
+          weekSel.value = 'ACTIVE';
         }
       }
 
       document.getElementById('modal-khutbah-jpg').classList.remove('hidden');
-      renderKhutbahJpgCanvas();
+      handleJpgWeekSelectChange();
     }
 
     function closeKhutbahJpgExportModal() {
@@ -7315,8 +7414,12 @@ function resolvePelatihanDisplayName(rawToken) {
     }
 
     function changeKhutbahJpgSlide(delta) {
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const height = Number(sizeVal.split('x')[1]) || 1080;
+      const itemsPerSlide = getJpgItemsPerSlide(height);
+
       const items = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(items.length / JPG_ITEMS_PER_SLIDE));
+      const totalSlides = Math.max(1, Math.ceil(items.length / itemsPerSlide));
       khutbahJpgCurrentSlide = (khutbahJpgCurrentSlide + delta + totalSlides) % totalSlides;
       renderKhutbahJpgCanvas();
     }
@@ -7651,10 +7754,15 @@ function resolvePelatihanDisplayName(rawToken) {
 
       drawSidakFrameTemplate(ctx, width, height, footerText);
 
-      const itemsPerSlide = height >= 1600 ? 12 : (height >= 1300 ? 10 : JPG_ITEMS_PER_SLIDE);
+      const itemsPerSlide = getJpgItemsPerSlide(height);
       const allItems = getKhutbahActiveItemsForPoster();
       const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       if (khutbahJpgCurrentSlide >= totalSlides) khutbahJpgCurrentSlide = 0;
+
+      const itemsBadge = document.getElementById('jpg-preview-items-badge');
+      if (itemsBadge) {
+        itemsBadge.textContent = `${allItems.length} Jadwal Ditampilkan`;
+      }
 
       const startIdx = khutbahJpgCurrentSlide * itemsPerSlide;
       const pageItems = allItems.slice(startIdx, startIdx + itemsPerSlide);
@@ -7793,9 +7901,9 @@ function resolvePelatihanDisplayName(rawToken) {
       }
 
       const availableBodyH = footerTopLimit - (tableY + headerH + 12);
-      const rowGap = pageItems.length <= 5 ? 14 : 10;
+      const rowGap = pageItems.length <= 5 ? 12 : 8;
       const computedRowH = Math.floor((availableBodyH - (pageItems.length - 1) * rowGap) / pageItems.length);
-      const rowH = Math.max(66, Math.min(118, computedRowH));
+      const rowH = Math.max(54, Math.min(118, computedRowH));
 
       // Pusatkan secara vertikal jika jumlah masjid sedikit agar proporsional
       const totalUsedH = pageItems.length * rowH + (pageItems.length - 1) * rowGap;
