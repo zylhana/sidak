@@ -657,8 +657,8 @@
                 </div>
               </div>
 
-              <!-- 4 Kartu Statistik Utama -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <!-- 6 Kartu Statistik Utama -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
                 <!-- Card 1: Jumlah Kader -->
                 <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-xs hover:border-sky-400 transition-colors flex flex-col justify-between">
@@ -750,9 +750,186 @@
                   </div>
                 </div>
 
+                <!-- Card 5: Total Khutbah (Bulan Ini & Pekan Ini) -->
+                <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-xs hover:border-sky-400 transition-colors flex flex-col justify-between">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Total Khutbah</p>
+                      <p id="kpi-total-khutbah" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center shrink-0">
+                      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-slate-100 text-xs">
+                    <div class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-100">
+                      <span class="text-[10px] font-bold text-sky-700 block">Bulan Ini</span>
+                      <span id="kpi-khutbah-bulan-ini" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-100">
+                      <span class="text-[10px] font-bold text-emerald-700 block">Pekan Ini</span>
+                      <span id="kpi-khutbah-pekan-ini" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 6: Total Taklim (Aktif, Vakum, Selesai) -->
+                <div class="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-xs hover:border-emerald-400 transition-colors flex flex-col justify-between">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Taklim</p>
+                      <p id="kpi-total-taklim" class="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">0</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+                      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 mt-3 pt-2.5 border-t border-slate-100 text-center text-xs">
+                    <div class="px-1.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200">
+                      <span class="text-[9px] font-bold text-emerald-800 block">Aktif</span>
+                      <span id="kpi-taklim-aktif" class="font-extrabold text-emerald-950 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-amber-50 border border-amber-200">
+                      <span class="text-[9px] font-bold text-amber-800 block">Vakum</span>
+                      <span id="kpi-taklim-vakum" class="font-extrabold text-amber-950 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-sky-50 border border-sky-200">
+                      <span class="text-[9px] font-bold text-sky-800 block">Selesai</span>
+                      <span id="kpi-taklim-selesai" class="font-extrabold text-sky-950 tabular-nums">0</span>
+                    </div>
+                  </div>
+                </div>
+
               </div>
 
-              <!-- Baris Grafik Interaktif -->
+              <!-- Widget Pengingat Jadwal Khutbah Pekan Ini & Jadwal Taklim Terdekat -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Widget 1: Pengingat Jadwal Khutbah Pekan Ini -->
+                <div class="bg-white rounded-2xl border border-sky-200/90 shadow-xs overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div class="px-5 py-4 bg-gradient-to-r from-sky-50 via-teal-50/70 to-emerald-50 border-b border-sky-200/80 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center text-base shadow-2xs shrink-0">🕌</span>
+                        <div class="min-w-0">
+                          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Pengingat Khutbah Pekan Ini</h3>
+                          <p id="widget-khutbah-week-date" class="text-[11px] font-bold text-sky-700 truncate">Jumat Pekan Berjalan</p>
+                        </div>
+                      </div>
+                      <button type="button" onclick="navigateTo('khutbah')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-800 border border-sky-200 text-xs font-extrabold shadow-2xs cursor-pointer shrink-0">
+                        Semua Jadwal &rarr;
+                      </button>
+                    </div>
+
+                    <div id="widget-khutbah-pekan-list" class="p-4 sm:p-5 space-y-2.5 max-h-80 overflow-y-auto">
+                      <!-- Diisi dinamis oleh JS -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Widget 2: Pengingat Jadwal Taklim Terdekat -->
+                <div class="bg-white rounded-2xl border border-emerald-200/90 shadow-xs overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div class="px-5 py-4 bg-gradient-to-r from-emerald-50 via-teal-50/70 to-sky-50 border-b border-emerald-200/80 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-2xs shrink-0">📖</span>
+                        <div class="min-w-0">
+                          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Pengingat Jadwal Taklim Terdekat</h3>
+                          <p id="widget-taklim-today-label" class="text-[11px] font-bold text-emerald-700 truncate">Agenda Taklim Aktif Terdekat</p>
+                        </div>
+                      </div>
+                      <button type="button" onclick="navigateTo('taklim')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold shadow-2xs cursor-pointer shrink-0">
+                        Kelola Taklim &rarr;
+                      </button>
+                    </div>
+
+                    <div id="widget-taklim-terdekat-list" class="p-4 sm:p-5 space-y-2.5 max-h-80 overflow-y-auto">
+                      <!-- Diisi dinamis oleh JS -->
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Baris Grafik Khutbah (Tahun / Bulan / Pekan) & Klasemen GSD -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Grafik Jumlah Khutbah by Tahun / Bulan / Pekan -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-sky-200/80 shadow-xs flex flex-col justify-between space-y-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">Statistik Jumlah Khutbah Jumat</h3>
+                      <p id="dash-khutbah-chart-subtitle" class="text-xs text-slate-500 mt-0.5">Distribusi jadwal khutbah Jumat per bulan</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      <div class="inline-flex p-1 rounded-xl bg-sky-50 border border-sky-200">
+                        <button type="button" id="btn-khutbah-gran-month" onclick="setDashboardKhutbahGranularity('month')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs cursor-pointer">
+                          Bulan
+                        </button>
+                        <button type="button" id="btn-khutbah-gran-week" onclick="setDashboardKhutbahGranularity('week')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 cursor-pointer">
+                          Pekan
+                        </button>
+                        <button type="button" id="btn-khutbah-gran-year" onclick="setDashboardKhutbahGranularity('year')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 cursor-pointer">
+                          Tahun
+                        </button>
+                      </div>
+
+                      <select id="dash-khutbah-year-select" onchange="renderDashboardKhutbahTrendChart()" aria-label="Pilih Tahun Statistik Khutbah" class="px-3 py-1.5 bg-sky-50 border border-sky-200 rounded-xl text-xs font-extrabold text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                        <!-- Diisi dinamis oleh JS -->
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="relative h-72 w-full">
+                    <canvas id="chart-khutbah-trend"></canvas>
+                  </div>
+                </div>
+
+                <!-- Klasemen GSD (2 Tab: Sahabat Dakwah & Mitra Dakwah — Top 10) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-emerald-200/80 shadow-xs flex flex-col justify-between space-y-4">
+                  <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Top 10 Kader Pengajak</span>
+                        <h3 class="text-base font-extrabold text-slate-900">Klasemen GSD</h3>
+                      </div>
+                      <button type="button" id="btn-open-full-klasemen" onclick="openGsdLeaderboardModal()" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-extrabold transition-colors cursor-pointer shrink-0">
+                        Klasemen Selengkapnya
+                      </button>
+                    </div>
+
+                    <!-- Switcher 2 Tab Klasemen: Sahabat Dakwah vs Mitra Dakwah -->
+                    <div class="grid grid-cols-2 p-1 rounded-xl bg-sky-50 border border-sky-200">
+                      <button type="button" id="tab-klasemen-sahabat" onclick="switchDashboardKlasemenTab('sahabat')" class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs transition-all cursor-pointer">
+                        Sahabat Dakwah
+                      </button>
+                      <button type="button" id="tab-klasemen-mitra" onclick="switchDashboardKlasemenTab('mitra')" class="py-1.5 px-3 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer">
+                        Mitra Dakwah
+                      </button>
+                    </div>
+
+                    <!-- Daftar Top 10 Klasemen -->
+                    <div id="dashboard-klasemen-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+                      <!-- Diisi dinamis oleh JS -->
+                    </div>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Hanya menampilkan kader dengan capaian &gt; 0</span>
+                    <button type="button" onclick="openGsdLeaderboardModal()" class="font-extrabold text-emerald-700 hover:underline cursor-pointer">
+                      Lihat Semua &rarr;
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Baris Grafik Interaktif: Program Masjid & Status DPC -->
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                 <!-- Grafik 1: Capaian 6 Program Masjid Binaan -->
@@ -2827,6 +3004,65 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 17: KLASEMEN SELENGKAPNYA GSD (SAHABAT DAKWAH & MITRA DAKWAH)     -->
+  <!-- ======================================================================= -->
+  <div id="modal-gsd-leaderboard" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+      <div onclick="closeGsdLeaderboardModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+
+      <div class="relative bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
+        <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">Klasemen Selengkapnya — Gerakan Sahabat Dakwah (GSD)</h3>
+            <p class="text-xs text-sky-50">Peringkat seluruh kader pengajak dengan capaian lebih dari 0</p>
+          </div>
+          <button type="button" onclick="closeGsdLeaderboardModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
+        </div>
+
+        <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <!-- Switcher Tab di Dalam Modal -->
+            <div class="inline-flex p-1 rounded-xl bg-sky-50 border border-sky-200 self-start">
+              <button type="button" id="modal-tab-klasemen-sahabat" onclick="switchModalKlasemenTab('sahabat')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs cursor-pointer">
+                Sahabat Dakwah (<span id="modal-klasemen-count-sahabat">0</span>)
+              </button>
+              <button type="button" id="modal-tab-klasemen-mitra" onclick="switchModalKlasemenTab('mitra')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 cursor-pointer">
+                Mitra Dakwah (<span id="modal-klasemen-count-mitra">0</span>)
+              </button>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="text" id="search-modal-klasemen" oninput="renderModalGsdLeaderboard()" placeholder="Cari nama kader..." class="w-full pl-9 pr-3 py-1.5 bg-sky-50/50 border border-sky-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="border border-sky-200/80 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-table-header-gradient text-white text-[11px] font-bold uppercase">
+                  <th class="py-2.5 px-3.5 w-16">Peringkat</th>
+                  <th class="py-2.5 px-3.5">Nama Kader Pengajak / PIC</th>
+                  <th id="modal-klasemen-col-label" class="py-2.5 px-3.5 text-right whitespace-nowrap">Jumlah Sahabat Dakwah</th>
+                </tr>
+              </thead>
+              <tbody id="modal-klasemen-tbody" class="divide-y divide-slate-100">
+                <!-- Diisi dinamis oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+          <button type="button" onclick="closeGsdLeaderboardModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- JAVASCRIPT UTAMA SIDAK — DPD WAHDAH ISLAMIYAH PASANGKAYU                -->
   <!-- ======================================================================= -->
   <script>
@@ -3030,6 +3266,17 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let chartMasjidProgram = null;
     let chartDpcStatus = null;
     let chartDpcMasjid = null;
+    let chartKhutbahTrend = null;
+
+    let dashboardKhutbahGranularity = 'month'; // 'month' | 'week' | 'year'
+    let dashboardKlasemenTab = 'sahabat'; // 'sahabat' | 'mitra'
+    let modalKlasemenTab = 'sahabat'; // 'sahabat' | 'mitra'
+
+    const BULAN_ID_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const BULAN_ID_FULL_LIST = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
 
     // =========================================================================
     // 4. UTILITAS UMUM, FORMATTER, DARK MODE & TOAST
@@ -3790,6 +4037,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function refreshAllViews() {
       const renderTasks = [
         () => updateDashboardCards(),
+        () => renderDashboardReminderWidgets(),
+        () => renderDashboardGsdLeaderboard(),
         () => { if (currentPage === 'dashboard') renderDashboardCharts(); },
         () => renderMasterKaderTable(),
         () => renderGsdSahabatTable(),
@@ -3816,7 +4065,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
-    // 7. LOGIKA DASHBOARD & GRAFIK INTERAKTIF
+    // 7. LOGIKA DASHBOARD, PENGINGAT, GRAFIK KHUTBAH & KLASEMEN GSD
     // =========================================================================
     function updateDashboardCards() {
       const kaderCount = kaderMasterList.length;
@@ -3831,6 +4080,32 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const penjajakanCount = dpcList.filter(d => d.status === 'Penjajakan').length;
       const eksisCount = dpcList.filter(d => d.status === 'Eksis').length;
       const mandiriCount = dpcList.filter(d => d.status === 'Mandiri').length;
+
+      // Hitung statistik Khutbah Jumat (Total, Bulan Ini, Pekan Ini)
+      const todayIso = getTodayLocalIso();
+      const currentMonthPrefix = todayIso.slice(0, 7); // YYYY-MM
+      const totalKhutbah = khutbahJumatList.length;
+      const khutbahBulanIni = khutbahJumatList.filter(item => {
+        const clean = normalizeIsoDateOnly(item.tanggal);
+        return clean && clean.startsWith(currentMonthPrefix);
+      }).length;
+      const khutbahPekanIni = khutbahJumatList.filter(item => {
+        const clean = normalizeIsoDateOnly(item.tanggal);
+        const itemFriday = clean ? getFridayOfWeek(clean) : '';
+        return clean === CURRENT_WEEK_FRIDAY_ISO || itemFriday === CURRENT_WEEK_FRIDAY_ISO;
+      }).length;
+
+      // Hitung statistik Taklim (Total, Aktif, Vakum, Selesai)
+      const totalTaklim = taklimList.length;
+      let taklimAktif = 0;
+      let taklimVakum = 0;
+      let taklimSelesai = 0;
+      taklimList.forEach(t => {
+        const eff = getEffectiveTaklimStatus(t).status;
+        if (eff === 'Selesai') taklimSelesai += 1;
+        else if (eff === 'Vakum') taklimVakum += 1;
+        else taklimAktif += 1;
+      });
 
       document.getElementById('kpi-jumlah-kader').textContent = kaderCount;
       document.getElementById('kpi-kader-sub').textContent = kaderCount > 0
@@ -3849,6 +4124,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('kpi-dpc-eksis').textContent = eksisCount;
       document.getElementById('kpi-dpc-mandiri').textContent = mandiriCount;
 
+      const elTotalKhutbah = document.getElementById('kpi-total-khutbah');
+      const elKhutbahBulan = document.getElementById('kpi-khutbah-bulan-ini');
+      const elKhutbahPekan = document.getElementById('kpi-khutbah-pekan-ini');
+      if (elTotalKhutbah) elTotalKhutbah.textContent = totalKhutbah;
+      if (elKhutbahBulan) elKhutbahBulan.textContent = khutbahBulanIni;
+      if (elKhutbahPekan) elKhutbahPekan.textContent = khutbahPekanIni;
+
+      const elTotalTaklim = document.getElementById('kpi-total-taklim');
+      const elTaklimAktif = document.getElementById('kpi-taklim-aktif');
+      const elTaklimVakum = document.getElementById('kpi-taklim-vakum');
+      const elTaklimSelesai = document.getElementById('kpi-taklim-selesai');
+      if (elTotalTaklim) elTotalTaklim.textContent = totalTaklim;
+      if (elTaklimAktif) elTaklimAktif.textContent = taklimAktif;
+      if (elTaklimVakum) elTaklimVakum.textContent = taklimVakum;
+      if (elTaklimSelesai) elTaklimSelesai.textContent = taklimSelesai;
+
       document.getElementById('chart-legend-penjajakan').textContent = penjajakanCount;
       document.getElementById('chart-legend-eksis').textContent = eksisCount;
       document.getElementById('chart-legend-mandiri').textContent = mandiriCount;
@@ -3861,7 +4152,468 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return null;
     }
 
+    function renderDashboardReminderWidgets() {
+      // 1. Widget Pengingat Jadwal Khutbah Pekan Ini
+      const khutbahDateEl = document.getElementById('widget-khutbah-week-date');
+      const khutbahListEl = document.getElementById('widget-khutbah-pekan-list');
+
+      if (khutbahDateEl) {
+        khutbahDateEl.textContent = `Jumat, ${formatTanggalLengkapNoDayId(CURRENT_WEEK_FRIDAY_ISO)}`;
+      }
+
+      if (khutbahListEl) {
+        const weekSchedules = khutbahJumatList
+          .filter(item => {
+            const clean = normalizeIsoDateOnly(item.tanggal);
+            const itemFriday = clean ? getFridayOfWeek(clean) : '';
+            return clean === CURRENT_WEEK_FRIDAY_ISO || itemFriday === CURRENT_WEEK_FRIDAY_ISO;
+          })
+          .sort((a, b) => String(a.nama_masjid || '').localeCompare(String(b.nama_masjid || ''), 'id'));
+
+        if (weekSchedules.length === 0) {
+          khutbahListEl.innerHTML = `
+            <div class="p-5 rounded-xl bg-sky-50/50 border border-sky-200/70 text-center space-y-1.5">
+              <p class="text-xs font-extrabold text-slate-700">Belum ada jadwal khutbah tercatat untuk pekan ini.</p>
+              <p class="text-[11px] text-slate-500">Klik tombol <strong>Semua Jadwal</strong> untuk menambahkan jadwal Jumat pekan ini.</p>
+            </div>
+          `;
+        } else {
+          khutbahListEl.innerHTML = weekSchedules.map(item => {
+            const hasBadal = Boolean(String(item.khatib_pengganti || '').trim() && item.khatib_pengganti !== '-');
+            const activeKhatib = hasBadal ? item.khatib_pengganti : (item.khatib_utama || '-');
+            return `
+              <div class="p-3.5 rounded-xl bg-sky-50/50 hover:bg-sky-50 border border-sky-200/80 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(item.nama_masjid || '-')}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                      ${escapeHtml(item.wilayah_dpc || 'DPC Pasangkayu')}
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">
+                    Khatib: <strong class="text-sky-900">${escapeHtml(activeKhatib)}</strong>
+                    ${hasBadal ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">Badal</span>` : ''}
+                  </p>
+                </div>
+                <span class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-[11px] font-extrabold text-sky-800 whitespace-nowrap shrink-0">
+                  Jumat, ${escapeHtml(formatTanggalJumatId(item.tanggal))}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 2. Widget Pengingat Jadwal Taklim Terdekat
+      const taklimTodayEl = document.getElementById('widget-taklim-today-label');
+      const taklimListEl = document.getElementById('widget-taklim-terdekat-list');
+
+      const dayNamesId = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const now = new Date();
+      const todayDayIdx = now.getDay();
+
+      if (taklimTodayEl) {
+        taklimTodayEl.textContent = `Hari ini: ${dayNamesId[todayDayIdx]}, ${formatTanggalLengkapNoDayId(getTodayLocalIso())}`;
+      }
+
+      if (taklimListEl) {
+        const dayIndexMap = {
+          'ahad': 0,
+          'minggu': 0,
+          'senin': 1,
+          'selasa': 2,
+          'rabu': 3,
+          'kamis': 4,
+          'jumat': 5,
+          "jum'at": 5,
+          'sabtu': 6
+        };
+
+        const upcomingTaklims = taklimList
+          .filter(t => getEffectiveTaklimStatus(t).status === 'Aktif')
+          .map(t => {
+            const cleanDay = String(t.hari || '').trim().toLowerCase();
+            const targetDayIdx = Object.prototype.hasOwnProperty.call(dayIndexMap, cleanDay)
+              ? dayIndexMap[cleanDay]
+              : 0;
+            const diffDays = (targetDayIdx - todayDayIdx + 7) % 7;
+            return { ...t, diffDays };
+          })
+          .sort((a, b) => {
+            if (a.diffDays !== b.diffDays) return a.diffDays - b.diffDays;
+            return String(a.pukul || '').localeCompare(String(b.pukul || ''), 'id');
+          })
+          .slice(0, 6);
+
+        if (upcomingTaklims.length === 0) {
+          taklimListEl.innerHTML = `
+            <div class="p-5 rounded-xl bg-emerald-50/50 border border-emerald-200/70 text-center space-y-1.5">
+              <p class="text-xs font-extrabold text-slate-700">Belum ada jadwal taklim aktif terdekat.</p>
+              <p class="text-[11px] text-slate-500">Tambahkan jadwal taklim rutin melalui tombol <strong>Kelola Taklim</strong>.</p>
+            </div>
+          `;
+        } else {
+          taklimListEl.innerHTML = upcomingTaklims.map(t => {
+            let relativeBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-900 border border-sky-200">${t.diffDays} hari lagi</span>`;
+            if (t.diffDays === 0) {
+              relativeBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-2xs">Hari Ini</span>`;
+            } else if (t.diffDays === 1) {
+              relativeBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Besok</span>`;
+            }
+
+            return `
+              <div class="p-3.5 rounded-xl bg-emerald-50/45 hover:bg-emerald-50 border border-emerald-200/80 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(t.nama_masjid || '-')}</span>
+                    ${relativeBadge}
+                  </div>
+                  <p class="text-xs text-slate-700 font-semibold mt-1 truncate">
+                    ${escapeHtml(t.pemateri || '-')} <span class="text-slate-400 font-normal">•</span> <span class="text-slate-600 font-normal">${escapeHtml(t.pembahasan || '-')}</span>
+                  </p>
+                </div>
+                <div class="self-start sm:self-center text-left sm:text-right shrink-0">
+                  <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-[11px] font-extrabold text-emerald-800 block whitespace-nowrap">
+                    ${escapeHtml(t.hari || '-')}, ${escapeHtml(t.pukul || '-')}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    // --- Grafik Jumlah Khutbah by Tahun / Bulan / Pekan ---
+    function initDashboardKhutbahYearSelect() {
+      const sel = document.getElementById('dash-khutbah-year-select');
+      if (!sel) return;
+      const currentYear = new Date().getFullYear();
+      const prevVal = sel.value;
+      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1]);
+      khutbahJumatList.forEach(item => {
+        const y = parseInt(String(item.tanggal || '').slice(0, 4), 10);
+        if (y > 2000) yearsSet.add(y);
+      });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      sel.innerHTML = sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+      if (prevVal && sortedYears.includes(Number(prevVal))) {
+        sel.value = prevVal;
+      } else {
+        sel.value = String(currentYear);
+      }
+    }
+
+    function setDashboardKhutbahGranularity(mode) {
+      dashboardKhutbahGranularity = mode;
+      ['month', 'week', 'year'].forEach(m => {
+        const btn = document.getElementById(`btn-khutbah-gran-${m}`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs cursor-pointer';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 cursor-pointer';
+        }
+      });
+
+      const yearSel = document.getElementById('dash-khutbah-year-select');
+      if (yearSel) {
+        if (mode === 'year') yearSel.classList.add('hidden');
+        else yearSel.classList.remove('hidden');
+      }
+
+      renderDashboardKhutbahTrendChart();
+    }
+
+    function renderDashboardKhutbahTrendChart() {
+      initDashboardKhutbahYearSelect();
+      const canvas = document.getElementById('chart-khutbah-trend');
+      if (!canvas || typeof window.Chart === 'undefined') return;
+
+      chartKhutbahTrend = destroyChartSafely(chartKhutbahTrend);
+
+      const dark = isDarkModeActive();
+      const tickColor = dark ? '#94a3b8' : '#475569';
+      const gridColor = dark ? 'rgba(56, 189, 248, 0.14)' : '#e0f2fe';
+      const selectedYear = Number(document.getElementById('dash-khutbah-year-select')?.value) || new Date().getFullYear();
+      const subtitleEl = document.getElementById('dash-khutbah-chart-subtitle');
+
+      let labels = [];
+      let dataCounts = [];
+      let tooltipTitles = [];
+
+      if (dashboardKhutbahGranularity === 'year') {
+        if (subtitleEl) subtitleEl.textContent = 'Perbandingan total jadwal khutbah Jumat antar tahun';
+        const currentYear = new Date().getFullYear();
+        const yearsSet = new Set([currentYear - 2, currentYear - 1, currentYear, currentYear + 1]);
+        khutbahJumatList.forEach(item => {
+          const y = parseInt(String(item.tanggal || '').slice(0, 4), 10);
+          if (y > 2000) yearsSet.add(y);
+        });
+        const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
+        labels = sortedYears.map(String);
+        tooltipTitles = sortedYears.map(y => `Tahun ${y}`);
+        dataCounts = sortedYears.map(y =>
+          khutbahJumatList.filter(item => String(item.tanggal || '').startsWith(String(y))).length
+        );
+      } else if (dashboardKhutbahGranularity === 'week') {
+        if (subtitleEl) subtitleEl.textContent = `Distribusi jadwal khutbah Jumat per pekan pada Tahun ${selectedYear}`;
+        const fridays = getAllFridaysInYear(selectedYear);
+        labels = fridays.map(f => `P${f.weekNumber}`);
+        tooltipTitles = fridays.map(f => `Pekan ${f.weekNumber} (${formatTanggalLengkapNoDayId(f.fridayIso)})`);
+        dataCounts = fridays.map(f =>
+          khutbahJumatList.filter(item => {
+            const clean = normalizeIsoDateOnly(item.tanggal);
+            const itemFri = clean ? getFridayOfWeek(clean) : '';
+            return clean === f.fridayIso || itemFri === f.fridayIso;
+          }).length
+        );
+      } else {
+        // Mode default: 'month'
+        if (subtitleEl) subtitleEl.textContent = `Distribusi jadwal khutbah Jumat per bulan pada Tahun ${selectedYear}`;
+        labels = BULAN_ID_SHORT;
+        tooltipTitles = BULAN_ID_FULL_LIST.map(b => `${b} ${selectedYear}`);
+        dataCounts = BULAN_ID_SHORT.map((_, mIdx) => {
+          const prefix = `${selectedYear}-${String(mIdx + 1).padStart(2, '0')}`;
+          return khutbahJumatList.filter(item => {
+            const clean = normalizeIsoDateOnly(item.tanggal);
+            return clean && clean.startsWith(prefix);
+          }).length;
+        });
+      }
+
+      chartKhutbahTrend = new Chart(canvas, {
+        type: dashboardKhutbahGranularity === 'week' ? 'line' : 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Jumlah Khutbah',
+            data: dataCounts,
+            backgroundColor: dashboardKhutbahGranularity === 'week' ? 'rgba(14, 165, 233, 0.18)' : '#0284c7',
+            borderColor: '#0284c7',
+            borderWidth: 2.5,
+            fill: dashboardKhutbahGranularity === 'week',
+            tension: 0.3,
+            pointRadius: dashboardKhutbahGranularity === 'week' ? 3 : 0,
+            borderRadius: 7,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0]?.dataIndex ?? 0;
+                  return tooltipTitles[idx] || items[0]?.label || '';
+                },
+                label: (ctx) => ` Jumlah Khutbah: ${ctx.parsed.y} jadwal`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1, precision: 0, color: tickColor },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: tickColor, maxRotation: 0, autoSkip: dashboardKhutbahGranularity === 'week' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // --- Klasemen GSD (Sahabat Dakwah & Mitra Dakwah — Top 10 & Selengkapnya) ---
+    function getGsdLeaderboardData(category) {
+      const sourceList = category === 'mitra' ? mitraDakwahList : sahabatDakwahList;
+      const counterMap = new Map();
+
+      sourceList.forEach(item => {
+        const rawPic = String(item.kader_pic || '').trim();
+        if (!rawPic || rawPic === '-') return;
+        const key = rawPic.toLowerCase();
+        if (!counterMap.has(key)) {
+          counterMap.set(key, {
+            nama_kader: rawPic,
+            count: 0
+          });
+        }
+        counterMap.get(key).count += 1;
+      });
+
+      // Hanya tampilkan yang jumlahnya lebih dari 0
+      return Array.from(counterMap.values())
+        .filter(entry => entry.count > 0)
+        .sort((a, b) => {
+          if (b.count !== a.count) return b.count - a.count;
+          return a.nama_kader.localeCompare(b.nama_kader, 'id');
+        });
+    }
+
+    function switchDashboardKlasemenTab(tab) {
+      dashboardKlasemenTab = tab;
+      const btnS = document.getElementById('tab-klasemen-sahabat');
+      const btnM = document.getElementById('tab-klasemen-mitra');
+      if (btnS && btnM) {
+        if (tab === 'mitra') {
+          btnM.className = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs transition-all cursor-pointer';
+          btnS.className = 'py-1.5 px-3 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer';
+        } else {
+          btnS.className = 'py-1.5 px-3 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs transition-all cursor-pointer';
+          btnM.className = 'py-1.5 px-3 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 transition-all cursor-pointer';
+        }
+      }
+      renderDashboardGsdLeaderboard();
+    }
+
+    function renderDashboardGsdLeaderboard() {
+      const listEl = document.getElementById('dashboard-klasemen-list');
+      if (!listEl) return;
+
+      const ranking = getGsdLeaderboardData(dashboardKlasemenTab);
+      const top10 = ranking.slice(0, 10);
+      const unitLabel = dashboardKlasemenTab === 'mitra' ? 'Mitra' : 'Sahabat';
+
+      if (top10.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-6 rounded-xl bg-sky-50/50 border border-sky-200/70 text-center space-y-1">
+            <p class="text-xs font-extrabold text-slate-700">Belum ada data ${unitLabel} Dakwah (&gt; 0).</p>
+            <p class="text-[11px] text-slate-500">Klasemen otomatis muncul setelah data GSD diinput.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const maxCount = top10[0].count || 1;
+
+      listEl.innerHTML = top10.map((entry, idx) => {
+        const rank = idx + 1;
+        const pct = Math.max(12, Math.round((entry.count / maxCount) * 100));
+
+        let rankBadge = `<span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-900 font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">${rank}</span>`;
+        if (rank === 1) {
+          rankBadge = `<span class="w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-mono text-[11px] font-extrabold flex items-center justify-center shadow-2xs shrink-0">1</span>`;
+        } else if (rank === 2) {
+          rankBadge = `<span class="w-6 h-6 rounded-lg bg-slate-300 text-slate-900 font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>`;
+        } else if (rank === 3) {
+          rankBadge = `<span class="w-6 h-6 rounded-lg bg-amber-700/80 text-white font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0">3</span>`;
+        }
+
+        return `
+          <div class="p-2.5 rounded-xl bg-sky-50/45 hover:bg-sky-50 border border-sky-200/70 transition-colors space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${rankBadge}
+                <span class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(entry.nama_kader)}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold tabular-nums shrink-0">
+                ${entry.count} ${unitLabel}
+              </span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-white border border-sky-100 overflow-hidden">
+              <div class="h-full rounded-full bg-sky-emerald-gradient" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGsdLeaderboardModal() {
+      modalKlasemenTab = dashboardKlasemenTab;
+      const searchEl = document.getElementById('search-modal-klasemen');
+      if (searchEl) searchEl.value = '';
+      switchModalKlasemenTab(modalKlasemenTab);
+      document.getElementById('modal-gsd-leaderboard').classList.remove('hidden');
+    }
+
+    function closeGsdLeaderboardModal() {
+      document.getElementById('modal-gsd-leaderboard').classList.add('hidden');
+    }
+
+    function switchModalKlasemenTab(tab) {
+      modalKlasemenTab = tab;
+      const btnS = document.getElementById('modal-tab-klasemen-sahabat');
+      const btnM = document.getElementById('modal-tab-klasemen-mitra');
+      const colLabel = document.getElementById('modal-klasemen-col-label');
+
+      if (btnS && btnM) {
+        if (tab === 'mitra') {
+          btnM.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs cursor-pointer';
+          btnS.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 cursor-pointer';
+        } else {
+          btnS.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-sky-emerald-gradient text-white shadow-2xs cursor-pointer';
+          btnM.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-sky-900 hover:text-slate-950 cursor-pointer';
+        }
+      }
+      if (colLabel) {
+        colLabel.textContent = tab === 'mitra' ? 'Jumlah Mitra Dakwah' : 'Jumlah Sahabat Dakwah';
+      }
+      renderModalGsdLeaderboard();
+    }
+
+    function renderModalGsdLeaderboard() {
+      const sahabatRanking = getGsdLeaderboardData('sahabat');
+      const mitraRanking = getGsdLeaderboardData('mitra');
+
+      const countSEl = document.getElementById('modal-klasemen-count-sahabat');
+      const countMEl = document.getElementById('modal-klasemen-count-mitra');
+      if (countSEl) countSEl.textContent = sahabatRanking.length;
+      if (countMEl) countMEl.textContent = mitraRanking.length;
+
+      const activeList = modalKlasemenTab === 'mitra' ? mitraRanking : sahabatRanking;
+      const q = (document.getElementById('search-modal-klasemen')?.value || '').trim().toLowerCase();
+      const unitLabel = modalKlasemenTab === 'mitra' ? 'Mitra Dakwah' : 'Sahabat Dakwah';
+
+      const filtered = activeList
+        .map((item, idx) => ({ ...item, rank: idx + 1 }))
+        .filter(item => !q || item.nama_kader.toLowerCase().includes(q));
+
+      const tbody = document.getElementById('modal-klasemen-tbody');
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-8 px-4 text-center text-xs text-slate-500">
+              Tidak ada kader dengan capaian ${unitLabel} (&gt; 0) yang sesuai pencarian.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(entry => {
+        let rankPill = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-50 text-sky-900 border border-sky-200 font-mono text-xs font-extrabold">#${entry.rank}</span>`;
+        if (entry.rank === 1) {
+          rankPill = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-mono text-xs font-extrabold shadow-2xs">#1</span>`;
+        } else if (entry.rank === 2) {
+          rankPill = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-300 text-slate-900 font-mono text-xs font-extrabold">#2</span>`;
+        } else if (entry.rank === 3) {
+          rankPill = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-700 text-white font-mono text-xs font-extrabold">#3</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-sky-50/60">
+            <td class="py-2.5 px-3.5">${rankPill}</td>
+            <td class="py-2.5 px-3.5 font-extrabold text-slate-900">${escapeHtml(entry.nama_kader)}</td>
+            <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+              <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold tabular-nums">
+                ${entry.count} ${unitLabel}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderDashboardCharts() {
+      renderDashboardKhutbahTrendChart();
       if (typeof window.Chart === 'undefined') return;
 
       const dark = isDarkModeActive();
@@ -6117,12 +6869,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     // =========================================================================
     // 12. LAMAN KHUTBAH JUMAT (JADWAL, DIREKTORI KHATIB & IMPORT EXCEL)
     // =========================================================================
-    const BULAN_ID_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const BULAN_ID_FULL_LIST = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
-
     function formatTanggalJumatId(isoDate) {
       if (!isoDate) return '-';
       const parts = String(isoDate).split('-');
