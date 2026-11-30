@@ -1889,8 +1889,23 @@
         <form id="form-gsd-mitra" onsubmit="handleSaveMitraDakwah(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
           <input type="hidden" id="mitra-edit-id" value="" />
 
+          <!-- Pilihan Sumber Mitra Dakwah: Kader Pengajak / PIC vs Event GSD -->
+          <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2.5">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-sky-900">Sumber Ajakan / Jalur Mitra Dakwah <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-sky-200 cursor-pointer text-xs font-bold text-slate-800">
+                <input type="radio" name="mitra-source-type" value="kader" checked onchange="toggleMitraSourceType('kader')" class="accent-sky-600 w-4 h-4" />
+                <span>Kader Pengajak / PIC</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-emerald-200 cursor-pointer text-xs font-bold text-slate-800">
+                <input type="radio" name="mitra-source-type" value="event" onchange="toggleMitraSourceType('event')" class="accent-emerald-600 w-4 h-4" />
+                <span>Event GSD</span>
+              </label>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="relative">
+            <div id="mitra-pic-wrapper" class="relative">
               <label for="mitra-pic" class="block text-xs font-bold text-slate-700 mb-1">Nama Kader Pengajak / PIC <span class="text-rose-500">*</span></label>
               <input
                 type="text"
@@ -1903,6 +1918,16 @@
                 class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <div id="mitra-pic-suggest" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-sky-200 max-h-44 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+            </div>
+
+            <div id="mitra-event-wrapper" class="hidden">
+              <label for="mitra-event-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Event GSD <span class="text-rose-500">*</span></label>
+              <input
+                type="text"
+                id="mitra-event-name"
+                placeholder="Contoh: Tabligh Akbar / Semarak Muharram / Bedah Buku"
+                class="w-full px-3.5 py-2.5 bg-emerald-50/50 border border-emerald-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
             </div>
 
             <div>
@@ -2003,7 +2028,7 @@
               <div class="space-y-1">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">Langkah 2</span>
                 <h4 class="text-sm font-extrabold text-slate-900">Unggah File Excel (.xlsx)</h4>
-                <p class="text-xs text-slate-600">Baris yang memiliki Nama Kader PIC, Nama Sahabat Dakwah, dan No. WA akan divalidasi otomatis.</p>
+                <p class="text-xs text-slate-600">Jika No. WA kosong, sistem otomatis mengisi No. WA milik Kader Pengajak. Nama PIC juga dapat disunting langsung pada tabel pratinjau.</p>
               </div>
               <label for="gsd-bulk-file-input" class="w-full py-2.5 px-4 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs font-extrabold text-center cursor-pointer shadow-xs">
                 <span id="gsd-bulk-file-label">Pilih File Excel (.xlsx)</span>
@@ -2012,16 +2037,19 @@
             </div>
           </div>
 
+          <datalist id="gsd-bulk-master-kader-datalist"></datalist>
+
           <div id="gsd-bulk-preview-box" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
-            <div class="flex items-center justify-between text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="font-bold text-slate-700">Pratinjau Hasil Pembacaan: <strong id="gsd-bulk-valid-count" class="text-emerald-700">0</strong> baris valid siap diimpor</span>
+              <span class="text-[11px] text-slate-500">Sunting kolom Kader Pengajak/PIC untuk memperbarui otomatis baris dengan nama yang sama</span>
             </div>
-            <div class="overflow-x-auto max-h-56 border border-sky-200 rounded-xl">
+            <div class="overflow-x-auto max-h-64 border border-sky-200 rounded-xl">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="bg-table-header-gradient text-white text-[11px] font-bold uppercase">
-                    <th class="py-2 px-3">Baris</th>
-                    <th class="py-2 px-3">Kader Pengajak / PIC</th>
+                    <th class="py-2 px-3 w-14">Baris</th>
+                    <th class="py-2 px-3 min-w-[230px]">Kader Pengajak / PIC (Dapat Diedit)</th>
                     <th class="py-2 px-3">Nama Sahabat Dakwah</th>
                     <th class="py-2 px-3">No. WA</th>
                     <th class="py-2 px-3">Status</th>
@@ -5185,6 +5213,26 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // --- Tab 2: Mitra Dakwah ---
+    function toggleMitraSourceType(type) {
+      const picWrap = document.getElementById('mitra-pic-wrapper');
+      const eventWrap = document.getElementById('mitra-event-wrapper');
+      const picInput = document.getElementById('mitra-pic');
+      const eventInput = document.getElementById('mitra-event-name');
+      if (!picWrap || !eventWrap || !picInput || !eventInput) return;
+
+      if (type === 'event') {
+        picWrap.classList.add('hidden');
+        picInput.required = false;
+        eventWrap.classList.remove('hidden');
+        eventInput.required = true;
+      } else {
+        eventWrap.classList.add('hidden');
+        eventInput.required = false;
+        picWrap.classList.remove('hidden');
+        picInput.required = true;
+      }
+    }
+
     function renderGsdMitraTable() {
       const badgeEl = document.getElementById('badge-count-mitra');
       if (badgeEl) badgeEl.textContent = mitraDakwahList.length;
@@ -5195,7 +5243,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const q = (document.getElementById('search-gsd-mitra')?.value || '').trim().toLowerCase();
       const filtered = mitraDakwahList.filter(item =>
         !q ||
-        item.kader_pic.toLowerCase().includes(q) ||
+        (item.kader_pic || '').toLowerCase().includes(q) ||
+        (item.event_name || '').toLowerCase().includes(q) ||
         item.nama_sahabat.toLowerCase().includes(q) ||
         item.no_wa.toLowerCase().includes(q) ||
         (item.kelompok_belajar || '').toLowerCase().includes(q) ||
@@ -5210,10 +5259,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
 
       emptyEl.classList.add('hidden');
-      tbody.innerHTML = filtered.map((item, idx) => `
+      tbody.innerHTML = filtered.map((item, idx) => {
+        const isEvent = item.source_type === 'event' || Boolean(item.event_name);
+        const picOrEventHtml = isEvent
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">🎯 Event: ${escapeHtml(item.event_name || item.kader_pic || '-')}</span>`
+          : `<span class="font-bold text-sky-800">${escapeHtml(item.kader_pic || '-')}</span>`;
+
+        return `
         <tr class="hover:bg-emerald-50/40 transition-colors">
           <td class="py-3 px-3 font-mono text-slate-500">${idx + 1}</td>
-          <td class="py-3 px-3 font-bold text-sky-800 whitespace-nowrap">${escapeHtml(item.kader_pic)}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${picOrEventHtml}</td>
           <td class="py-3 px-3 font-extrabold text-slate-900 whitespace-nowrap">${escapeHtml(item.nama_sahabat)}</td>
           <td class="py-3 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${escapeHtml(item.no_wa)}</td>
           <td class="py-3 px-3 whitespace-nowrap text-slate-700 font-semibold">${item.tanggal_mulai ? escapeHtml(formatTanggalJumatId(item.tanggal_mulai)) : '-'}</td>
@@ -5232,19 +5287,33 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openGsdMitraModal(editId = null) {
       document.getElementById('form-gsd-mitra').reset();
       document.getElementById('mitra-pic-suggest').classList.add('hidden');
+      const radioKader = document.querySelector('input[name="mitra-source-type"][value="kader"]');
+      const radioEvent = document.querySelector('input[name="mitra-source-type"][value="event"]');
 
       if (editId) {
         const item = mitraDakwahList.find(m => m.id === editId);
         if (!item) return;
         document.getElementById('mitra-edit-id').value = item.id;
         document.getElementById('modal-mitra-title').textContent = 'Edit Mitra Dakwah';
-        document.getElementById('mitra-pic').value = item.kader_pic;
+        const isEvent = item.source_type === 'event' || Boolean(item.event_name);
+        if (isEvent) {
+          if (radioEvent) radioEvent.checked = true;
+          toggleMitraSourceType('event');
+          document.getElementById('mitra-event-name').value = item.event_name || item.kader_pic || '';
+          document.getElementById('mitra-pic').value = '';
+        } else {
+          if (radioKader) radioKader.checked = true;
+          toggleMitraSourceType('kader');
+          document.getElementById('mitra-pic').value = item.kader_pic || '';
+          document.getElementById('mitra-event-name').value = '';
+        }
         document.getElementById('mitra-nama').value = item.nama_sahabat;
         document.getElementById('mitra-wa').value = item.no_wa;
         document.getElementById('mitra-tanggal-mulai').value = item.tanggal_mulai || '';
@@ -5259,6 +5328,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       } else {
         document.getElementById('mitra-edit-id').value = '';
         document.getElementById('modal-mitra-title').textContent = 'Tambah Mitra Dakwah';
+        if (radioKader) radioKader.checked = true;
+        toggleMitraSourceType('kader');
       }
 
       document.getElementById('modal-gsd-mitra').classList.remove('hidden');
@@ -5271,18 +5342,27 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     async function handleSaveMitraDakwah(event) {
       event.preventDefault();
       const editId = document.getElementById('mitra-edit-id').value;
+      const sourceType = document.querySelector('input[name="mitra-source-type"]:checked')?.value || 'kader';
       const pic = document.getElementById('mitra-pic').value.trim();
+      const eventName = document.getElementById('mitra-event-name').value.trim();
       const nama = document.getElementById('mitra-nama').value.trim();
       const wa = document.getElementById('mitra-wa').value.trim();
 
-      if (!pic || !nama || !wa) {
+      if (sourceType === 'event') {
+        if (!eventName || !nama || !wa) {
+          showToast('Nama Event GSD, Nama Sahabat Dakwah, dan No. WA wajib diisi.', 'error');
+          return;
+        }
+      } else if (!pic || !nama || !wa) {
         showToast('Nama Kader Pengajak/PIC, Nama Sahabat Dakwah, dan No. WA wajib diisi.', 'error');
         return;
       }
 
       const obj = {
         id: editId || ('MDW-' + Date.now().toString(36).toUpperCase()),
-        kader_pic: pic,
+        source_type: sourceType,
+        kader_pic: sourceType === 'kader' ? pic : '',
+        event_name: sourceType === 'event' ? eventName : '',
         nama_sahabat: nama,
         no_wa: wa,
         tanggal_mulai: document.getElementById('mitra-tanggal-mulai').value || '',
@@ -5330,9 +5410,18 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // --- Fitur Tambah Massal (Template Excel) & Unduh Data GSD ---
+    function populateGsdBulkMasterDatalist() {
+      const dl = document.getElementById('gsd-bulk-master-kader-datalist');
+      if (!dl) return;
+      dl.innerHTML = kaderMasterList
+        .map(k => `<option value="${escapeHtml(k.nama_lengkap)}">${escapeHtml(k.id_kader || '')} • ${escapeHtml(k.dpc || k.dpd || '')}</option>`)
+        .join('');
+    }
+
     function openGsdBulkModal(tab) {
       gsdBulkActiveTab = tab;
       gsdBulkParsedRows = [];
+      populateGsdBulkMasterDatalist();
       document.getElementById('gsd-bulk-file-input').value = '';
       document.getElementById('gsd-bulk-file-label').textContent = 'Pilih File Excel (.xlsx)';
       document.getElementById('gsd-bulk-preview-box').classList.add('hidden');
@@ -5366,6 +5455,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       } else {
         const sample = [{
           'Nama Kader Pengajak / PIC': 'Ust. Irfan Hakim, S.Sos.I.',
+          'Nama Event GSD': '',
           'Nama Sahabat Dakwah': 'Fulan bin Fulan',
           'No WA': '081242000222',
           'Tanggal Mulai (YYYY-MM-DD)': getTodayLocalIso(),
@@ -5385,10 +5475,144 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       showToast('Template Excel berhasil diunduh.', 'success');
     }
 
+    function resolveKaderWhatsAppByPicName(picName, fallbackExcelWaMap = null) {
+      const cleanPic = String(picName || '').trim();
+      if (!cleanPic) return '';
+      const matched = findKaderInMasterByName(cleanPic);
+      if (matched && matched.kader) {
+        const masterWa = String(matched.kader.no_whatsapp || '').trim();
+        if (masterWa && masterWa !== '-') {
+          return masterWa;
+        }
+      }
+      if (fallbackExcelWaMap && fallbackExcelWaMap.has(cleanPic.toLowerCase())) {
+        return fallbackExcelWaMap.get(cleanPic.toLowerCase());
+      }
+      return '';
+    }
+
+    function evaluateGsdBulkRow(rowObj, excelPicWaMap = null) {
+      const p = rowObj.payload;
+      const isMitraEvent = gsdBulkActiveTab === 'mitra' && (p.source_type === 'event' || Boolean(String(p.event_name || '').trim()));
+      const picTrim = String(p.kader_pic || '').trim();
+      const eventTrim = String(p.event_name || '').trim();
+      const namaTrim = String(p.nama_sahabat || '').trim();
+
+      if (rowObj.wa_from_pic || !String(p.no_whatsapp_manual || '').trim()) {
+        if (!isMitraEvent && picTrim) {
+          const autoWa = resolveKaderWhatsAppByPicName(picTrim, excelPicWaMap);
+          if (autoWa) {
+            p.no_wa = autoWa;
+            rowObj.wa_from_pic = true;
+          } else if (rowObj.wa_from_pic) {
+            p.no_wa = '';
+            rowObj.wa_from_pic = false;
+          }
+        }
+      }
+
+      const waTrim = String(p.no_wa || '').trim();
+      const hasSource = isMitraEvent ? Boolean(eventTrim) : Boolean(picTrim);
+      rowObj.valid = Boolean(hasSource && namaTrim && waTrim);
+      rowObj.isInMaster = !isMitraEvent && picTrim ? Boolean(findKaderInMasterByName(picTrim).kader) : true;
+    }
+
+    function renderGsdBulkPreviewTable() {
+      const tbody = document.getElementById('gsd-bulk-preview-tbody');
+      const countEl = document.getElementById('gsd-bulk-valid-count');
+      const btnExec = document.getElementById('btn-execute-gsd-bulk');
+      if (!tbody || !countEl || !btnExec) return;
+
+      const validItems = gsdBulkParsedRows.filter(r => r.valid);
+      countEl.textContent = validItems.length;
+      btnExec.disabled = validItems.length === 0;
+
+      tbody.innerHTML = gsdBulkParsedRows.map((r, idx) => {
+        const isMitraEvent = gsdBulkActiveTab === 'mitra' && (r.payload.source_type === 'event' || Boolean(String(r.payload.event_name || '').trim()));
+        const picValue = isMitraEvent ? (r.payload.event_name || '') : (r.payload.kader_pic || '');
+
+        let masterBadge = '';
+        if (isMitraEvent) {
+          masterBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Event GSD</span>`;
+        } else if (picValue.trim()) {
+          masterBadge = r.isInMaster
+            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">✓ Master</span>`
+            : `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold" title="Nama pengajak belum terdaftar di laman Master (tetap bisa diimpor)">⚠ Belum di Master</span>`;
+        }
+
+        const waBadge = r.wa_from_pic
+          ? `<span class="block text-[10px] font-semibold text-sky-700 mt-0.5">Auto dari No. WA PIC</span>`
+          : '';
+
+        return `
+          <tr class="${r.valid ? 'bg-white' : 'bg-rose-50'}">
+            <td class="py-2 px-3 font-mono">#${r.rowNum}</td>
+            <td class="py-2 px-3">
+              <div class="space-y-1">
+                ${isMitraEvent
+                  ? `<input type="text" value="${escapeHtml(picValue)}" onchange="handleBulkEventNameEdit(${idx}, this.value)" class="w-full px-2 py-1 bg-emerald-50/50 border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />`
+                  : `<input type="text" list="gsd-bulk-master-kader-datalist" value="${escapeHtml(picValue)}" onchange="handleBulkPicEdit(${idx}, this.value)" placeholder="Ketik atau pilih dari Master..." class="w-full px-2 py-1 bg-sky-50/50 border border-sky-200 rounded-lg text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />`
+                }
+                <div>${masterBadge}</div>
+              </div>
+            </td>
+            <td class="py-2 px-3 font-bold">${escapeHtml(r.payload.nama_sahabat || '-')}</td>
+            <td class="py-2 px-3 font-mono">
+              <span>${escapeHtml(r.payload.no_wa || '-')}</span>
+              ${waBadge}
+            </td>
+            <td class="py-2 px-3">
+              ${r.valid
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Valid</span>'
+                : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">${isMitraEvent ? 'Wajib Event, Nama, WA' : 'Wajib PIC, Nama, WA'}</span>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleBulkPicEdit(rowIndex, newPicRaw) {
+      const targetRow = gsdBulkParsedRows[rowIndex];
+      if (!targetRow) return;
+
+      const oldPicTrim = String(targetRow.payload.kader_pic || '').trim();
+      const newPicTrim = String(newPicRaw || '').trim();
+
+      if (oldPicTrim && oldPicTrim.toLowerCase() !== newPicTrim.toLowerCase()) {
+        let syncedCount = 0;
+        gsdBulkParsedRows.forEach(item => {
+          const itemPic = String(item.payload.kader_pic || '').trim();
+          if (itemPic.toLowerCase() === oldPicTrim.toLowerCase()) {
+            item.payload.kader_pic = newPicTrim;
+            evaluateGsdBulkRow(item);
+            syncedCount += 1;
+          }
+        });
+        if (syncedCount > 1) {
+          showToast(`Nama pengajak diperbarui otomatis pada ${syncedCount} baris yang sama.`, 'success');
+        }
+      } else {
+        targetRow.payload.kader_pic = newPicTrim;
+        evaluateGsdBulkRow(targetRow);
+      }
+
+      renderGsdBulkPreviewTable();
+    }
+
+    function handleBulkEventNameEdit(rowIndex, newEventRaw) {
+      const targetRow = gsdBulkParsedRows[rowIndex];
+      if (!targetRow) return;
+      targetRow.payload.event_name = String(newEventRaw || '').trim();
+      evaluateGsdBulkRow(targetRow);
+      renderGsdBulkPreviewTable();
+    }
+
     function handleGsdBulkFileChange(event) {
       const file = event.target?.files?.[0];
       if (!file || typeof window.XLSX === 'undefined') return;
       document.getElementById('gsd-bulk-file-label').textContent = file.name;
+      populateGsdBulkMasterDatalist();
 
       const reader = new FileReader();
       reader.onload = function (e) {
@@ -5405,26 +5629,42 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             return '';
           };
 
+          // Kumpulkan peta No. WA PIC apabila tercantum di kolom tambahan Excel
+          const excelPicWaMap = new Map();
+          rows.forEach(row => {
+            const pName = String(getCol(row, 'Nama Kader Pengajak / PIC', 'Nama Kader Pengajak', 'PIC') || '').trim();
+            const pWa = String(getCol(row, 'No WA PIC', 'No. WA PIC', 'WA PIC') || '').trim();
+            if (pName && pWa) {
+              excelPicWaMap.set(pName.toLowerCase(), pWa);
+            }
+          });
+
           gsdBulkParsedRows = rows.map((row, idx) => {
             const pic = String(getCol(row, 'Nama Kader Pengajak / PIC', 'Nama Kader Pengajak', 'PIC') || '').trim();
+            const eventName = String(getCol(row, 'Nama Event GSD', 'Event GSD', 'Event') || '').trim();
             const nama = String(getCol(row, 'Nama Sahabat Dakwah', 'Nama') || '').trim();
-            const wa = String(getCol(row, 'No WA', 'No. WA', 'WhatsApp') || '').trim();
+            const rawWa = String(getCol(row, 'No WA', 'No. WA', 'WhatsApp') || '').trim();
             const alamat = String(getCol(row, 'Alamat') || '').trim();
-            const valid = Boolean(pic && nama && wa);
+
+            const isMitraEvent = gsdBulkActiveTab === 'mitra' && !pic && Boolean(eventName);
 
             const payload = gsdBulkActiveTab === 'sahabat'
               ? {
                   id: 'SDW-' + Date.now().toString(36).toUpperCase() + '-' + idx,
                   kader_pic: pic,
                   nama_sahabat: nama,
-                  no_wa: wa,
+                  no_wa: rawWa,
+                  no_whatsapp_manual: rawWa,
                   alamat
                 }
               : {
                   id: 'MDW-' + Date.now().toString(36).toUpperCase() + '-' + idx,
-                  kader_pic: pic,
+                  source_type: isMitraEvent ? 'event' : 'kader',
+                  kader_pic: isMitraEvent ? '' : pic,
+                  event_name: isMitraEvent ? eventName : '',
                   nama_sahabat: nama,
-                  no_wa: wa,
+                  no_wa: rawWa,
+                  no_whatsapp_manual: rawWa,
                   tanggal_mulai: parseFlexibleExcelDate(getCol(row, 'Tanggal Mulai (YYYY-MM-DD)', 'Tanggal Mulai')),
                   alamat,
                   kelompok_belajar: String(getCol(row, 'Kelompok Belajar (KB)', 'Kelompok Belajar', 'KB') || '').trim(),
@@ -5436,28 +5676,18 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   waktu_kb: String(getCol(row, 'Waktu KB') || '').trim()
                 };
 
-            return { rowNum: idx + 2, valid, payload };
+            const rowObj = {
+              rowNum: idx + 2,
+              valid: false,
+              isInMaster: false,
+              wa_from_pic: false,
+              payload
+            };
+            evaluateGsdBulkRow(rowObj, excelPicWaMap);
+            return rowObj;
           });
 
-          const validItems = gsdBulkParsedRows.filter(r => r.valid);
-          document.getElementById('gsd-bulk-valid-count').textContent = validItems.length;
-          document.getElementById('btn-execute-gsd-bulk').disabled = validItems.length === 0;
-
-          document.getElementById('gsd-bulk-preview-tbody').innerHTML = gsdBulkParsedRows.map(r => `
-            <tr class="${r.valid ? 'bg-white' : 'bg-rose-50'}">
-              <td class="py-2 px-3 font-mono">#${r.rowNum}</td>
-              <td class="py-2 px-3 font-bold">${escapeHtml(r.payload.kader_pic || '-')}</td>
-              <td class="py-2 px-3 font-bold">${escapeHtml(r.payload.nama_sahabat || '-')}</td>
-              <td class="py-2 px-3 font-mono">${escapeHtml(r.payload.no_wa || '-')}</td>
-              <td class="py-2 px-3">
-                ${r.valid
-                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Valid</span>'
-                  : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">Wajib PIC, Nama, WA</span>'
-                }
-              </td>
-            </tr>
-          `).join('');
-
+          renderGsdBulkPreviewTable();
           document.getElementById('gsd-bulk-preview-box').classList.remove('hidden');
         } catch (err) {
           showToast(`Gagal membaca file Excel: ${err.message}`, 'error');
@@ -5467,7 +5697,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     async function executeGsdBulkImport() {
-      const validItems = gsdBulkParsedRows.filter(r => r.valid).map(r => r.payload);
+      const validItems = gsdBulkParsedRows.filter(r => r.valid).map(r => {
+        const cleanPayload = { ...r.payload };
+        delete cleanPayload.no_whatsapp_manual;
+        return cleanPayload;
+      });
       if (validItems.length === 0) return;
 
       if (gsdBulkActiveTab === 'sahabat') {
@@ -5509,7 +5743,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
         const rows = mitraDakwahList.map((m, i) => ({
           'No': i + 1,
-          'Nama Kader Pengajak / PIC': m.kader_pic,
+          'Nama Kader Pengajak / PIC': m.kader_pic || '-',
+          'Nama Event GSD': m.event_name || '-',
           'Nama Sahabat Dakwah': m.nama_sahabat,
           'No. WA': m.no_wa,
           'Tanggal Mulai': m.tanggal_mulai || '-',
