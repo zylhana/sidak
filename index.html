@@ -3290,6 +3290,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     let gsdBulkActiveTab = 'sahabat';
     let gsdBulkParsedRows = [];
+    let gsdBulkExcelPicWaMap = new Map();
 
     let chartMasjidProgram = null;
     let chartDpcStatus = null;
@@ -5421,6 +5422,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function openGsdBulkModal(tab) {
       gsdBulkActiveTab = tab;
       gsdBulkParsedRows = [];
+      gsdBulkExcelPicWaMap = new Map();
       populateGsdBulkMasterDatalist();
       document.getElementById('gsd-bulk-file-input').value = '';
       document.getElementById('gsd-bulk-file-label').textContent = 'Pilih File Excel (.xlsx)';
@@ -5491,30 +5493,64 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return '';
     }
 
-    function evaluateGsdBulkRow(rowObj, excelPicWaMap = null) {
-      const p = rowObj.payload;
-      const isMitraEvent = gsdBulkActiveTab === 'mitra' && (p.source_type === 'event' || Boolean(String(p.event_name || '').trim()));
-      const picTrim = String(p.kader_pic || '').trim();
-      const eventTrim = String(p.event_name || '').trim();
-      const namaTrim = String(p.nama_sahabat || '').trim();
+    function recalculateAllGsdBulkRows(excelPicWaMap = null) {
+      if (excelPicWaMap instanceof Map) {
+        gsdBulkExcelPicWaMap = excelPicWaMap;
+      }
+      const activeExcelMap = gsdBulkExcelPicWaMap;
 
-      if (rowObj.wa_from_pic || !String(p.no_whatsapp_manual || '').trim()) {
-        if (!isMitraEvent && picTrim) {
-          const autoWa = resolveKaderWhatsAppByPicName(picTrim, excelPicWaMap);
-          if (autoWa) {
-            p.no_wa = autoWa;
-            rowObj.wa_from_pic = true;
-          } else if (rowObj.wa_from_pic) {
+      // Hitung jumlah urutan duplikat per nomor WA kader pengajak yang dipakai otomatis
+      const duplicateCounterByBaseWa = new Map();
+
+      // Hitung juga data yang sudah ada di daftar lokal agar nomor urut -001, -002 tidak bentrok
+      const existingList = gsdBulkActiveTab === 'sahabat' ? sahabatDakwahList : mitraDakwahList;
+      existingList.forEach(existingItem => {
+        const matchSuffix = String(existingItem.no_wa || '').trim().match(/^(.+)-(\d{3})$/);
+        if (matchSuffix) {
+          const baseKey = matchSuffix[1].trim();
+          const numVal = parseInt(matchSuffix[2], 10) || 0;
+          const prevMax = duplicateCounterByBaseWa.get(baseKey) || 0;
+          if (numVal > prevMax) {
+            duplicateCounterByBaseWa.set(baseKey, numVal);
+          }
+        }
+      });
+
+      gsdBulkParsedRows.forEach(rowObj => {
+        const p = rowObj.payload;
+        const isMitraEvent = gsdBulkActiveTab === 'mitra' && (p.source_type === 'event' || Boolean(String(p.event_name || '').trim()));
+        const picTrim = String(p.kader_pic || '').trim();
+        const eventTrim = String(p.event_name || '').trim();
+        const namaTrim = String(p.nama_sahabat || '').trim();
+        const manualWaTrim = String(p.no_whatsapp_manual || '').trim();
+
+        if (!manualWaTrim) {
+          if (!isMitraEvent && picTrim) {
+            const autoWa = resolveKaderWhatsAppByPicName(picTrim, activeExcelMap);
+            if (autoWa) {
+              const nextSeq = (duplicateCounterByBaseWa.get(autoWa) || 0) + 1;
+              duplicateCounterByBaseWa.set(autoWa, nextSeq);
+              const suffix3Digits = String(nextSeq).padStart(3, '0');
+              p.no_wa = `${autoWa}-${suffix3Digits}`;
+              rowObj.wa_from_pic = true;
+            } else {
+              p.no_wa = '';
+              rowObj.wa_from_pic = false;
+            }
+          } else {
             p.no_wa = '';
             rowObj.wa_from_pic = false;
           }
+        } else {
+          p.no_wa = manualWaTrim;
+          rowObj.wa_from_pic = false;
         }
-      }
 
-      const waTrim = String(p.no_wa || '').trim();
-      const hasSource = isMitraEvent ? Boolean(eventTrim) : Boolean(picTrim);
-      rowObj.valid = Boolean(hasSource && namaTrim && waTrim);
-      rowObj.isInMaster = !isMitraEvent && picTrim ? Boolean(findKaderInMasterByName(picTrim).kader) : true;
+        const waTrim = String(p.no_wa || '').trim();
+        const hasSource = isMitraEvent ? Boolean(eventTrim) : Boolean(picTrim);
+        rowObj.valid = Boolean(hasSource && namaTrim && waTrim);
+        rowObj.isInMaster = !isMitraEvent && picTrim ? Boolean(findKaderInMasterByName(picTrim).kader) : true;
+      });
     }
 
     function renderGsdBulkPreviewTable() {
@@ -5541,7 +5577,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }
 
         const waBadge = r.wa_from_pic
-          ? `<span class="block text-[10px] font-semibold text-sky-700 mt-0.5">Auto dari No. WA PIC</span>`
+          ? `<span class="block text-[10px] font-semibold text-sky-700 mt-0.5">Auto dari No. WA PIC (+3 digit)</span>`
           : '';
 
         return `
@@ -5585,16 +5621,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const itemPic = String(item.payload.kader_pic || '').trim();
           if (itemPic.toLowerCase() === oldPicTrim.toLowerCase()) {
             item.payload.kader_pic = newPicTrim;
-            evaluateGsdBulkRow(item);
             syncedCount += 1;
           }
         });
+        recalculateAllGsdBulkRows();
         if (syncedCount > 1) {
           showToast(`Nama pengajak diperbarui otomatis pada ${syncedCount} baris yang sama.`, 'success');
         }
       } else {
         targetRow.payload.kader_pic = newPicTrim;
-        evaluateGsdBulkRow(targetRow);
+        recalculateAllGsdBulkRows();
       }
 
       renderGsdBulkPreviewTable();
@@ -5604,7 +5640,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const targetRow = gsdBulkParsedRows[rowIndex];
       if (!targetRow) return;
       targetRow.payload.event_name = String(newEventRaw || '').trim();
-      evaluateGsdBulkRow(targetRow);
+      recalculateAllGsdBulkRows();
       renderGsdBulkPreviewTable();
     }
 
@@ -5683,10 +5719,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
               wa_from_pic: false,
               payload
             };
-            evaluateGsdBulkRow(rowObj, excelPicWaMap);
             return rowObj;
           });
 
+          recalculateAllGsdBulkRows(excelPicWaMap);
           renderGsdBulkPreviewTable();
           document.getElementById('gsd-bulk-preview-box').classList.remove('hidden');
         } catch (err) {
