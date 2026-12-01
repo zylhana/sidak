@@ -8641,8 +8641,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // ---------------------------------------------------------------------
-    // HELPER DESAIN POSTER: siluet kubah & menara masjid, teks 3D mengkilap,
-    // header tabel berbingkai emas glossy, dan baris tabel timbul (shiny)
+    // HELPER DESAIN POSTER: siluet masjid & menara di bagian bawah
     // ---------------------------------------------------------------------
     function drawDomeShape(ctx, cx, baseY, r, rise) {
       ctx.moveTo(cx - r, baseY);
@@ -8657,22 +8656,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0);
       ctx.lineTo(x + w, y + h);
       ctx.closePath();
-    }
-
-    function drawSparkle(ctx, x, y, r, color) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.quadraticCurveTo(r * 0.12, -r * 0.12, r, 0);
-      ctx.quadraticCurveTo(r * 0.12, r * 0.12, 0, r);
-      ctx.quadraticCurveTo(-r * 0.12, r * 0.12, -r, 0);
-      ctx.quadraticCurveTo(-r * 0.12, -r * 0.12, 0, -r);
-      ctx.fill();
-      ctx.restore();
     }
 
     // Tiang + bulan sabit di puncak kubah/menara (memakai fillStyle yang sedang aktif)
@@ -8784,282 +8767,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.fillRect(0, H - band, width, 3);
 
       ctx.restore();
-    }
-
-    // Kubah "mahkota" emas di tengah atas banner judul
-    function drawBannerCrownDome(ctx, cx, bannerY) {
-      ctx.save();
-      const g = ctx.createLinearGradient(0, bannerY - 34, 0, bannerY + 4);
-      g.addColorStop(0, '#0d9488');
-      g.addColorStop(1, '#0369a1');
-      ctx.fillStyle = g;
-      ctx.strokeStyle = '#dfa217';
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      drawDomeShape(ctx, cx, bannerY + 2, 52, 34);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#dfa217';
-      drawCrescentFinial(ctx, cx, bannerY + 2 - 34, 12);
-      ctx.restore();
-    }
-
-    // Siluet masjid samar (kubah + menara) di dalam frame banner judul
-    function drawBannerSkylineSilhouettes(ctx, bx, by, bw, bh) {
-      ctx.save();
-      drawCanvasRoundedRect(ctx, bx + 5, by + 5, bw - 10, bh - 10, 20);
-      ctx.clip();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      const baseY = by + bh;
-      [bx + 118, bx + bw - 118].forEach(cx => {
-        ctx.fillRect(cx - 46, baseY - 26, 92, 26);
-        ctx.fillRect(cx - 18, baseY - 38, 36, 12);
-        ctx.beginPath();
-        drawDomeShape(ctx, cx, baseY - 38, 20, 24);
-        ctx.fill();
-        [-1, 1].forEach(sd => {
-          const mx = cx + sd * 58;
-          ctx.fillRect(mx - 5, baseY - 62, 10, 62);
-          ctx.fillRect(mx - 8, baseY - 66, 16, 4);
-          ctx.beginPath();
-          drawDomeShape(ctx, mx, baseY - 66, 7, 13);
-          ctx.fill();
-        });
-      });
-      ctx.restore();
-    }
-
-    // Teks 3D timbul (ekstrusi) dengan efek mengkilap (gloss + kilau diagonal + sparkle)
-    function drawEmbossedShinyText(ctx, text, cx, cy, fontPx, o) {
-      const font = `800 ${fontPx}px Inter, system-ui, sans-serif`;
-      ctx.save();
-      ctx.font = font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const tw = Math.ceil(ctx.measureText(text).width);
-      const depth = o.depth || 4;
-
-      // 1) Ekstrusi 3D + bayangan jatuh lembut
-      ctx.shadowColor = o.shadow || 'rgba(0, 0, 0, 0.35)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-      ctx.fillStyle = o.extrudeDark;
-      ctx.fillText(text, cx + depth * 0.35, cy + depth);
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-      for (let i = depth - 1; i >= 1; i--) {
-        ctx.fillStyle = i > depth * 0.55 ? o.extrudeDark : o.extrudeMid;
-        ctx.fillText(text, cx + i * 0.35, cy + i);
-      }
-
-      // 2) Permukaan depan pada kanvas offscreen (agar kilau hanya menempel pada huruf)
-      const pad = 26;
-      const ow = tw + pad * 2;
-      const oh = Math.ceil(fontPx * 1.5) + pad * 2;
-      const off = document.createElement('canvas');
-      off.width = ow;
-      off.height = oh;
-      const oc = off.getContext('2d');
-      const ox = ow / 2;
-      const oy = oh / 2;
-      const top = oy - fontPx * 0.55;
-      const bot = oy + fontPx * 0.55;
-
-      oc.font = font;
-      oc.textAlign = 'center';
-      oc.textBaseline = 'middle';
-      const fg = oc.createLinearGradient(0, top, 0, bot);
-      o.face.forEach(([p, c]) => fg.addColorStop(p, c));
-      oc.fillStyle = fg;
-      oc.fillText(text, ox, oy);
-      oc.lineJoin = 'round';
-      oc.lineWidth = 1.4;
-      oc.strokeStyle = o.edge;
-      oc.strokeText(text, ox, oy);
-
-      oc.globalCompositeOperation = 'source-atop';
-      const gl = oc.createLinearGradient(0, top, 0, oy);
-      gl.addColorStop(0, `rgba(255, 255, 255, ${o.glossAlpha})`);
-      gl.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
-      oc.fillStyle = gl;
-      oc.fillRect(0, top, ow, oy - top);
-
-      const sh = oc.createLinearGradient(0, oy + fontPx * 0.1, 0, bot);
-      sh.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      sh.addColorStop(1, o.bottomShade);
-      oc.fillStyle = sh;
-      oc.fillRect(0, oy, ow, bot - oy + 6);
-
-      const sx = ox - tw / 2;
-      const shineMul = o.shineMul || 1;
-      [[0.22, 0.9 * shineMul], [0.7, 0.55 * shineMul]].forEach(([p, a]) => {
-        const x0 = sx + tw * p - fontPx * 0.5;
-        const g2 = oc.createLinearGradient(x0, top, x0 + fontPx, bot);
-        g2.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        g2.addColorStop(0.44, 'rgba(255, 255, 255, 0)');
-        g2.addColorStop(0.5, `rgba(255, 255, 255, ${a})`);
-        g2.addColorStop(0.56, 'rgba(255, 255, 255, 0)');
-        g2.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        oc.fillStyle = g2;
-        oc.fillRect(0, 0, ow, oh);
-      });
-
-      ctx.drawImage(off, cx - ow / 2, cy - oh / 2);
-
-      // 3) Kilau bintang kecil
-      (o.sparkles || []).forEach(([rx, ry, sz]) => {
-        drawSparkle(ctx, cx - tw / 2 + tw * rx, cy + fontPx * ry, sz, o.sparkleColor || '#ffffff');
-      });
-      ctx.restore();
-    }
-
-    // Header tabel: outline emas, highlight glossy & pencahayaan halus
-    function drawGlossyGoldHeader(ctx, x, y, w, h) {
-      const r = 14;
-      ctx.save();
-
-      const base = ctx.createLinearGradient(x, y, x + w, y);
-      base.addColorStop(0, '#0284c7');
-      base.addColorStop(0.5, '#0d9488');
-      base.addColorStop(1, '#10b981');
-      ctx.shadowColor = 'rgba(2, 70, 100, 0.30)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 5;
-      ctx.fillStyle = base;
-      drawCanvasRoundedRect(ctx, x, y, w, h, r);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetY = 0;
-
-      ctx.save();
-      drawCanvasRoundedRect(ctx, x, y, w, h, r);
-      ctx.clip();
-
-      // Pencahayaan halus dari tengah atas
-      const glow = ctx.createRadialGradient(x + w * 0.5, y + h * 0.1, 6, x + w * 0.5, y + h * 0.1, w * 0.6);
-      glow.addColorStop(0, 'rgba(255, 255, 255, 0.30)');
-      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(x, y, w, h);
-
-      // Highlight glossy setengah atas (tepi bawah melengkung)
-      const gloss = ctx.createLinearGradient(0, y, 0, y + h * 0.6);
-      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.58)');
-      gloss.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
-      ctx.fillStyle = gloss;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + w, y);
-      ctx.lineTo(x + w, y + h * 0.44);
-      ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.66, x, y + h * 0.44);
-      ctx.closePath();
-      ctx.fill();
-
-      // Bayangan lembut di bagian bawah
-      const shade = ctx.createLinearGradient(0, y + h * 0.62, 0, y + h);
-      shade.addColorStop(0, 'rgba(0, 40, 60, 0)');
-      shade.addColorStop(1, 'rgba(0, 40, 60, 0.30)');
-      ctx.fillStyle = shade;
-      ctx.fillRect(x, y + h * 0.62, w, h * 0.38);
-
-      // Kilau diagonal tipis
-      [[0.2, 34, 0.30], [0.72, 18, 0.22]].forEach(([p, bw, a]) => {
-        const bx = x + w * p;
-        const sg = ctx.createLinearGradient(bx - h * 0.3, 0, bx + bw, 0);
-        sg.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        sg.addColorStop(0.5, `rgba(255, 255, 255, ${a})`);
-        sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.moveTo(bx, y);
-        ctx.lineTo(bx + bw, y);
-        ctx.lineTo(bx + bw - h * 0.5, y + h);
-        ctx.lineTo(bx - h * 0.5, y + h);
-        ctx.closePath();
-        ctx.fill();
-      });
-      ctx.restore();
-
-      // Outline emas (gradien metalik) + garis cahaya dalam
-      const goldG = ctx.createLinearGradient(x, y, x + w, y + h);
-      goldG.addColorStop(0, '#fff1a8');
-      goldG.addColorStop(0.25, '#e0a81c');
-      goldG.addColorStop(0.5, '#fbe38a');
-      goldG.addColorStop(0.75, '#c58a0a');
-      goldG.addColorStop(1, '#f6d466');
-      ctx.strokeStyle = goldG;
-      ctx.lineWidth = 3.5;
-      drawCanvasRoundedRect(ctx, x, y, w, h, r);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-      ctx.lineWidth = 1;
-      drawCanvasRoundedRect(ctx, x + 4, y + 4, w - 8, h - 8, r - 3);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Baris tabel: soft shadow (terangkat) + frame mengkilap (gloss & kilau diagonal)
-    function drawShinyLiftedRow(ctx, x, y, w, h, even) {
-      const r = 16;
-      const rowGrad = ctx.createLinearGradient(0, y, 0, y + h);
-      if (even) {
-        rowGrad.addColorStop(0, '#ffffff');
-        rowGrad.addColorStop(1, '#dcf0fa');
-      } else {
-        rowGrad.addColorStop(0, '#f6fcff');
-        rowGrad.addColorStop(1, '#d3f2e6');
-      }
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(8, 62, 96, 0.26)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 6;
-      ctx.fillStyle = rowGrad;
-      drawCanvasRoundedRect(ctx, x, y, w, h, r);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.save();
-      drawCanvasRoundedRect(ctx, x, y, w, h, r);
-      ctx.clip();
-      const rg = ctx.createLinearGradient(0, y, 0, y + h * 0.5);
-      rg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-      rg.addColorStop(1, 'rgba(255, 255, 255, 0.18)');
-      ctx.fillStyle = rg;
-      ctx.fillRect(x, y, w, h * 0.5);
-
-      [[0.16, 46, 0.55], [0.62, 22, 0.38]].forEach(([p, bw, a]) => {
-        const bx = x + w * p;
-        const sg = ctx.createLinearGradient(bx - h * 0.25, 0, bx + bw, 0);
-        sg.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        sg.addColorStop(0.5, `rgba(255, 255, 255, ${a})`);
-        sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.moveTo(bx, y);
-        ctx.lineTo(bx + bw, y);
-        ctx.lineTo(bx + bw - h * 0.5, y + h);
-        ctx.lineTo(bx - h * 0.5, y + h);
-        ctx.closePath();
-        ctx.fill();
-      });
-      ctx.restore();
-
-      ctx.strokeStyle = even ? '#a9dcf3' : '#95dcc0';
-      ctx.lineWidth = 1.8;
-      drawCanvasRoundedRect(ctx, x, y, w, h, r);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(x + r, y + 2);
-      ctx.lineTo(x + w - r, y + 2);
-      ctx.stroke();
     }
 
     function drawSidakFrameTemplate(ctx, width, height) {
@@ -9302,11 +9009,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       // Banner Judul Utama Megah: JADWAL KHUTBAH JUMAT + DPD WAHDAH ISLAMIYAH PASANGKAYU
       const bannerW = Math.min(width - 140, 860);
       const bannerX = (width - bannerW) / 2;
-      const bannerY = 172;
+      const bannerY = 160;
       const bannerH = 98;
-
-      // Ornamen siluet kubah masjid (mahkota) di tengah atas frame judul
-      drawBannerCrownDome(ctx, width / 2, bannerY);
 
       ctx.save();
       ctx.shadowColor = 'rgba(2, 132, 199, 0.24)';
@@ -9326,9 +9030,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.lineWidth = 4;
       ctx.stroke();
 
-      // Siluet kubah & menara masjid samar di dalam frame judul
-      drawBannerSkylineSilhouettes(ctx, bannerX, bannerY, bannerW, bannerH);
-
       // Ornamen ketupat emas kiri & kanan di dalam banner
       ctx.fillStyle = '#fcd34d';
       [bannerX + 28, bannerX + bannerW - 28].forEach(dx => {
@@ -9341,19 +9042,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         ctx.fill();
       });
 
-      drawEmbossedShinyText(ctx, posterTitle || 'JADWAL KHUTBAH JUMAT', width / 2, bannerY + 33, Math.round(34 * fontMult), {
-        face: [[0, '#ffffff'], [0.5, '#fff3c4'], [1, '#f6cf5a']],
-        edge: 'rgba(120, 78, 0, 0.55)',
-        extrudeDark: '#04313a',
-        extrudeMid: '#0a5563',
-        depth: 5,
-        bottomShade: 'rgba(150, 90, 0, 0.35)',
-        glossAlpha: 0.6,
-        shadow: 'rgba(0, 30, 40, 0.5)',
-        sparkles: [[-0.012, -0.5, 12], [1.016, -0.28, 9]]
-      });
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(34 * fontMult)}px Inter, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillText(posterTitle || 'JADWAL KHUTBAH JUMAT', width / 2, bannerY + 36);
 
       ctx.fillStyle = '#fde68a';
       ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
@@ -9371,7 +9064,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const datePillW = Math.min(width - 160, Math.max(340, dateTextW + 76));
       const datePillH = 48;
       const datePillX = (width - datePillW) / 2;
-      const datePillY = bannerY + bannerH + 12;
+      const datePillY = bannerY + bannerH + 16;
 
       ctx.fillStyle = '#ffffff';
       drawCanvasRoundedRect(ctx, datePillX, datePillY, datePillW, datePillH, 24);
@@ -9380,40 +9073,36 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      drawEmbossedShinyText(ctx, displayDateText, width / 2, datePillY + datePillH / 2 - 1, Math.round(25 * fontMult), {
-        face: [[0, '#8fdcff'], [0.5, '#2a9bdc'], [1, '#0b6aa6']],
-        edge: 'rgba(3, 45, 80, 0.9)',
-        extrudeDark: '#073a66',
-        extrudeMid: '#145f9c',
-        depth: 3,
-        bottomShade: 'rgba(0, 30, 60, 0.25)',
-        glossAlpha: 0.5,
-        shineMul: 0.45,
-        shadow: 'rgba(8, 47, 73, 0.35)',
-        sparkles: [[1.03, -0.55, 9]],
-        sparkleColor: '#f5c542'
-      });
+      ctx.fillStyle = '#0c4a6e';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(displayDateText, width / 2, datePillY + datePillH / 2 + 1);
       ctx.restore();
 
       // Area Tabel Jadwal (Tanpa DPC, Nama Masjid & Khatib Diperbesar & Proporsional)
       const tableX = 84;
-      const tableY = datePillY + datePillH + 18;
+      const tableY = datePillY + datePillH + 22;
       const tableW = width - 168;
       const headerH = 52;
       const footerTopLimit = height - 152;
 
-      const dividerX = tableX + Math.round(tableW * 0.54);
-      drawGlossyGoldHeader(ctx, tableX, tableY, tableW, headerH);
-
       ctx.save();
+      const thGrad = ctx.createLinearGradient(tableX, tableY, tableX + tableW, tableY);
+      thGrad.addColorStop(0, '#0284c7');
+      thGrad.addColorStop(0.5, '#0d9488');
+      thGrad.addColorStop(1, '#10b981');
+      ctx.fillStyle = thGrad;
+      drawCanvasRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
+      ctx.fill();
+
       ctx.fillStyle = '#ffffff';
       ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0, 45, 70, 0.55)';
-      ctx.shadowBlur = 3;
-      ctx.shadowOffsetY = 1.5;
+
       ctx.textAlign = 'center';
       ctx.fillText('NO', tableX + 38, tableY + headerH / 2);
+
+      const dividerX = tableX + Math.round(tableW * 0.54);
       ctx.textAlign = 'left';
       ctx.fillText('NAMA MASJID', tableX + 86, tableY + headerH / 2);
       ctx.fillText('KHATIB JUMAT', dividerX + 22, tableY + headerH / 2);
@@ -9453,13 +9142,16 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const ry = tableY + headerH + 12 + extraTopOffset + idx * (rowH + rowGap);
 
         ctx.save();
-        drawShinyLiftedRow(ctx, tableX, ry, tableW, rowH, idx % 2 === 0);
+        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.95)' : 'rgba(240, 249, 255, 0.95)';
+        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16);
+        ctx.fill();
 
-        // Nomor Urut (lencana mengkilap)
-        const badgeGrad = ctx.createRadialGradient(tableX + 32, ry + rowH / 2 - 8, 2, tableX + 38, ry + rowH / 2, 22);
-        badgeGrad.addColorStop(0, '#5ed0e6');
-        badgeGrad.addColorStop(1, '#0e859e');
-        ctx.fillStyle = badgeGrad;
+        ctx.strokeStyle = idx % 2 === 0 ? '#bae6fd' : '#a7f3d0';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Nomor Urut
+        ctx.fillStyle = '#0e859e';
         ctx.beginPath();
         ctx.arc(tableX + 38, ry + rowH / 2, 20, 0, Math.PI * 2);
         ctx.fill();
