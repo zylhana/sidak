@@ -660,7 +660,7 @@
               <!-- 6 Kartu Statistik Utama -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
-                <!-- Card 1: Jumlah Kader -->
+                <!-- Card 1: Jumlah Kader (Disertai Jumlah Kader per Marhalah) -->
                 <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-xs hover:border-sky-400 transition-colors flex flex-col justify-between">
                   <div class="flex items-start justify-between gap-3">
                     <div>
@@ -673,9 +673,28 @@
                       </svg>
                     </div>
                   </div>
-                  <p id="kpi-kader-sub" class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-                    Siap disinkronkan dari Master Kader
-                  </p>
+                  <div class="grid grid-cols-5 gap-1 mt-3 pt-2.5 border-t border-slate-100 text-center text-xs">
+                    <div class="px-1 py-1 rounded-lg bg-emerald-50 border border-emerald-200">
+                      <span class="text-[9px] font-bold text-emerald-800 block truncate">Tanfidz</span>
+                      <span id="kpi-kader-tanfidz" class="font-extrabold text-emerald-950 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1 py-1 rounded-lg bg-teal-50 border border-teal-200">
+                      <span class="text-[9px] font-bold text-teal-800 block truncate">Takwin 2</span>
+                      <span id="kpi-kader-takwin2" class="font-extrabold text-teal-950 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1 py-1 rounded-lg bg-sky-50 border border-sky-200">
+                      <span class="text-[9px] font-bold text-sky-800 block truncate">Takwin 1</span>
+                      <span id="kpi-kader-takwin1" class="font-extrabold text-sky-950 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1 py-1 rounded-lg bg-indigo-50/70 border border-indigo-200">
+                      <span class="text-[9px] font-bold text-indigo-900 block truncate">Ta'rif 2</span>
+                      <span id="kpi-kader-tarif2" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1 py-1 rounded-lg bg-amber-50 border border-amber-200">
+                      <span class="text-[9px] font-bold text-amber-800 block truncate">Ta'rif 1</span>
+                      <span id="kpi-kader-tarif1" class="font-extrabold text-amber-950 tabular-nums">0</span>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Card 2: Total GSD (Terbagi 2: Sahabat Dakwah & Mitra Dakwah) -->
@@ -703,7 +722,7 @@
                   </div>
                 </div>
 
-                <!-- Card 3: Total Masjid Binaan -->
+                <!-- Card 3: Total Masjid Binaan (Disertai Rincian per Program Masjid) -->
                 <div class="bg-white rounded-2xl p-5 border border-sky-200/80 shadow-xs hover:border-sky-400 transition-colors flex flex-col justify-between">
                   <div class="flex items-start justify-between gap-3">
                     <div>
@@ -716,9 +735,32 @@
                       </svg>
                     </div>
                   </div>
-                  <p id="kpi-masjid-sub" class="text-xs text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
-                    0 masjid aktif program khutbah Jumat
-                  </p>
+                  <div class="grid grid-cols-3 gap-1 mt-3 pt-2.5 border-t border-slate-100 text-center text-xs">
+                    <div class="px-1.5 py-1 rounded-lg bg-sky-50 border border-sky-200">
+                      <span class="text-[9px] font-bold text-sky-800 block truncate">Khutbah</span>
+                      <span id="kpi-masjid-prog-khutbah_jumat" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200">
+                      <span class="text-[9px] font-bold text-emerald-800 block truncate">Taklim</span>
+                      <span id="kpi-masjid-prog-taklim_rutin" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-teal-50 border border-teal-200">
+                      <span class="text-[9px] font-bold text-teal-800 block truncate">Tarbiyah</span>
+                      <span id="kpi-masjid-prog-tarbiyah" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-amber-50 border border-amber-200">
+                      <span class="text-[9px] font-bold text-amber-800 block truncate">Dirosa</span>
+                      <span id="kpi-masjid-prog-dirosa" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-indigo-50/70 border border-indigo-200">
+                      <span class="text-[9px] font-bold text-indigo-900 block truncate">Tahsin</span>
+                      <span id="kpi-masjid-prog-tahsin" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                    <div class="px-1.5 py-1 rounded-lg bg-rose-50 border border-rose-200">
+                      <span class="text-[9px] font-bold text-rose-800 block truncate">TPA/Tahfidz</span>
+                      <span id="kpi-masjid-prog-tpa_tahfidz" class="font-extrabold text-slate-900 tabular-nums">0</span>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Card 4: Total DPC (Terbagi 3: Penjajakan, Eksis, Mandiri) -->
@@ -1161,11 +1203,19 @@
               <!-- PANEL TAB 2: MITRA DAKWAH -->
               <div id="gsd-panel-mitra" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl p-4 border border-sky-200/80 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                  <div class="relative flex-1 max-w-md">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <input type="text" id="search-gsd-mitra" oninput="renderGsdMitraTable()" placeholder="Cari kader PIC, mitra, KB, pembina, atau ketua KB..." class="w-full pl-10 pr-3.5 py-2 bg-sky-50/50 border border-sky-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+                    <div class="relative flex-1 max-w-md">
+                      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                      <input type="text" id="search-gsd-mitra" oninput="renderGsdMitraTable()" placeholder="Cari kader PIC, mitra, KB, pembina, atau ketua KB..." class="w-full pl-10 pr-3.5 py-2 bg-sky-50/50 border border-sky-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                    </div>
+
+                    <div class="w-full sm:w-44 shrink-0">
+                      <select id="filter-gsd-mitra-year" onchange="renderGsdMitraTable()" aria-label="Filter Tahun Mitra Dakwah" class="w-full px-3 py-2 bg-sky-50/50 border border-sky-200 rounded-xl text-xs sm:text-sm font-bold text-sky-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                        <option value="ALL">Semua Tahun</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2">
@@ -4071,6 +4121,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         () => { if (currentPage === 'dashboard') renderDashboardCharts(); },
         () => renderMasterKaderTable(),
         () => renderGsdSahabatTable(),
+        () => initGsdMitraYearFilterOptions(),
         () => renderGsdMitraTable(),
         () => populateMasjidDpcFilterOptions(),
         () => renderMasjidRecommendations(),
@@ -4096,6 +4147,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     // =========================================================================
     // 7. LOGIKA DASHBOARD, PENGINGAT, GRAFIK KHUTBAH & KLASEMEN GSD
     // =========================================================================
+    function classifyKaderMarhalah(rawMarhalah) {
+      const normalized = String(rawMarhalah || '')
+        .toLowerCase()
+        .replace(/['’`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!normalized || normalized === '-') return 'OTHER';
+      if (normalized.includes('tanfidz') || normalized.includes('muntadzim')) return 'tanfidz';
+      if (/takwin\s*(2|ii)\b|takwiniyah\s*(2|ii)\b/.test(normalized)) return 'takwin2';
+      if (/takwin(\s*(1|i))?\b|takwiniyah(\s*(1|i))?\b/.test(normalized)) return 'takwin1';
+      if (/tarif\s*(2|ii)\b|tarifiyah\s*(2|ii)\b/.test(normalized)) return 'tarif2';
+      if (/tarif(\s*(1|i))?\b|tarifiyah(\s*(1|i))?\b/.test(normalized)) return 'tarif1';
+      return 'OTHER';
+    }
+
     function updateDashboardCards() {
       const kaderCount = kaderMasterList.length;
       const sahabatCount = sahabatDakwahList.length;
@@ -4103,7 +4170,21 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const totalGsd = sahabatCount + mitraCount;
 
       const totalMasjid = masjidBinaanList.length;
-      const khutbahActiveCount = masjidBinaanList.filter(m => m.programs?.khutbah_jumat).length;
+
+      // Hitung jumlah kader berdasarkan marhalah
+      const marhalahCounts = {
+        tanfidz: 0,
+        takwin2: 0,
+        takwin1: 0,
+        tarif2: 0,
+        tarif1: 0
+      };
+      kaderMasterList.forEach(k => {
+        const key = classifyKaderMarhalah(k.marhalah);
+        if (Object.prototype.hasOwnProperty.call(marhalahCounts, key)) {
+          marhalahCounts[key] += 1;
+        }
+      });
 
       const totalDpc = dpcList.length;
       const penjajakanCount = dpcList.filter(d => d.status === 'Penjajakan').length;
@@ -4137,16 +4218,27 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
 
       document.getElementById('kpi-jumlah-kader').textContent = kaderCount;
-      document.getElementById('kpi-kader-sub').textContent = kaderCount > 0
-        ? `${kaderCount} kader aktif tersinkronisasi`
-        : 'Siap disinkronkan dari Master Kader';
+      const elTanfidz = document.getElementById('kpi-kader-tanfidz');
+      const elTakwin2 = document.getElementById('kpi-kader-takwin2');
+      const elTakwin1 = document.getElementById('kpi-kader-takwin1');
+      const elTarif2 = document.getElementById('kpi-kader-tarif2');
+      const elTarif1 = document.getElementById('kpi-kader-tarif1');
+      if (elTanfidz) elTanfidz.textContent = marhalahCounts.tanfidz;
+      if (elTakwin2) elTakwin2.textContent = marhalahCounts.takwin2;
+      if (elTakwin1) elTakwin1.textContent = marhalahCounts.takwin1;
+      if (elTarif2) elTarif2.textContent = marhalahCounts.tarif2;
+      if (elTarif1) elTarif1.textContent = marhalahCounts.tarif1;
 
       document.getElementById('kpi-total-gsd').textContent = totalGsd;
       document.getElementById('kpi-gsd-sahabat').textContent = sahabatCount;
       document.getElementById('kpi-gsd-mitra').textContent = mitraCount;
 
       document.getElementById('kpi-total-masjid').textContent = totalMasjid;
-      document.getElementById('kpi-masjid-sub').textContent = `${khutbahActiveCount} masjid aktif program khutbah Jumat`;
+      MASJID_PROGRAMS.forEach(prog => {
+        const countProg = masjidBinaanList.filter(m => Boolean(m.programs?.[prog.key])).length;
+        const progEl = document.getElementById(`kpi-masjid-prog-${prog.key}`);
+        if (progEl) progEl.textContent = countProg;
+      });
 
       document.getElementById('kpi-total-dpc').textContent = totalDpc;
       document.getElementById('kpi-dpc-penjajakan').textContent = penjajakanCount;
@@ -5242,16 +5334,24 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (!tbody || !emptyEl) return;
 
       const q = (document.getElementById('search-gsd-mitra')?.value || '').trim().toLowerCase();
-      const filtered = mitraDakwahList.filter(item =>
-        !q ||
-        (item.kader_pic || '').toLowerCase().includes(q) ||
-        (item.event_name || '').toLowerCase().includes(q) ||
-        item.nama_sahabat.toLowerCase().includes(q) ||
-        item.no_wa.toLowerCase().includes(q) ||
-        (item.kelompok_belajar || '').toLowerCase().includes(q) ||
-        (item.pembina_kb || '').toLowerCase().includes(q) ||
-        (item.ketua_kb || '').toLowerCase().includes(q)
-      );
+      const yearFilter = document.getElementById('filter-gsd-mitra-year')?.value || 'ALL';
+
+      const filtered = mitraDakwahList.filter(item => {
+        const cleanDate = normalizeIsoDateOnly(item.tanggal_mulai);
+        const itemYear = cleanDate ? cleanDate.slice(0, 4) : '';
+        const matchYear = yearFilter === 'ALL' || (yearFilter === 'NONE' ? !itemYear : itemYear === yearFilter);
+
+        const matchQ = !q ||
+          (item.kader_pic || '').toLowerCase().includes(q) ||
+          (item.event_name || '').toLowerCase().includes(q) ||
+          item.nama_sahabat.toLowerCase().includes(q) ||
+          item.no_wa.toLowerCase().includes(q) ||
+          (item.kelompok_belajar || '').toLowerCase().includes(q) ||
+          (item.pembina_kb || '').toLowerCase().includes(q) ||
+          (item.ketua_kb || '').toLowerCase().includes(q);
+
+        return matchYear && matchQ;
+      });
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
@@ -5290,6 +5390,39 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         </tr>
       `;
       }).join('');
+    }
+
+    function initGsdMitraYearFilterOptions() {
+      const sel = document.getElementById('filter-gsd-mitra-year');
+      if (!sel) return;
+
+      const prevVal = sel.value || 'ALL';
+      const currentYear = new Date().getFullYear();
+      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1]);
+      let hasNoDate = false;
+
+      mitraDakwahList.forEach(item => {
+        const cleanDate = normalizeIsoDateOnly(item.tanggal_mulai);
+        const y = parseInt(cleanDate.slice(0, 4), 10);
+        if (y > 2000) yearsSet.add(y);
+        else hasNoDate = true;
+      });
+
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      let optionsHtml = `<option value="ALL">Semua Tahun</option>`;
+      sortedYears.forEach(y => {
+        optionsHtml += `<option value="${y}">Tahun ${y}</option>`;
+      });
+      if (hasNoDate) {
+        optionsHtml += `<option value="NONE">Tanpa Tanggal Mulai</option>`;
+      }
+
+      sel.innerHTML = optionsHtml;
+      if (prevVal === 'ALL' || prevVal === 'NONE' || sortedYears.includes(Number(prevVal))) {
+        sel.value = prevVal;
+      } else {
+        sel.value = 'ALL';
+      }
     }
 
     function openGsdMitraModal(editId = null) {
