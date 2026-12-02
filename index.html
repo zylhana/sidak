@@ -99,23 +99,23 @@
 
     /* Kartu KPI Warna Solid sesuai Mockup */
     .kpi-card-blue {
-      background: linear-gradient(145deg, #0077b6 0%, #0284c7 100%);
+      background: linear-gradient(145deg, #3aa5de 0%, #0369a1 100%);
       color: #ffffff;
     }
     .kpi-card-teal {
-      background: linear-gradient(145deg, #008b74 0%, #009b77 100%);
+      background: linear-gradient(145deg, #2fb59c 0%, #0b7a6a 100%);
       color: #ffffff;
     }
     .kpi-card-indigo {
-      background: linear-gradient(145deg, #4f46e5 0%, #3730a3 100%);
+      background: linear-gradient(145deg, #6f69f0 0%, #3a33ad 100%);
       color: #ffffff;
     }
     .kpi-card-amber {
-      background: linear-gradient(145deg, #d96b00 0%, #b45309 100%);
+      background: linear-gradient(145deg, #f28f26 0%, #b45309 100%);
       color: #ffffff;
     }
     .kpi-card-crimson {
-      background: linear-gradient(145deg, #d81b60 0%, #ad1457 100%);
+      background: linear-gradient(145deg, #ee5a92 0%, #ad1457 100%);
       color: #ffffff;
     }
     .kpi-pill-glass {
@@ -124,6 +124,28 @@
       color: #ffffff;
       backdrop-filter: blur(4px);
     }
+
+    .kpi-card-green {
+      background: linear-gradient(145deg, #4cc26b 0%, #15803d 100%);
+      color: #ffffff;
+    }
+    /* Kartu KPI: judul & total di kiri, sub-kategori proporsional di kanan dengan garis pemisah tipis */
+    .kpi-card { display: flex; flex-direction: row; align-items: stretch; gap: 1.25rem; min-height: 9.5rem; }
+    .kpi-card > div:first-child { flex: 0 0 44%; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+    .kpi-card > div:first-child > p:first-child { font-size: 14px; letter-spacing: 0.06em; line-height: 1.25; }
+    .kpi-card > div:first-child > p:nth-child(2) { font-size: 3rem; line-height: 1.05; margin-top: 0.35rem; }
+    .kpi-card > div:last-child { flex: 1 1 0; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: 0; padding-top: 0; min-width: 0; }
+    .kpi-card .kpi-pill-glass { display: flex; align-items: center; justify-content: space-between; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,0.28); border-radius: 0; backdrop-filter: none; padding: 0.4rem 0; font-size: 12.5px; font-weight: 600; }
+    .kpi-card .kpi-pill-glass:last-child { border-bottom: 0; }
+    .kpi-card .kpi-pill-glass strong { min-width: 3.2rem; text-align: right; margin-left: 0.75rem; padding-left: 0.7rem; border-left: 1px solid rgba(255,255,255,0.35); font-size: 15px; }
+    @media (max-width: 640px) { .kpi-card { flex-direction: column; } .kpi-card > div:first-child { flex: none; } }
+    /* Hero halaman: total besar di samping judul, sub-total tepat di bawah judul */
+    .hero-total-label { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.9); }
+    .hero-total-num { font-size: 4.25rem; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+    .hero-sub-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .hero-sub { display: flex; flex-direction: column; min-width: 5.6rem; padding: 0.5rem 0.9rem 0.55rem; border-radius: 0.85rem; background: linear-gradient(160deg, rgba(255,255,255,0.26), rgba(255,255,255,0.12)); border: 1px solid rgba(255,255,255,0.28); }
+    .hero-sub-label { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: rgba(255,255,255,0.88); padding-bottom: 0.25rem; margin-bottom: 0.25rem; border-bottom: 1px solid rgba(255,255,255,0.28); }
+    .hero-sub-num { font-size: 1.5rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
 
     /* Gradien Utama Tombol & Modal */
     .bg-sky-emerald-gradient {
@@ -553,9 +575,7 @@
               </button>
 
               <a href="#dashboard" onclick="event.preventDefault(); navigateTo('dashboard');" class="flex items-center gap-2.5 group">
-                <div class="w-8 h-8 rounded-lg bg-sky-emerald-gradient flex items-center justify-center shadow-2xs overflow-hidden p-1">
-                  <img src="logo.png" alt="Logo SIDAK" onerror="this.style.display='none';" class="w-full h-full object-contain" />
-                </div>
+                <img src="logo.png" alt="Logo SIDAK" onerror="this.style.display='none';" class="w-10 h-10 object-contain shrink-0" />
                 <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">SIDAK</span>
               </a>
             </div>
@@ -587,23 +607,11 @@
             </nav>
           </div>
 
-          <!-- Kanan: Pill Status Supabase, Pill Status GitHub, Tombol Pengaturan Database, Theme & Keluar -->
+          <!-- Kanan: Ikon Pengaturan Database, Theme & Keluar -->
           <div class="flex items-center gap-2 shrink-0">
-            <!-- Status Supabase Pill -->
-            <button type="button" onclick="openDualSyncSettingsModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200 text-emerald-800 text-[11px] font-bold cursor-pointer">
-              <span id="status-supabase-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-              <span>Supabase · <span id="status-supabase-text">Siap Sinkron</span></span>
-            </button>
-
-            <!-- Status GitHub Pill -->
-            <button type="button" onclick="syncBackupToGitHub(true)" title="Klik untuk kirim backup ke GitHub" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer">
-              <span id="status-github-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
-              <span>GitHub · <span id="status-github-text">Belum Diatur</span></span>
-            </button>
-
-            <!-- Tombol Pengaturan Database -->
-            <button type="button" onclick="openDualSyncSettingsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-[#0077b6] border border-sky-200 text-xs font-extrabold shadow-2xs transition-colors cursor-pointer">
-              <span>Pengaturan Database</span>
+            <!-- Tombol Pengaturan Database (ikon pengaturan) -->
+            <button type="button" onclick="openDualSyncSettingsModal()" title="Pengaturan Database" aria-label="Pengaturan Database" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white hover:bg-sky-50 text-[#0077b6] border border-sky-200 shadow-2xs transition-colors cursor-pointer">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </button>
 
             <!-- Tombol Dark/Light Mode -->
@@ -662,7 +670,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
               <!-- Card 1 (Biru): JUMLAH KADER -->
-              <div class="kpi-card-blue rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+              <div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Jumlah Kader</p>
                   <p id="kpi-jumlah-kader" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -677,7 +685,7 @@
               </div>
 
               <!-- Card 2 (Teal): TOTAL GSD -->
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+              <div class="kpi-card kpi-card-teal rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Total GSD</p>
                   <p id="kpi-total-gsd" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -689,7 +697,7 @@
               </div>
 
               <!-- Card 3 (Indigo): TOTAL MASJID BINAAN -->
-              <div class="kpi-card-indigo rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+              <div class="kpi-card kpi-card-indigo rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Total Masjid Binaan</p>
                   <p id="kpi-total-masjid" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -705,7 +713,7 @@
               </div>
 
               <!-- Card 4 (Oranye/Amber): TOTAL DPC -->
-              <div class="kpi-card-amber rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+              <div class="kpi-card kpi-card-amber rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Total DPC</p>
                   <p id="kpi-total-dpc" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">12</p>
@@ -717,8 +725,8 @@
                 </div>
               </div>
 
-              <!-- Card 5 (Teal): TOTAL KHUTBAH -->
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+              <!-- Card 5 (Hijau): TOTAL KHUTBAH -->
+              <div class="kpi-card kpi-card-green rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Total Khutbah</p>
                   <p id="kpi-total-khutbah" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -730,7 +738,7 @@
               </div>
 
               <!-- Card 6 (Crimson): TOTAL TAKLIM -->
-              <div class="kpi-card-crimson rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+              <div class="kpi-card kpi-card-crimson rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-100">Total Taklim</p>
                   <p id="kpi-total-taklim" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -923,57 +931,32 @@
           <section id="page-master" class="hidden space-y-6">
 
             <!-- Hero Header Banner Master -->
-            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div class="space-y-1 relative z-10">
-                <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Data Induk</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Master Direktori Kader</h1>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
-                <button type="button" onclick="openExternalKaderSyncModal()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-extrabold backdrop-blur-xs transition-colors cursor-pointer">
-                  Sinkron Direktori Eksternal
-                </button>
-                <button type="button" onclick="exportMasterKaderExcel()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
-                  Unduh Excel
-                </button>
+            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm">
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-3 min-w-0">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Data Induk</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Master Direktori Kader</h1>
+                  </div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Tanfidz</span><strong id="master-kpi-tanfidz" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Takwin 2</span><strong id="master-kpi-takwin2" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Takwin 1</span><strong id="master-kpi-takwin1" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Ta'rif 2</span><strong id="master-kpi-tarif2" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Ta'rif 1</span><strong id="master-kpi-tarif1" class="hero-sub-num">0</strong></div></div>
+                </div>
+                <div class="shrink-0 lg:text-right">
+                  <p class="hero-total-label">Total Kader</p>
+                  <p id="master-kader-count" class="hero-total-num">0</p>
+                </div>
               </div>
             </div>
 
-            <!-- 3 Kartu KPI Solid Master Kader -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="kpi-card-blue rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Total Kader</p>
-                  <p id="master-kader-count" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Tanfidz <strong id="master-kpi-tanfidz" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Takwin 2 <strong id="master-kpi-takwin2" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Takwin 1 <strong id="master-kpi-takwin1" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
+            <div class="hidden" aria-hidden="true"><span id="master-kpi-tarif-total">0</span><span id="master-kpi-takwin-tanfidz-total">0</span><span id="master-kpi-tanfidz-2">0</span><span id="master-kpi-takwin-all">0</span></div>
 
-              <div class="kpi-card-indigo rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Marhalah Ta'rif</p>
-                  <p id="master-kpi-tarif-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Ta'rif 2 <strong id="master-kpi-tarif2" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Ta'rif 1 <strong id="master-kpi-tarif1" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Takwin & Tanfidz</p>
-                  <p id="master-kpi-takwin-tanfidz-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Tanfidz <strong id="master-kpi-tanfidz-2" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Takwin <strong id="master-kpi-takwin-all" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
+            <!-- Bar Aksi: tepat di atas tabel -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" onclick="openExternalKaderSyncModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Sinkron Direktori Eksternal
+                </button>
+                <button type="button" onclick="exportMasterKaderExcel()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                  Unduh Excel
+                </button>
             </div>
 
             <!-- Kartu Tabel Direktori Kader -->
@@ -1047,39 +1030,25 @@
           <section id="page-gsd" class="hidden space-y-6">
 
             <!-- Hero Header Banner GSD -->
-            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div class="space-y-1 relative z-10">
-                <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Gerakan Sahabat Dakwah</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Sahabat & Mitra Dakwah (GSD)</h1>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2 shrink-0 relative z-10">
-                <button type="button" onclick="downloadGsdData(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-extrabold backdrop-blur-xs transition-colors cursor-pointer">
-                  Unduh Excel
-                </button>
-                <button type="button" onclick="openGsdBulkModal(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-extrabold backdrop-blur-xs transition-colors cursor-pointer">
-                  Tambah Massal
-                </button>
-                <button type="button" id="btn-gsd-hero-add" onclick="activeGsdTab === 'mitra' ? openGsdMitraModal() : openGsdSahabatModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
-                  + Tambah Sahabat Dakwah
-                </button>
+            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm">
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-3 min-w-0">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Gerakan Sahabat Dakwah</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Sahabat & Mitra Dakwah (GSD)</h1>
+                  </div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Sahabat</span><strong id="gsd-kpi-sahabat-sub" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Mitra</span><strong id="gsd-kpi-mitra-sub" class="hero-sub-num">0</strong></div></div>
+                </div>
+                <div class="shrink-0 lg:text-right">
+                  <p class="hero-total-label">Total GSD</p>
+                  <p id="gsd-kpi-total-all" class="hero-total-num">0</p>
+                </div>
               </div>
             </div>
 
-            <!-- 3 Kartu KPI Solid GSD -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Total GSD</p>
-                  <p id="gsd-kpi-total-all" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Sahabat <strong id="gsd-kpi-sahabat-sub" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Mitra <strong id="gsd-kpi-mitra-sub" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
-              <div class="kpi-card-blue rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+            <!-- KPI Pendukung -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Sahabat Dakwah</p>
                   <p id="gsd-kpi-sahabat-main" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1088,8 +1057,7 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Kader PIC <strong id="gsd-kpi-sahabat-pic" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
-
-              <div class="kpi-card-indigo rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+<div class="kpi-card kpi-card-indigo rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Mitra Dakwah & KB</p>
                   <p id="gsd-kpi-mitra-main" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1098,6 +1066,19 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Kelompok Belajar <strong id="gsd-kpi-kb-count" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
+            </div>
+
+            <!-- Bar Aksi: tepat di atas tabel -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" onclick="downloadGsdData(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Unduh Excel
+                </button>
+                <button type="button" onclick="openGsdBulkModal(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Tambah Massal
+                </button>
+                <button type="button" id="btn-gsd-hero-add" onclick="activeGsdTab === 'mitra' ? openGsdMitraModal() : openGsdSahabatModal()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                  + Tambah Sahabat Dakwah
+                </button>
             </div>
 
             <!-- Kontainer Utama GSD dengan Segmented Control Tab -->
@@ -1206,41 +1187,25 @@
           <section id="page-masjid" class="hidden space-y-6">
 
             <!-- Hero Header Banner Masjid Binaan -->
-            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div class="space-y-1 relative z-10">
-                <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Pembinaan Masjid Wilayah</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Masjid Binaan</h1>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
-                <div class="inline-flex p-1 rounded-xl bg-white/15 border border-white/25 backdrop-blur-xs">
-                  <button type="button" id="btn-masjid-view-card" onclick="setMasjidViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer">
-                    Kartu
-                  </button>
-                  <button type="button" id="btn-masjid-view-table" onclick="setMasjidViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 cursor-pointer">
-                    Tabel
-                  </button>
+            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm">
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-3 min-w-0">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Pembinaan Masjid Wilayah</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Masjid Binaan</h1>
+                  </div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Wilayah DPC</span><strong id="masjid-kpi-dpc-covered" class="hero-sub-num">0</strong></div></div>
                 </div>
-
-                <button type="button" onclick="openAddMasjidModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
-                  + Tambah Masjid Binaan
-                </button>
+                <div class="shrink-0 lg:text-right">
+                  <p class="hero-total-label">Total Masjid Binaan</p>
+                  <p id="masjid-kpi-total" class="hero-total-num">0</p>
+                </div>
               </div>
             </div>
 
-            <!-- 3 Kartu KPI Solid Masjid Binaan -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="kpi-card-indigo rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Total Masjid Binaan</p>
-                  <p id="masjid-kpi-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Wilayah DPC <strong id="masjid-kpi-dpc-covered" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
-              <div class="kpi-card-blue rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+            <!-- KPI Pendukung -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Program Khutbah & Taklim</p>
                   <p id="masjid-kpi-khutbah-taklim" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1250,8 +1215,7 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Taklim <strong id="masjid-kpi-taklim" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
-
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+<div class="kpi-card kpi-card-teal rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Program Pembinaan Al-Qur'an</p>
                   <p id="masjid-kpi-quran-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1262,6 +1226,22 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">TPA <strong id="masjid-kpi-tpa" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
+            </div>
+
+            <!-- Bar Aksi: tepat di atas tabel -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+                  <button type="button" id="btn-masjid-view-card" onclick="setMasjidViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer">
+                    Kartu
+                  </button>
+                  <button type="button" id="btn-masjid-view-table" onclick="setMasjidViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 cursor-pointer">
+                    Tabel
+                  </button>
+                </div>
+
+                <button type="button" onclick="openAddMasjidModal()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                  + Tambah Masjid Binaan
+                </button>
             </div>
 
             <!-- Panel Rekomendasi Masjid Binaan dari Jadwal Khutbah Jumat -->
@@ -1384,42 +1364,25 @@
           <section id="page-khutbah" class="hidden space-y-6">
 
             <!-- Hero Header Banner Khutbah Jumat sesuai Mockup -->
-            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              <div class="space-y-1 relative z-10">
-                <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Jadwal Pekanan</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Khutbah Jumat</h1>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2 shrink-0 relative z-10">
-                <button type="button" onclick="exportKhutbahExcel()" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-extrabold backdrop-blur-xs transition-colors cursor-pointer">
-                  Unduh Excel
-                </button>
-                <button type="button" onclick="openKhutbahJpgExportModal()" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-extrabold backdrop-blur-xs transition-colors cursor-pointer">
-                  Ekspor JPG
-                </button>
-                <button type="button" onclick="openKhutbahBulkModal()" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-extrabold backdrop-blur-xs transition-colors cursor-pointer">
-                  Import Massal Excel
-                </button>
-                <button type="button" onclick="openKhutbahFormModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
-                  + Tambah Jadwal Khutbah
-                </button>
+            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm">
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-3 min-w-0">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Jadwal Pekanan</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Khutbah Jumat</h1>
+                  </div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Bulan ini</span><strong id="khutbah-kpi-bulan" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Pekan ini</span><strong id="khutbah-kpi-pekan" class="hero-sub-num">0</strong></div></div>
+                </div>
+                <div class="shrink-0 lg:text-right">
+                  <p class="hero-total-label">Total Khutbah</p>
+                  <p id="khutbah-kpi-total" class="hero-total-num">0</p>
+                </div>
               </div>
             </div>
 
-            <!-- 3 Kartu KPI Solid Khutbah Jumat sesuai Mockup -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Total Khutbah</p>
-                  <p id="khutbah-kpi-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Bulan ini <strong id="khutbah-kpi-bulan" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Pekan ini <strong id="khutbah-kpi-pekan" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
-              <div class="kpi-card-blue rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+            <!-- KPI Pendukung -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Khatib Terjadwal</p>
                   <p id="khutbah-kpi-khatib-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1428,8 +1391,7 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Terkualifikasi DKI <strong id="khutbah-kpi-khatib-dki" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
-
-              <div class="kpi-card-amber rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+<div class="kpi-card kpi-card-amber rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Khatib Pengganti</p>
                   <p id="khutbah-kpi-pengganti-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1438,6 +1400,22 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Pekan ini <strong id="khutbah-kpi-pengganti-pekan" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
+            </div>
+
+            <!-- Bar Aksi: tepat di atas tabel -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" onclick="exportKhutbahExcel()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Unduh Excel
+                </button>
+                <button type="button" onclick="openKhutbahJpgExportModal()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Ekspor JPG
+                </button>
+                <button type="button" onclick="openKhutbahBulkModal()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                  Import Massal Excel
+                </button>
+                <button type="button" onclick="openKhutbahFormModal()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                  + Tambah Jadwal Khutbah
+                </button>
             </div>
 
             <!-- Kontainer Utama Khutbah Jumat dengan Segmented Control Tab -->
@@ -1622,31 +1600,25 @@
           <section id="page-taklim" class="hidden space-y-6">
 
             <!-- Hero Header Banner Taklim -->
-            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div class="space-y-1 relative z-10">
-                <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Taklim Rutin</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Taklim Rutin Masjid Binaan</h1>
+            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm">
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-3 min-w-0">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Taklim Rutin</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Taklim Rutin Masjid Binaan</h1>
+                  </div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Aktif</span><strong id="taklim-kpi-aktif" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Vakum</span><strong id="taklim-kpi-vakum" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Selesai</span><strong id="taklim-kpi-selesai" class="hero-sub-num">0</strong></div></div>
+                </div>
+                <div class="shrink-0 lg:text-right">
+                  <p class="hero-total-label">Total Taklim</p>
+                  <p id="taklim-kpi-total" class="hero-total-num">0</p>
+                </div>
               </div>
-              <button type="button" onclick="openTaklimFormModal()" class="relative z-10 px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0">
-                + Tambah Jadwal Taklim
-              </button>
             </div>
 
-            <!-- 3 Kartu KPI Solid Taklim -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="kpi-card-crimson rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-100">Total Taklim</p>
-                  <p id="taklim-kpi-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Aktif <strong id="taklim-kpi-aktif" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Vakum <strong id="taklim-kpi-vakum" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Selesai <strong id="taklim-kpi-selesai" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
-              <div class="kpi-card-indigo rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+            <!-- KPI Pendukung -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="kpi-card kpi-card-indigo rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Pemateri Taklim</p>
                   <p id="taklim-kpi-pemateri" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1655,8 +1627,7 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Aktif <strong id="taklim-kpi-pemateri-aktif" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
-
-              <div class="kpi-card-blue rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+<div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Masjid Penyelenggara</p>
                   <p id="taklim-kpi-masjid" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1665,6 +1636,13 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">DPC <strong id="taklim-kpi-dpc" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
+            </div>
+
+            <!-- Bar Aksi: tepat di atas tabel -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" onclick="openTaklimFormModal()" class="relative z-10 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0">
+                + Tambah Jadwal Taklim
+              </button>
             </div>
 
             <!-- Kontainer Filter & Tabel Daftar Taklim -->
@@ -1738,31 +1716,25 @@
           <section id="page-dpc" class="hidden space-y-6">
 
             <!-- Hero Header Banner DPC -->
-            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div class="space-y-1 relative z-10">
-                <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Struktur Cabang Kecamatan</p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Dewan Pengurus Cabang (DPC)</h1>
+            <div class="bg-hero-mockup rounded-2xl p-6 sm:p-7 text-white shadow-sm">
+              <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                <div class="space-y-3 min-w-0">
+                  <div class="space-y-1">
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Struktur Cabang Kecamatan</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Dewan Pengurus Cabang (DPC)</h1>
+                  </div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Penjajakan</span><strong id="dpc-kpi-penjajakan" class="hero-sub-num">12</strong></div><div class="hero-sub"><span class="hero-sub-label">Eksis</span><strong id="dpc-kpi-eksis" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Mandiri</span><strong id="dpc-kpi-mandiri" class="hero-sub-num">0</strong></div></div>
+                </div>
+                <div class="shrink-0 lg:text-right">
+                  <p class="hero-total-label">Total DPC</p>
+                  <p id="dpc-kpi-total" class="hero-total-num">12</p>
+                </div>
               </div>
-              <button type="button" onclick="openAddDpcModal()" class="relative z-10 px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0">
-                + Tambah DPC Lainnya
-              </button>
             </div>
 
-            <!-- 3 Kartu KPI Solid DPC -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="kpi-card-amber rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Total DPC</p>
-                  <p id="dpc-kpi-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">12</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Penjajakan <strong id="dpc-kpi-penjajakan" class="font-extrabold ml-0.5 tabular-nums">12</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Eksis <strong id="dpc-kpi-eksis" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Mandiri <strong id="dpc-kpi-mandiri" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
-              <div class="kpi-card-teal rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+            <!-- KPI Pendukung -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="kpi-card kpi-card-teal rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">SK Pengurus Terbit</p>
                   <p id="dpc-kpi-sk-terbit" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1771,8 +1743,7 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Belum <strong id="dpc-kpi-sk-belum" class="font-extrabold ml-0.5 tabular-nums">12</strong></span>
                 </div>
               </div>
-
-              <div class="kpi-card-indigo rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-3">
+<div class="kpi-card kpi-card-indigo rounded-2xl p-5 shadow-xs">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Masjid Binaan</p>
                   <p id="dpc-kpi-masjid-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1781,6 +1752,13 @@
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">6 program <strong id="dpc-kpi-program-total" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
+            </div>
+
+            <!-- Bar Aksi: tepat di atas tabel -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+              <button type="button" onclick="openAddDpcModal()" class="relative z-10 px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0">
+                + Tambah DPC Lainnya
+              </button>
             </div>
 
             <!-- Bar Filter & Pencarian DPC -->
@@ -2383,6 +2361,16 @@
         </div>
 
         <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50/90 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+              <span id="status-supabase-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span>Supabase · <span id="status-supabase-text">Siap Sinkron</span></span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">
+              <span id="status-github-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+              <span>GitHub · <span id="status-github-text">Belum Diatur</span></span>
+            </span>
+          </div>
           <form onsubmit="handleSaveDualSyncSettings(event)" class="space-y-4">
             <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">1. Koneksi Database Utama Supabase (SIDAK)</h4>
@@ -6052,12 +6040,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       if (mode === 'table') {
         btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer';
-        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 cursor-pointer';
+        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 cursor-pointer';
         gridEl.classList.add('hidden');
         tableWrap.classList.remove('hidden');
       } else {
         btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer';
-        btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-white hover:bg-white/10 cursor-pointer';
+        btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 cursor-pointer';
         tableWrap.classList.add('hidden');
         gridEl.classList.remove('hidden');
       }
