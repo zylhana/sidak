@@ -736,9 +736,10 @@
                   <p id="kpi-total-dpc" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">12</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Penjajakan <strong id="kpi-dpc-penjajakan" class="font-extrabold ml-0.5 tabular-nums">12</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Eksis <strong id="kpi-dpc-eksis" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
+                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Belum Terbentuk <strong id="kpi-dpc-belum" class="font-extrabold ml-0.5 tabular-nums">12</strong></span>
+                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Berkembang <strong id="kpi-dpc-berkembang" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                   <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Mandiri <strong id="kpi-dpc-mandiri" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
+                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Eksis <strong id="kpi-dpc-eksis" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
                 </div>
               </div>
 
@@ -902,7 +903,7 @@
               <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col justify-between">
                 <div class="mb-3">
                   <h3 class="text-base font-extrabold text-slate-900">Status Kelembagaan 12 DPC</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Komposisi DPC berdasarkan kategori Penjajakan, Eksis, dan Mandiri</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Komposisi DPC berdasarkan status Belum Terbentuk, Berkembang, Mandiri, dan Eksis</p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center justify-around gap-4 my-2">
@@ -913,15 +914,19 @@
                   <div class="space-y-3 text-xs w-full sm:w-auto">
                     <div class="flex items-center gap-2.5">
                       <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
-                      <span class="font-semibold text-slate-700">Penjajakan <strong id="chart-legend-penjajakan" class="font-extrabold text-slate-900 ml-1 tabular-nums">12</strong></span>
+                      <span class="font-semibold text-slate-700">Belum Terbentuk <strong id="chart-legend-belum" class="font-extrabold text-slate-900 ml-1 tabular-nums">12</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5">
                       <span class="w-3 h-3 rounded-full bg-sky-500 shrink-0"></span>
-                      <span class="font-semibold text-slate-700">Eksis <strong id="chart-legend-eksis" class="font-extrabold text-slate-900 ml-1 tabular-nums">0</strong></span>
+                      <span class="font-semibold text-slate-700">Berkembang <strong id="chart-legend-berkembang" class="font-extrabold text-slate-900 ml-1 tabular-nums">0</strong></span>
                     </div>
                     <div class="flex items-center gap-2.5">
                       <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
                       <span class="font-semibold text-slate-700">Mandiri <strong id="chart-legend-mandiri" class="font-extrabold text-slate-900 ml-1 tabular-nums">0</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-3 h-3 rounded-full bg-violet-500 shrink-0"></span>
+                      <span class="font-semibold text-slate-700">Eksis <strong id="chart-legend-eksis" class="font-extrabold text-slate-900 ml-1 tabular-nums">0</strong></span>
                     </div>
                   </div>
                 </div>
@@ -1721,7 +1726,7 @@
                     <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Struktur Cabang Kecamatan</p>
                     <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Dewan Pengurus Cabang (DPC)</h1>
                   </div>
-                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Penjajakan</span><strong id="dpc-kpi-penjajakan" class="hero-sub-num">12</strong></div><div class="hero-sub"><span class="hero-sub-label">Eksis</span><strong id="dpc-kpi-eksis" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Mandiri</span><strong id="dpc-kpi-mandiri" class="hero-sub-num">0</strong></div></div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Belum Terbentuk</span><strong id="dpc-kpi-belum" class="hero-sub-num">12</strong></div><div class="hero-sub"><span class="hero-sub-label">Berkembang</span><strong id="dpc-kpi-berkembang" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Mandiri</span><strong id="dpc-kpi-mandiri" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Eksis</span><strong id="dpc-kpi-eksis" class="hero-sub-num">0</strong></div></div>
                 </div>
                 <div class="shrink-0 lg:text-right">
                   <p class="hero-total-label">Total DPC</p>
@@ -1746,14 +1751,17 @@
                 <button type="button" id="btn-dpc-filter-ALL" onclick="setDpcStatusFilter('ALL')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-extrabold bg-[#009688] text-white shadow-2xs cursor-pointer">
                   Semua (<span id="dpc-count-all">12</span>)
                 </button>
-                <button type="button" id="btn-dpc-filter-Penjajakan" onclick="setDpcStatusFilter('Penjajakan')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">
-                  Penjajakan (<span id="dpc-count-Penjajakan">12</span>)
+                <button type="button" id="btn-dpc-filter-BelumTerbentuk" onclick="setDpcStatusFilter('Belum Terbentuk')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">
+                  Belum Terbentuk (<span id="dpc-count-BelumTerbentuk">12</span>)
                 </button>
-                <button type="button" id="btn-dpc-filter-Eksis" onclick="setDpcStatusFilter('Eksis')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">
-                  Eksis (<span id="dpc-count-Eksis">0</span>)
+                <button type="button" id="btn-dpc-filter-Berkembang" onclick="setDpcStatusFilter('Berkembang')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">
+                  Berkembang (<span id="dpc-count-Berkembang">0</span>)
                 </button>
                 <button type="button" id="btn-dpc-filter-Mandiri" onclick="setDpcStatusFilter('Mandiri')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">
                   Mandiri (<span id="dpc-count-Mandiri">0</span>)
+                </button>
+                <button type="button" id="btn-dpc-filter-Eksis" onclick="setDpcStatusFilter('Eksis')" class="dpc-filter-pill px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">
+                  Eksis (<span id="dpc-count-Eksis">0</span>)
                 </button>
               </div>
 
@@ -2245,14 +2253,14 @@
         <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
           <div>
             <h3 class="text-base sm:text-lg font-extrabold">Tambah DPC Baru</h3>
-            <p class="text-xs text-sky-50">Otomatis masuk ke kategori status <strong>Penjajakan</strong></p>
+            <p class="text-xs text-sky-50">Otomatis masuk ke kategori status <strong>Belum Terbentuk</strong></p>
           </div>
           <button type="button" onclick="closeAddDpcModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
         </div>
 
         <form id="form-add-dpc" onsubmit="handleAddDpcSubmit(event)" class="p-6 space-y-4">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
-            12 DPC kecamatan se-Kabupaten Pasangkayu sudah terdaftar otomatis. Gunakan form ini jika ingin menambah cabang/perwakilan baru (otomatis berstatus <strong>Penjajakan</strong>).
+            12 DPC kecamatan se-Kabupaten Pasangkayu sudah terdaftar otomatis. Gunakan form ini jika ingin menambah cabang/perwakilan baru (otomatis berstatus <strong>Belum Terbentuk</strong>).
           </div>
 
           <div>
@@ -2267,7 +2275,7 @@
 
           <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
             <button type="button" onclick="closeAddDpcModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">Batal</button>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">Simpan DPC (Penjajakan)</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">Simpan DPC (Belum Terbentuk)</button>
           </div>
         </form>
       </div>
@@ -2284,7 +2292,7 @@
       <div class="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
         <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold">+ Tambah Log Penjajakan</h3>
+            <h3 id="dpc-log-modal-title" class="text-base sm:text-lg font-extrabold">+ Tambah Log Penjajakan</h3>
             <p id="dpc-log-modal-sub" class="text-xs text-sky-50">Catat aktivitas penjajakan & hasil lapangan</p>
           </div>
           <button type="button" onclick="closeDpcLogModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
@@ -2292,6 +2300,7 @@
 
         <form id="form-dpc-log" onsubmit="handleAddDpcLogSubmit(event)" class="p-6 space-y-4">
           <input type="hidden" id="dpc-log-target-id" value="" />
+          <input type="hidden" id="dpc-log-jenis" value="penjajakan" />
 
           <div>
             <label for="dpc-log-tanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Aktivitas <span class="text-rose-500">*</span></label>
@@ -2299,7 +2308,7 @@
           </div>
 
           <div>
-            <label for="dpc-log-aktivitas" class="block text-xs font-bold text-slate-700 mb-1">Aktivitas Penjajakan <span class="text-rose-500">*</span></label>
+            <label for="dpc-log-aktivitas" class="block text-xs font-bold text-slate-700 mb-1"><span id="dpc-log-aktivitas-label">Aktivitas Penjajakan</span> <span class="text-rose-500">*</span></label>
             <input type="text" id="dpc-log-aktivitas" required placeholder="Contoh: Silaturahmi Tokoh Masyarakat / Survei Lokasi" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
 
@@ -3222,17 +3231,90 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       'DPC Duripoku'
     ];
 
+    // -------------------------------------------------------------------------
+    // KONFIGURASI STATUS DPC: Belum Terbentuk → Berkembang → Mandiri → Eksis
+    // -------------------------------------------------------------------------
+    const DPC_STATUS_LIST = ['Belum Terbentuk', 'Berkembang', 'Mandiri', 'Eksis'];
+    const DPC_STATUS_SLUG = { 'Belum Terbentuk': 'BelumTerbentuk', 'Berkembang': 'Berkembang', 'Mandiri': 'Mandiri', 'Eksis': 'Eksis' };
+    const DPC_NEXT_STATUS = { 'Belum Terbentuk': 'Berkembang', 'Berkembang': 'Mandiri', 'Mandiri': 'Eksis' };
+    const DPC_STATUS_STYLE = {
+      'Belum Terbentuk': {
+        frame: 'border border-slate-200/90 border-t-4 border-t-amber-500',
+        badge: 'bg-amber-100 text-amber-900 border border-amber-200',
+        fields: ['berkembang']
+      },
+      'Berkembang': {
+        frame: 'border border-slate-200/90 border-t-4 border-t-[#0284c7]',
+        badge: 'bg-sky-100 text-sky-900 border border-sky-200',
+        fields: ['berkembang', 'mandiri']
+      },
+      'Mandiri': {
+        frame: 'border border-slate-200/90 border-t-4 border-t-[#009688]',
+        badge: 'bg-emerald-100 text-emerald-900 border border-emerald-300',
+        fields: ['berkembang', 'mandiri', 'eksis']
+      },
+      'Eksis': {
+        frame: 'border border-slate-200/90 border-t-4 border-t-violet-500',
+        badge: 'bg-violet-100 text-violet-900 border border-violet-300',
+        fields: ['berkembang', 'mandiri', 'eksis']
+      }
+    };
+
+    // group = status tujuan yang pertama kali mensyaratkan item tsb (syarat bersifat kumulatif).
+    // Tipe 'number' dianggap terpenuhi bila nilainya > 0.
+    const DPC_REQUIREMENT_DEFS = [
+      { key: 'sk_pengurus', label: 'SK Pengurus', type: 'text', group: 'berkembang', placeholder: 'Contoh: SK-025/DPD-WI-PKY/2026' },
+      { key: 'alamat_markaz', label: 'Alamat Markaz', type: 'text', group: 'berkembang', placeholder: 'Alamat sekretariat / markaz DPC' },
+      { key: 'kki_binaan_count', label: 'KKI Binaan', type: 'number', group: 'mandiri' },
+      { key: 'murabbi_count', label: 'Murabbi', type: 'number', group: 'mandiri' },
+      { key: 'dai_khatib_count', label: "Da'i dan Khatib", type: 'number', group: 'mandiri' },
+      { key: 'mudarris_count', label: 'Mudarris (Dirosa dan/atau Tahsin)', type: 'number', group: 'mandiri' },
+      { key: 'masjid_internal_count', label: 'Masjid Binaan (Internal)', type: 'number', group: 'mandiri' },
+      { key: 'masjid_eksternal_count', label: 'Masjid Binaan (Eksternal)', type: 'number', group: 'mandiri' },
+      { key: 'dpr_count', label: 'DPR (Dewan Pengurus Ranting)', type: 'number', group: 'eksis' },
+      { key: 'staf_markaz_count', label: 'Staf Markaz', type: 'number', group: 'eksis' },
+      { key: 'lembaga_pendidikan_count', label: 'Lembaga Pendidikan', type: 'number', group: 'eksis' },
+      { key: 'unit_usaha_count', label: 'Unit Usaha', type: 'number', group: 'eksis' }
+    ];
+
+    const DPC_LOG_KEY = { penjajakan: 'logs_penjajakan', pendampingan: 'logs_pendampingan' };
+    const DPC_LOG_LABEL = { penjajakan: 'Penjajakan', pendampingan: 'Pendampingan' };
+
+    function createEmptyDpcFields() {
+      const fields = { masjid_markaz: '', logs_penjajakan: [], logs_pendampingan: [] };
+      DPC_REQUIREMENT_DEFS.forEach(d => { fields[d.key] = d.type === 'number' ? 0 : ''; });
+      return fields;
+    }
+
+    // Melengkapi field baru + migrasi status lama (sekali saja, ditandai status_versi = 2):
+    // Penjajakan → Belum Terbentuk, Eksis (lama) → Berkembang, Mandiri tetap Mandiri.
+    function normalizeDpcRecord(raw) {
+      const rec = { ...createEmptyDpcFields(), ...(raw || {}) };
+      if (Number(rec.status_versi) !== 2) {
+        if (rec.status === 'Eksis') rec.status = 'Berkembang';
+        else if (rec.status !== 'Mandiri') rec.status = 'Belum Terbentuk';
+        rec.status_versi = 2;
+      } else if (!DPC_STATUS_LIST.includes(rec.status)) {
+        rec.status = 'Belum Terbentuk';
+      }
+      rec.logs_penjajakan = Array.isArray(rec.logs_penjajakan) ? rec.logs_penjajakan : [];
+      rec.logs_pendampingan = Array.isArray(rec.logs_pendampingan) ? rec.logs_pendampingan : [];
+      return rec;
+    }
+
+    function getDpcStatusCounts() {
+      const counts = { 'Belum Terbentuk': 0, 'Berkembang': 0, 'Mandiri': 0, 'Eksis': 0 };
+      dpcList.forEach(d => { if (counts[d.status] !== undefined) counts[d.status]++; });
+      return counts;
+    }
+
     function buildInitial12PasangkayuDpcs() {
-      return PASANGKAYU_KECAMATAN_DPC.map((namaDpc, index) => ({
+      return PASANGKAYU_KECAMATAN_DPC.map((namaDpc, index) => normalizeDpcRecord({
         id: `DPC-${String(index + 1).padStart(2, '0')}`,
         nama_dpc: namaDpc,
         ketua_dpc: '',
-        status: 'Penjajakan',
-        sk_pengurus: '',
-        alamat_markaz: '',
-        masjid_markaz: '',
-        kki_binaan_count: 0,
-        logs_penjajakan: []
+        status: 'Belum Terbentuk',
+        status_versi: 2
       }));
     }
 
@@ -3463,22 +3545,18 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function ensureAll12PasangkayuDpcs(existingList) {
-      const list = Array.isArray(existingList) ? [...existingList] : [];
+      const list = (Array.isArray(existingList) ? existingList : []).map(normalizeDpcRecord);
       const existingNamesLower = new Set(list.map(d => String(d.nama_dpc || '').trim().toLowerCase()));
 
       PASANGKAYU_KECAMATAN_DPC.forEach((namaDpc, index) => {
         if (!existingNamesLower.has(namaDpc.toLowerCase())) {
-          list.push({
+          list.push(normalizeDpcRecord({
             id: `DPC-${String(index + 1).padStart(2, '0')}`,
             nama_dpc: namaDpc,
             ketua_dpc: '',
-            status: 'Penjajakan',
-            sk_pengurus: '',
-            alamat_markaz: '',
-            masjid_markaz: '',
-            kki_binaan_count: 0,
-            logs_penjajakan: []
-          });
+            status: 'Belum Terbentuk',
+            status_versi: 2
+          }));
         }
       });
 
@@ -4133,9 +4211,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
 
       const totalDpc = dpcList.length;
-      const penjajakanCount = dpcList.filter(d => d.status === 'Penjajakan').length;
-      const eksisCount = dpcList.filter(d => d.status === 'Eksis').length;
-      const mandiriCount = dpcList.filter(d => d.status === 'Mandiri').length;
+      const dpcCounts = getDpcStatusCounts();
 
       // Hitung statistik Khutbah Jumat (Total, Bulan Ini, Pekan Ini)
       const todayIso = getTodayLocalIso();
@@ -4187,9 +4263,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
 
       setElText('kpi-total-dpc', totalDpc);
-      setElText('kpi-dpc-penjajakan', penjajakanCount);
-      setElText('kpi-dpc-eksis', eksisCount);
-      setElText('kpi-dpc-mandiri', mandiriCount);
+      setElText('kpi-dpc-belum', dpcCounts['Belum Terbentuk']);
+      setElText('kpi-dpc-berkembang', dpcCounts['Berkembang']);
+      setElText('kpi-dpc-mandiri', dpcCounts['Mandiri']);
+      setElText('kpi-dpc-eksis', dpcCounts['Eksis']);
 
       setElText('kpi-total-khutbah', totalKhutbah);
       setElText('kpi-khutbah-bulan-ini', khutbahBulanIni);
@@ -4200,9 +4277,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       setElText('kpi-taklim-vakum', taklimVakum);
       setElText('kpi-taklim-selesai', taklimSelesai);
 
-      setElText('chart-legend-penjajakan', penjajakanCount);
-      setElText('chart-legend-eksis', eksisCount);
-      setElText('chart-legend-mandiri', mandiriCount);
+      setElText('chart-legend-belum', dpcCounts['Belum Terbentuk']);
+      setElText('chart-legend-berkembang', dpcCounts['Berkembang']);
+      setElText('chart-legend-mandiri', dpcCounts['Mandiri']);
+      setElText('chart-legend-eksis', dpcCounts['Eksis']);
 
       // Update Progress Bars Sebaran 6 Program Masjid Binaan pada Dashboard
       const progBarsEl = document.getElementById('dashboard-masjid-program-bars');
@@ -4302,9 +4380,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return acc + countActive;
       }, 0);
       setElText('dpc-kpi-total', totalDpc);
-      setElText('dpc-kpi-penjajakan', penjajakanCount);
-      setElText('dpc-kpi-eksis', eksisCount);
-      setElText('dpc-kpi-mandiri', mandiriCount);
+      setElText('dpc-kpi-belum', dpcCounts['Belum Terbentuk']);
+      setElText('dpc-kpi-berkembang', dpcCounts['Berkembang']);
+      setElText('dpc-kpi-mandiri', dpcCounts['Mandiri']);
+      setElText('dpc-kpi-eksis', dpcCounts['Eksis']);
       setElText('dpc-kpi-sk-terbit', skTerbitCount);
       setElText('dpc-kpi-sk-belum', Math.max(0, totalDpc - skTerbitCount));
       setElText('dpc-kpi-masjid-total', totalMasjid);
@@ -4801,18 +4880,17 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const statusCanvas = document.getElementById('chart-dpc-status');
       if (statusCanvas) {
         chartDpcStatus = destroyChartSafely(chartDpcStatus);
-        const pCount = dpcList.filter(d => d.status === 'Penjajakan').length;
-        const eCount = dpcList.filter(d => d.status === 'Eksis').length;
-        const mCount = dpcList.filter(d => d.status === 'Mandiri').length;
-        const hasAny = (pCount + eCount + mCount) > 0;
+        const dpcCountsChart = getDpcStatusCounts();
+        const statusValues = DPC_STATUS_LIST.map(st => dpcCountsChart[st]);
+        const hasAny = statusValues.some(v => v > 0);
 
         chartDpcStatus = new Chart(statusCanvas, {
           type: 'doughnut',
           data: {
-            labels: hasAny ? ['Penjajakan', 'Eksis', 'Mandiri'] : ['Belum ada DPC'],
+            labels: hasAny ? DPC_STATUS_LIST : ['Belum ada DPC'],
             datasets: [{
-              data: hasAny ? [pCount, eCount, mCount] : [1],
-              backgroundColor: hasAny ? ['#f59e0b', '#0ea5e9', '#10b981'] : ['#334155'],
+              data: hasAny ? statusValues : [1],
+              backgroundColor: hasAny ? ['#f59e0b', '#0ea5e9', '#10b981', '#8b5cf6'] : ['#334155'],
               borderWidth: 2,
               borderColor: dark ? '#0f2137' : '#ffffff'
             }]
@@ -6727,77 +6805,41 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       };
     }
 
-    function evaluateDpcSixRequirements(dpcObj) {
-      const autoMetrics = getDpcAutoMasjidMetrics(dpcObj);
+    function isDpcRequirementDone(def, dpcObj) {
+      return def.type === 'number'
+        ? (Number(dpcObj[def.key]) || 0) > 0
+        : Boolean(String(dpcObj[def.key] || '').trim());
+    }
 
-      const hasSk = Boolean(String(dpcObj.sk_pengurus || '').trim());
-      const hasMarkaz = Boolean(String(dpcObj.alamat_markaz || '').trim());
-      const hasMasjidMarkaz = Boolean(String(dpcObj.masjid_markaz || '').trim());
-      const hasMasjidBinaan = autoMetrics.totalMasjid > 0;
-      const hasTaklim = autoMetrics.totalTaklimAktif > 0;
-      const hasKkiBinaan = (Number(dpcObj.kki_binaan_count) || 0) > 0;
-
-      const items = [
-        {
-          key: 'sk_pengurus',
-          label: 'SK Pengurus',
-          done: hasSk,
-          detail: hasSk ? dpcObj.sk_pengurus : 'Belum diisi'
-        },
-        {
-          key: 'alamat_markaz',
-          label: 'Sekretariat / Markaz',
-          done: hasMarkaz,
-          detail: hasMarkaz ? dpcObj.alamat_markaz : 'Belum diisi'
-        },
-        {
-          key: 'masjid_markaz',
-          label: 'Masjid Markaz',
-          done: hasMasjidMarkaz,
-          detail: hasMasjidMarkaz ? dpcObj.masjid_markaz : 'Belum diisi'
-        },
-        {
-          key: 'masjid_binaan',
-          label: 'Masjid Binaan',
-          done: hasMasjidBinaan,
-          detail: `${autoMetrics.totalMasjid} Masjid`
-        },
-        {
-          key: 'taklim',
-          label: 'Taklim',
-          done: hasTaklim,
-          detail: `${autoMetrics.totalTaklimAktif} Taklim Aktif`
-        },
-        {
-          key: 'kki_binaan',
-          label: 'KKI Binaan',
-          done: hasKkiBinaan,
-          detail: `${Number(dpcObj.kki_binaan_count) || 0} KKI`
-        }
-      ];
-
-      const completedCount = items.filter(i => i.done).length;
-      const pct = Math.round((completedCount / 6) * 100);
-
-      const canPromoteToEksis = hasSk && hasMarkaz;
-      const canPromoteToMandiri = completedCount === 6;
-
-      return {
-        items,
-        completedCount,
-        pct,
-        hasSk,
-        hasMarkaz,
-        autoMetrics,
-        canPromoteToEksis,
-        canPromoteToMandiri
+    // Syarat kumulatif: Berkembang = SK + Markaz; Mandiri = Berkembang + 6 angka; Eksis = semua syarat + 4 angka.
+    function evaluateDpcRequirements(dpcObj) {
+      const build = groups => {
+        const items = DPC_REQUIREMENT_DEFS.filter(d => groups.includes(d.group)).map(d => ({
+          ...d,
+          done: isDpcRequirementDone(d, dpcObj),
+          detail: d.type === 'number'
+            ? String(Number(dpcObj[d.key]) || 0)
+            : (String(dpcObj[d.key] || '').trim() || 'Belum diisi')
+        }));
+        const done = items.filter(i => i.done).length;
+        return { items, done, total: items.length, ok: done === items.length, pct: Math.round((done / items.length) * 100) };
       };
+      return {
+        autoMetrics: getDpcAutoMasjidMetrics(dpcObj),
+        berkembang: build(['berkembang']),
+        mandiri: build(['berkembang', 'mandiri']),
+        eksis: build(['berkembang', 'mandiri', 'eksis'])
+      };
+    }
+
+    function getDpcRequirementResult(evalData, status) {
+      return evalData[DPC_STATUS_SLUG[status].toLowerCase()];
     }
 
     function setDpcStatusFilter(status) {
       dpcStatusFilter = status;
-      ['ALL', 'Penjajakan', 'Eksis', 'Mandiri'].forEach(st => {
-        const btn = document.getElementById(`btn-dpc-filter-${st}`);
+      ['ALL', ...DPC_STATUS_LIST].forEach(st => {
+        const btn = document.getElementById(`btn-dpc-filter-${st === 'ALL' ? 'ALL' : DPC_STATUS_SLUG[st]}`);
         if (!btn) return;
         if (st === status) {
           btn.className = 'dpc-filter-pill px-4 py-2 rounded-full text-xs font-extrabold bg-[#009688] text-white shadow-2xs cursor-pointer';
@@ -6808,25 +6850,26 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       renderDpcList();
     }
 
-    function renderDpcSixProgressHtml(evalData) {
-      const barColorClass = evalData.completedCount === 6
-        ? 'bg-emerald-500'
-        : 'bg-sky-emerald-gradient';
+    function renderDpcProgressHtml(evalData, status) {
+      const nextStatus = DPC_NEXT_STATUS[status] || null;
+      const req = getDpcRequirementResult(evalData, nextStatus || 'Eksis');
+      const title = nextStatus ? `Progres Syarat Alih ke ${nextStatus}` : 'Kelengkapan DPC Eksis';
+      const barColorClass = req.ok ? 'bg-emerald-500' : 'bg-sky-emerald-gradient';
 
-      const checklistPills = evalData.items.map(req => `
+      const checklistPills = req.items.map(item => `
         <div class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] ${
-          req.done
+          item.done
             ? 'bg-emerald-50/85 border-emerald-300 text-emerald-950'
             : 'bg-slate-50 border-slate-200 text-slate-500'
         }">
           <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-extrabold shrink-0 ${
-            req.done ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-white'
+            item.done ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-white'
           }">
-            ${req.done ? '✓' : '•'}
+            ${item.done ? '✓' : '•'}
           </span>
           <div class="min-w-0">
-            <span class="font-extrabold block leading-none truncate">${escapeHtml(req.label)}</span>
-            <span class="text-[10px] opacity-80 block truncate mt-0.5">${escapeHtml(req.detail)}</span>
+            <span class="font-extrabold block leading-none truncate">${escapeHtml(item.label)}</span>
+            <span class="text-[10px] opacity-80 block truncate mt-0.5">${escapeHtml(item.detail)}</span>
           </div>
         </div>
       `).join('');
@@ -6834,22 +6877,105 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return `
         <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-700">Progres 6 Syarat DPC</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-700">${escapeHtml(title)}</span>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
-              evalData.completedCount === 6
+              req.ok
                 ? 'bg-emerald-600 text-white'
                 : 'bg-white text-sky-900 border border-slate-200'
             }">
-              ${evalData.completedCount}/6 (${evalData.pct}%)
+              ${req.done}/${req.total} (${req.pct}%)
             </span>
           </div>
 
           <div class="w-full h-1.5 rounded-full bg-white border border-slate-200 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300 ${barColorClass}" style="width: ${evalData.pct}%;"></div>
+            <div class="h-full rounded-full transition-all duration-300 ${barColorClass}" style="width: ${req.pct}%;"></div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
             ${checklistPills}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDpcRequirementInputsHtml(dpc, groups) {
+      return DPC_REQUIREMENT_DEFS.filter(d => groups.includes(d.group)).map(d => {
+        const isNum = d.type === 'number';
+        const val = isNum ? (Number(dpc[d.key]) || 0) : (dpc[d.key] || '');
+        return `
+          <div>
+            <label class="block text-[10px] font-bold text-slate-700 mb-0.5">${escapeHtml(d.label)} <span class="text-rose-500">*</span></label>
+            <input
+              type="${isNum ? 'number' : 'text'}" ${isNum ? 'min="0"' : ''}
+              value="${escapeHtml(String(val))}"
+              onchange="updateDpcField('${escapeHtml(dpc.id)}', '${d.key}', ${isNum ? 'Number(this.value) || 0' : 'this.value'})"
+              placeholder="${escapeHtml(d.placeholder || '')}"
+              class="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+          </div>
+        `;
+      }).join('');
+    }
+
+    // jenisList: log apa saja yang ditampilkan; addJenis: jenis log pada tombol "+ Tambah";
+    // deletableJenis: jenis log yang boleh dihapus dari tabel ini.
+    function renderDpcLogSectionHtml(dpc, opts) {
+      const { title, jenisList, addJenis = null, deletableJenis = [] } = opts;
+      const rows = [];
+      jenisList.forEach(j => {
+        const logs = Array.isArray(dpc[DPC_LOG_KEY[j]]) ? dpc[DPC_LOG_KEY[j]] : [];
+        logs.forEach((l, i) => rows.push({ ...l, _jenis: j, _idx: i }));
+      });
+      rows.sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+
+      const showJenis = jenisList.length > 1;
+      const showAksi = deletableJenis.length > 0;
+      const colCount = 4 + (showJenis ? 1 : 0) + (showAksi ? 1 : 0);
+      const jenisBadge = j => j === 'pendampingan'
+        ? '<span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold">Pendampingan</span>'
+        : '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">Penjajakan</span>';
+
+      const body = rows.length > 0
+        ? rows.map(l => `
+            <tr class="border-t border-slate-100 hover:bg-slate-50 transition-colors">
+              <td class="py-1.5 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(l.tanggal || '-')}</td>
+              ${showJenis ? `<td class="py-1.5 px-2.5 whitespace-nowrap">${jenisBadge(l._jenis)}</td>` : ''}
+              <td class="py-1.5 px-2.5 font-bold text-slate-900 text-[11px]">${escapeHtml(l.aktivitas || '-')}</td>
+              <td class="py-1.5 px-2.5 font-semibold text-sky-800 text-[11px] whitespace-nowrap">${escapeHtml(l.pic || '-')}</td>
+              <td class="py-1.5 px-2.5 text-[11px] text-slate-600">${escapeHtml(l.hasil || '-')}</td>
+              ${showAksi ? `<td class="py-1.5 px-2.5 text-right whitespace-nowrap">${
+                deletableJenis.includes(l._jenis)
+                  ? `<button type="button" onclick="deleteDpcLogEntry('${escapeHtml(dpc.id)}', ${l._idx}, '${l._jenis}')" title="Hapus aktivitas ini" class="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-colors cursor-pointer">Hapus</button>`
+                  : ''
+              }</td>` : ''}
+            </tr>
+          `).join('')
+        : `<tr><td colspan="${colCount}" class="py-2.5 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas.</td></tr>`;
+
+      const addBtn = addJenis
+        ? `<button type="button" onclick="openDpcLogModal('${escapeHtml(dpc.id)}', '${addJenis}')" class="px-2.5 py-1 rounded-lg ${addJenis === 'pendampingan' ? 'bg-sky-600 hover:bg-sky-700' : 'bg-amber-500 hover:bg-amber-600'} text-white text-[11px] font-bold shadow-2xs cursor-pointer">+ Tambah Log ${DPC_LOG_LABEL[addJenis]}</button>`
+        : '';
+
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">${escapeHtml(title)}</h4>
+            ${addBtn}
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-60 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 text-[10px] font-bold uppercase">
+                  <th class="py-1.5 px-2.5">Tanggal</th>
+                  ${showJenis ? '<th class="py-1.5 px-2.5">Jenis</th>' : ''}
+                  <th class="py-1.5 px-2.5">Aktivitas</th>
+                  <th class="py-1.5 px-2.5">PIC / PJ</th>
+                  <th class="py-1.5 px-2.5">Hasil</th>
+                  ${showAksi ? '<th class="py-1.5 px-2.5 text-right">Aksi</th>' : ''}
+                </tr>
+              </thead>
+              <tbody>${body}</tbody>
+            </table>
           </div>
         </div>
       `;
@@ -6884,16 +7010,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     function renderDpcList() {
+      const dpcCountsList = getDpcStatusCounts();
       const countAllEl = document.getElementById('dpc-count-all');
-      const countPenjajakanEl = document.getElementById('dpc-count-Penjajakan');
-      const countEksisEl = document.getElementById('dpc-count-Eksis');
-      const countMandiriEl = document.getElementById('dpc-count-Mandiri');
-
       if (countAllEl) countAllEl.textContent = dpcList.length;
-      if (countPenjajakanEl) countPenjajakanEl.textContent = dpcList.filter(d => d.status === 'Penjajakan').length;
-      if (countEksisEl) countEksisEl.textContent = dpcList.filter(d => d.status === 'Eksis').length;
-      if (countMandiriEl) countMandiriEl.textContent = dpcList.filter(d => d.status === 'Mandiri').length;
-
+      DPC_STATUS_LIST.forEach(st => {
+        const el = document.getElementById(`dpc-count-${DPC_STATUS_SLUG[st]}`);
+        if (el) el.textContent = dpcCountsList[st];
+      });
       const container = document.getElementById('dpc-cards-container');
       const emptyEl = document.getElementById('dpc-empty-state');
       if (!container || !emptyEl) return;
@@ -6916,211 +7039,82 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       emptyEl.classList.add('hidden');
 
       container.innerHTML = filtered.map((dpc, idx) => {
-        const evalData = evaluateDpcSixRequirements(dpc);
-        const sixProgressHtml = renderDpcSixProgressHtml(evalData);
+        const evalData = evaluateDpcRequirements(dpc);
+        const nextStatus = DPC_NEXT_STATUS[dpc.status] || null;
+        const nextReq = nextStatus ? getDpcRequirementResult(evalData, nextStatus) : null;
+        const statusStyle = DPC_STATUS_STYLE[dpc.status] || DPC_STATUS_STYLE['Belum Terbentuk'];
+        // Nama variabel di bawah sengaja dipertahankan agar template kartu tidak perlu diubah
+        const sixProgressHtml = renderDpcProgressHtml(evalData, dpc.status);
         const miniBarsHtml = renderDpcProgramMiniBarsHtml(evalData.autoMetrics);
         const hasKetua = Boolean(String(dpc.ketua_dpc || '').trim());
 
-        let cardFrameClass = 'border border-slate-200/90 border-t-4 border-t-amber-500';
-        let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">Penjajakan</span>`;
+        const cardFrameClass = statusStyle.frame;
+        const statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${statusStyle.badge}">${escapeHtml(dpc.status)}</span>`;
 
-        if (dpc.status === 'Eksis') {
-          cardFrameClass = 'border border-slate-200/90 border-t-4 border-t-[#0284c7]';
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-900 border border-sky-200">Eksis</span>`;
-        } else if (dpc.status === 'Mandiri') {
-          cardFrameClass = 'border border-slate-200/90 border-t-4 border-t-[#009688]';
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">Mandiri</span>`;
-        }
-
-        const readyMandiriBanner = (dpc.status !== 'Mandiri' && evalData.canPromoteToMandiri)
+        const readyMandiriBanner = (nextReq && nextReq.ok)
           ? `<div class="px-3 py-2 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] font-extrabold">
-              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi 6/6 syarat dan Siap Naik Status ke Mandiri!
+              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi seluruh syarat dan siap naik status ke ${escapeHtml(nextStatus)}!
              </div>`
           : '';
 
-        let conditionalSectionHtml = '';
-
-        if (dpc.status === 'Penjajakan') {
-          const logs = Array.isArray(dpc.logs_penjajakan) ? dpc.logs_penjajakan : [];
-          const logsRows = logs.length > 0
-            ? logs.map((l, logIndex) => `
-                <tr class="border-t border-slate-100 hover:bg-amber-50/40 transition-colors">
-                  <td class="py-1.5 px-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(l.tanggal || '-')}</td>
-                  <td class="py-1.5 px-2.5 font-bold text-slate-900 text-[11px]">${escapeHtml(l.aktivitas || '-')}</td>
-                  <td class="py-1.5 px-2.5 font-semibold text-sky-800 text-[11px] whitespace-nowrap">${escapeHtml(l.pic || '-')}</td>
-                  <td class="py-1.5 px-2.5 text-[11px] text-slate-600">${escapeHtml(l.hasil || '-')}</td>
-                  <td class="py-1.5 px-2.5 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onclick="deleteDpcLogEntry('${escapeHtml(dpc.id)}', ${logIndex})"
-                      title="Hapus aktivitas penjajakan ini"
-                      class="px-2 py-0.5 rounded-md bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[10px] font-bold transition-colors cursor-pointer"
-                    >
-                      Hapus
-                    </button>
-                  </td>
-                </tr>
-              `).join('')
-            : `<tr><td colspan="5" class="py-2.5 px-2.5 text-center text-[11px] text-slate-400 italic">Belum ada log aktivitas penjajakan.</td></tr>`;
-
-          conditionalSectionHtml = `
-            <div class="space-y-3">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Log Aktivitas Penjajakan</h4>
-                  <button type="button" onclick="openDpcLogModal('${escapeHtml(dpc.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold shadow-2xs cursor-pointer">
-                    + Tambah Log Penjajakan
-                  </button>
-                </div>
-                <div class="border border-amber-200/80 rounded-xl overflow-x-auto">
-                  <table class="w-full text-left border-collapse">
-                    <thead>
-                      <tr class="bg-amber-50 text-amber-900 text-[10px] font-bold uppercase">
-                        <th class="py-1.5 px-2.5">Tanggal</th>
-                        <th class="py-1.5 px-2.5">Aktivitas</th>
-                        <th class="py-1.5 px-2.5">PIC / PJ</th>
-                        <th class="py-1.5 px-2.5">Hasil</th>
-                        <th class="py-1.5 px-2.5 text-right">Aksi</th>
-                      </tr>
-                    </thead>
-                    <tbody>${logsRows}</tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
-                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Syarat Alih Status ke Eksis</h4>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nomor / Dokumen SK Pengurus <span class="text-rose-500">*</span></label>
-                    <input
-                      type="text"
-                      value="${escapeHtml(dpc.sk_pengurus || '')}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)"
-                      placeholder="Contoh: SK-025/DPD-WI-PKY/2026"
-                      class="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                  <div>
-                    <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Alamat Markaz DPC <span class="text-rose-500">*</span></label>
-                    <input
-                      type="text"
-                      value="${escapeHtml(dpc.alamat_markaz || '')}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)"
-                      placeholder="Alamat sekretariat / markaz DPC"
-                      class="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
-                  <span class="text-[10px] font-semibold ${evalData.canPromoteToEksis ? 'text-emerald-700' : 'text-amber-700'}">
-                    ${evalData.canPromoteToEksis
-                      ? '✓ SK Pengurus & Markaz DPC terisi.'
-                      : '⚠ Isi SK Pengurus & Markaz DPC untuk naik ke Eksis.'}
-                  </span>
-
-                  <button
-                    type="button"
-                    onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', 'Eksis')"
-                    ${evalData.canPromoteToEksis ? '' : 'disabled'}
-                    class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
-                  >
-                    Alih Status ke Eksis &rarr;
-                  </button>
-                </div>
-              </div>
-            </div>
-          `;
-        } else if (dpc.status === 'Eksis') {
-          conditionalSectionHtml = `
-            <div class="p-3 rounded-xl bg-white border border-sky-200 space-y-2.5">
-              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Kelengkapan DPC Eksis</h4>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">SK Pengurus</label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(dpc.sk_pengurus || '')}"
-                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)"
-                    placeholder="Nomor SK Pengurus DPC"
-                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Alamat Markaz DPC</label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(dpc.alamat_markaz || '')}"
-                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)"
-                    placeholder="Alamat lengkap Markaz DPC"
-                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Nama Masjid Markaz</label>
-                  <input
-                    type="text"
-                    value="${escapeHtml(dpc.masjid_markaz || '')}"
-                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)"
-                    placeholder="Nama Masjid Markaz DPC"
-                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold text-slate-700 mb-0.5">Jumlah KKI Binaan</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value="${Number(dpc.kki_binaan_count) || 0}"
-                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)"
-                    class="w-full px-2.5 py-1.5 bg-sky-50/40 border border-sky-200 rounded-lg text-xs font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                <span class="text-[10px] font-semibold ${evalData.canPromoteToMandiri ? 'text-emerald-700' : 'text-slate-500'}">
-                  ${evalData.canPromoteToMandiri
-                    ? '✓ 6/6 syarat terpenuhi! Siap naik ke Mandiri.'
-                    : `Terpenuhi ${evalData.completedCount}/6 syarat.`}
-                </span>
-
-                <button
-                  type="button"
-                  onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', 'Mandiri')"
-                  ${evalData.canPromoteToMandiri ? '' : 'disabled'}
-                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
-                >
-                  Alih Status ke Mandiri &rarr;
-                </button>
-              </div>
-            </div>
-          `;
+        // 1) Log / riwayat aktivitas sesuai status
+        let logsHtml = '';
+        if (dpc.status === 'Belum Terbentuk') {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Log Aktivitas Penjajakan', jenisList: ['penjajakan'],
+            addJenis: 'penjajakan', deletableJenis: ['penjajakan']
+          });
+        } else if (dpc.status === 'Berkembang') {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Riwayat Aktivitas Penjajakan', jenisList: ['penjajakan']
+          }) + renderDpcLogSectionHtml(dpc, {
+            title: 'Log Aktivitas Pendampingan', jenisList: ['pendampingan'],
+            addJenis: 'pendampingan', deletableJenis: ['pendampingan']
+          });
+        } else if (dpc.status === 'Mandiri') {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Riwayat Aktivitas Penjajakan dan Pendampingan', jenisList: ['penjajakan', 'pendampingan'],
+            addJenis: 'pendampingan', deletableJenis: ['pendampingan']
+          });
         } else {
-          conditionalSectionHtml = `
-            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div>
-                <span class="text-[10px] font-bold uppercase text-emerald-800 block">SK Pengurus</span>
-                <input type="text" value="${escapeHtml(dpc.sk_pengurus || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'sk_pengurus', this.value)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-              </div>
-              <div>
-                <span class="text-[10px] font-bold uppercase text-emerald-800 block">Sekretariat / Markaz</span>
-                <input type="text" value="${escapeHtml(dpc.alamat_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'alamat_markaz', this.value)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-              </div>
-              <div>
-                <span class="text-[10px] font-bold uppercase text-emerald-800 block">Masjid Markaz</span>
-                <input type="text" value="${escapeHtml(dpc.masjid_markaz || '')}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'masjid_markaz', this.value)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-              </div>
-              <div>
-                <span class="text-[10px] font-bold uppercase text-emerald-800 block">KKI Binaan</span>
-                <input type="number" min="0" value="${Number(dpc.kki_binaan_count) || 0}" onchange="updateDpcField('${escapeHtml(dpc.id)}', 'kki_binaan_count', Number(this.value) || 0)" class="mt-0.5 w-full px-2 py-1 bg-white border border-emerald-200 rounded-lg text-xs font-bold text-slate-900" />
-              </div>
-            </div>
-          `;
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Riwayat Aktivitas Penjajakan dan Pendampingan', jenisList: ['penjajakan', 'pendampingan']
+          });
         }
+
+        // 2) Panel syarat alih status (Eksis: hanya kelengkapan, tanpa tombol alih status)
+        const promoteFooter = nextStatus ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
+            <span class="text-[10px] font-semibold ${nextReq.ok ? 'text-emerald-700' : 'text-amber-700'}">
+              ${nextReq.ok
+                ? `✓ Seluruh syarat terpenuhi (${nextReq.done}/${nextReq.total}).`
+                : `⚠ Terpenuhi ${nextReq.done}/${nextReq.total} syarat untuk naik ke ${escapeHtml(nextStatus)}.`}
+            </span>
+            <button
+              type="button"
+              onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', '${escapeHtml(nextStatus)}')"
+              ${nextReq.ok ? '' : 'disabled'}
+              class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
+            >
+              Alih Status ke ${escapeHtml(nextStatus)} &rarr;
+            </button>
+          </div>
+        ` : '';
+
+        const syaratHtml = `
+          <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">
+              ${nextStatus ? `Syarat Alih Status ke ${escapeHtml(nextStatus)}` : 'Kelengkapan DPC Eksis'}
+            </h4>
+            ${dpc.status === 'Belum Terbentuk' ? '' : '<p class="text-[10px] text-slate-500">Kolom angka dianggap terpenuhi apabila lebih dari 0.</p>'}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${renderDpcRequirementInputsHtml(dpc, statusStyle.fields)}
+            </div>
+            ${promoteFooter}
+          </div>
+        `;
+
+        const conditionalSectionHtml = `<div class="space-y-3">${logsHtml}${syaratHtml}</div>`;
 
         return `
           <article class="bg-white rounded-2xl shadow-xs overflow-hidden transition-all ${cardFrameClass}">
@@ -7211,23 +7205,19 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return;
       }
 
-      const newDpc = {
+      const newDpc = normalizeDpcRecord({
         id: 'DPC-' + Date.now().toString(36).toUpperCase(),
         nama_dpc: namaDpc,
         ketua_dpc: ketuaDpc,
-        status: 'Penjajakan',
-        sk_pengurus: '',
-        alamat_markaz: '',
-        masjid_markaz: '',
-        kki_binaan_count: 0,
-        logs_penjajakan: []
-      };
+        status: 'Belum Terbentuk',
+        status_versi: 2
+      });
 
       dpcList.push(newDpc);
       await persistAndDualSync();
       closeAddDpcModal();
       refreshAllViews();
-      showToast(`${namaDpc} berhasil ditambahkan ke kategori Penjajakan.`, 'success');
+       showToast(`${namaDpc} berhasil ditambahkan dengan status Belum Terbentuk.`, 'success');
     }
 
     async function updateDpcField(dpcId, fieldName, value) {
@@ -7247,17 +7237,14 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     async function promoteDpcStatus(dpcId, targetStatus) {
       const idx = dpcList.findIndex(d => d.id === dpcId);
       if (idx === -1) return;
+      if (!DPC_STATUS_SLUG[targetStatus] || targetStatus === 'Belum Terbentuk') return;
 
       const dpcObj = dpcList[idx];
-      const evalData = evaluateDpcSixRequirements(dpcObj);
+      const req = getDpcRequirementResult(evaluateDpcRequirements(dpcObj), targetStatus);
 
-      if (targetStatus === 'Eksis' && !evalData.canPromoteToEksis) {
-        showToast('Alih status ke Eksis ditolak: SK Pengurus dan Alamat Markaz DPC wajib diisi terlebih dahulu.', 'error');
-        return;
-      }
-
-      if (targetStatus === 'Mandiri' && !evalData.canPromoteToMandiri) {
-        showToast('Alih status ke Mandiri ditolak: Ke-6 syarat mutlak DPC harus terpenuhi seluruhnya.', 'error');
+      if (!req.ok) {
+        const kurang = req.items.filter(i => !i.done).map(i => i.label).join(', ');
+        showToast(`Alih status ke ${targetStatus} ditolak. Syarat yang belum terpenuhi: ${kurang}.`, 'error');
         return;
       }
 
@@ -7271,13 +7258,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       showToast(`Selamat! ${dpcObj.nama_dpc} resmi naik status menjadi DPC ${targetStatus}.`, 'success');
     }
 
-    function openDpcLogModal(dpcId) {
+    function openDpcLogModal(dpcId, jenis = 'penjajakan') {
       const dpc = dpcList.find(d => d.id === dpcId);
       if (!dpc) return;
+      const jenisFix = DPC_LOG_KEY[jenis] ? jenis : 'penjajakan';
+      const label = DPC_LOG_LABEL[jenisFix];
+
       document.getElementById('form-dpc-log').reset();
       document.getElementById('dpc-log-target-id').value = dpc.id;
+      document.getElementById('dpc-log-jenis').value = jenisFix;
       document.getElementById('dpc-log-tanggal').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('dpc-log-modal-sub').textContent = `Catatan lapangan untuk ${dpc.nama_dpc}`;
+      document.getElementById('dpc-log-modal-title').textContent = `+ Tambah Log ${label}`;
+      document.getElementById('dpc-log-modal-sub').textContent = `Catatan ${label.toLowerCase()} untuk ${dpc.nama_dpc}`;
+      document.getElementById('dpc-log-aktivitas-label').textContent = `Aktivitas ${label}`;
+      document.getElementById('dpc-log-aktivitas').placeholder = jenisFix === 'pendampingan'
+        ? 'Contoh: Pembinaan Pengurus / Pelatihan Administrasi'
+        : 'Contoh: Silaturahmi Tokoh Masyarakat / Survei Lokasi';
 
       const picInput = document.getElementById('dpc-log-pic');
       const picDatalist = document.getElementById('dpc-log-pic-datalist');
@@ -7303,6 +7299,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     async function handleAddDpcLogSubmit(event) {
       event.preventDefault();
       const dpcId = document.getElementById('dpc-log-target-id').value;
+      const jenis = document.getElementById('dpc-log-jenis').value === 'pendampingan' ? 'pendampingan' : 'penjajakan';
+      const logKey = DPC_LOG_KEY[jenis];
       const tanggal = document.getElementById('dpc-log-tanggal').value;
       const aktivitas = document.getElementById('dpc-log-aktivitas').value.trim();
       const pic = document.getElementById('dpc-log-pic').value.trim();
@@ -7314,44 +7312,46 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return;
       }
 
-      const currentLogs = Array.isArray(dpcList[idx].logs_penjajakan) ? dpcList[idx].logs_penjajakan : [];
+      const currentLogs = Array.isArray(dpcList[idx][logKey]) ? dpcList[idx][logKey] : [];
       dpcList[idx] = {
         ...dpcList[idx],
-        logs_penjajakan: [{ tanggal, aktivitas, pic, hasil }, ...currentLogs]
+        [logKey]: [{ tanggal, aktivitas, pic, hasil }, ...currentLogs]
       };
 
       await persistAndDualSync();
       closeDpcLogModal();
       refreshAllViews();
-      showToast('Log aktivitas penjajakan berhasil ditambahkan.', 'success');
+      showToast(`Log aktivitas ${DPC_LOG_LABEL[jenis].toLowerCase()} berhasil ditambahkan.`, 'success');
     }
 
-    function deleteDpcLogEntry(dpcId, logIndex) {
+    function deleteDpcLogEntry(dpcId, logIndex, jenis = 'penjajakan') {
       const idx = dpcList.findIndex(d => d.id === dpcId);
       if (idx === -1) return;
 
+      const jenisFix = DPC_LOG_KEY[jenis] ? jenis : 'penjajakan';
+      const logKey = DPC_LOG_KEY[jenisFix];
+      const label = DPC_LOG_LABEL[jenisFix].toLowerCase();
       const dpcObj = dpcList[idx];
-      const currentLogs = Array.isArray(dpcObj.logs_penjajakan) ? dpcObj.logs_penjajakan : [];
+      const currentLogs = Array.isArray(dpcObj[logKey]) ? dpcObj[logKey] : [];
       const targetLog = currentLogs[logIndex];
       if (!targetLog) return;
 
       openConfirmModal({
-        title: 'Hapus Log Penjajakan',
-        message: `Hapus aktivitas "${targetLog.aktivitas}" (${targetLog.tanggal || '-'}) dari log penjajakan ${dpcObj.nama_dpc}?`,
+        title: `Hapus Log ${DPC_LOG_LABEL[jenisFix]}`,
+        message: `Hapus aktivitas "${targetLog.aktivitas}" (${targetLog.tanggal || '-'}) dari log ${label} ${dpcObj.nama_dpc}?`,
         confirmText: 'Ya, Hapus Log',
         onConfirm: async () => {
           const updatedLogs = currentLogs.filter((_, i) => i !== logIndex);
           dpcList[idx] = {
             ...dpcObj,
-            logs_penjajakan: updatedLogs
+            [logKey]: updatedLogs
           };
           await persistAndDualSync();
           refreshAllViews();
-          showToast('Log aktivitas penjajakan berhasil dihapus.', 'success');
+          showToast(`Log aktivitas ${label} berhasil dihapus.`, 'success');
         }
       });
     }
-
     function confirmDeleteDpc(dpcId) {
       const dpc = dpcList.find(d => d.id === dpcId);
       if (!dpc) return;
