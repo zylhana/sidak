@@ -943,6 +943,42 @@
               <div class="relative h-64 w-full">
                 <canvas id="chart-dpc-masjid"></canvas>
               </div>
+        
+            <!-- Grafik Jumlah Peserta Taklim by Tahun / Bulan / Pekan -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
+              <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Statistik Jumlah Peserta Taklim</h3>
+                  <p id="dash-taklim-chart-subtitle" class="text-xs text-slate-500 mt-0.5">Total peserta taklim per bulan</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="dash-taklim-select" onchange="renderDashboardTaklimPesertaChart()" aria-label="Pilih Taklim" class="max-w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                    <option value="ALL">Semua Taklim (total)</option>
+                  </select>
+
+                  <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+                    <button type="button" id="btn-taklim-gran-year" onclick="setDashboardTaklimGranularity('year')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+                      Tahun
+                    </button>
+                    <button type="button" id="btn-taklim-gran-month" onclick="setDashboardTaklimGranularity('month')" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer">
+                      Bulan
+                    </button>
+                    <button type="button" id="btn-taklim-gran-week" onclick="setDashboardTaklimGranularity('week')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">
+                      Pekan
+                    </button>
+                  </div>
+
+                  <select id="dash-taklim-year-select" onchange="renderDashboardTaklimPesertaChart()" aria-label="Pilih Tahun Statistik Taklim" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                    <!-- Diisi dinamis oleh JS -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="relative h-72 w-full">
+                <canvas id="chart-taklim-peserta"></canvas>
+                <div id="dash-taklim-chart-empty" class="hidden absolute inset-0 flex items-center justify-center text-center text-xs text-slate-400 italic px-6"></div>
+              </div>
             </div>
 
           </section>
@@ -3421,7 +3457,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let chartDpcMasjid = null;
     let chartKhutbahTrend = null;
 
-    let dashboardKhutbahGranularity = 'month';
+    let chartTaklimPeserta = null;
+    let dashboardTaklimGranularity = 'month';
     let dashboardKlasemenTab = 'sahabat';
     let modalKlasemenTab = 'sahabat';
 
@@ -4698,6 +4735,174 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           }
         }
       });
+
+    // --- Grafik Jumlah Peserta Taklim by Tahun / Bulan / Pekan ---
+    // Titik data = satu isian "Jumlah Peserta" pada checklist keaktifan (per pekan / per bulan).
+    function getTaklimPesertaPoints(taklimId) {
+      const sources = taklimId === 'ALL' ? taklimList : taklimList.filter(t => t.id === taklimId);
+      const points = [];
+      sources.forEach(t => {
+        const data = t.jumlah_peserta || {};
+        const bulanan = isTaklimBulanan(t);
+        Object.keys(data).forEach(key => {
+          const val = Number(data[key]);
+          if (!Number.isFinite(val) || val < 0) return;
+          if (bulanan) {
+            if (!/^\d{4}-\d{2}$/.test(key)) return;
+            points.push({ peserta: val, year: Number(key.slice(0, 4)), monthKey: key, weekKey: '' });
+          } else {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+            const meetingIso = getTaklimMeetingDateIso(key, t.hari) || key;
+            points.push({ peserta: val, year: Number(meetingIso.slice(0, 4)), monthKey: meetingIso.slice(0, 7), weekKey: key });
+          }
+        });
+      });
+      return points;
+    }
+
+    function initDashboardTaklimSelects() {
+      const taklimSel = document.getElementById('dash-taklim-select');
+      const yearSel = document.getElementById('dash-taklim-year-select');
+      if (!taklimSel || !yearSel) return;
+
+      const prevTaklim = taklimSel.value || 'ALL';
+      taklimSel.innerHTML = '<option value="ALL">Semua Taklim (total)</option>' + taklimList.map(t =>
+        `<option value="${escapeHtml(t.id)}">${escapeHtml(t.nama_masjid || '-')} — ${escapeHtml(t.hari || '')}, ${escapeHtml(t.pukul || '')}</option>`
+      ).join('');
+      taklimSel.value = (prevTaklim === 'ALL' || taklimList.some(t => t.id === prevTaklim)) ? prevTaklim : 'ALL';
+
+      const currentYear = new Date().getFullYear();
+      const prevYear = yearSel.value;
+      const yearsSet = new Set([currentYear]);
+      getTaklimPesertaPoints('ALL').forEach(p => { if (p.year > 2000) yearsSet.add(p.year); });
+      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
+      yearSel.innerHTML = sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
+      yearSel.value = (prevYear && sortedYears.includes(Number(prevYear))) ? prevYear : String(currentYear);
+    }
+
+    function setDashboardTaklimGranularity(mode) {
+      dashboardTaklimGranularity = mode;
+      ['year', 'month', 'week'].forEach(m => {
+        const btn = document.getElementById(`btn-taklim-gran-${m}`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+        }
+      });
+
+      const yearSel = document.getElementById('dash-taklim-year-select');
+      if (yearSel) {
+        if (mode === 'year') yearSel.classList.add('hidden');
+        else yearSel.classList.remove('hidden');
+      }
+
+      renderDashboardTaklimPesertaChart();
+    }
+
+    function renderDashboardTaklimPesertaChart() {
+      initDashboardTaklimSelects();
+      const canvas = document.getElementById('chart-taklim-peserta');
+      if (!canvas || typeof window.Chart === 'undefined') return;
+
+      chartTaklimPeserta = destroyChartSafely(chartTaklimPeserta);
+
+      const dark = isDarkModeActive();
+      const tickColor = dark ? '#94a3b8' : '#64748b';
+      const gridColor = dark ? 'rgba(56, 189, 248, 0.14)' : '#f1f5f9';
+      const mode = dashboardTaklimGranularity;
+      const selectedId = document.getElementById('dash-taklim-select')?.value || 'ALL';
+      const selectedYear = Number(document.getElementById('dash-taklim-year-select')?.value) || new Date().getFullYear();
+      const subtitleEl = document.getElementById('dash-taklim-chart-subtitle');
+      const emptyEl = document.getElementById('dash-taklim-chart-empty');
+      const selectedTaklim = selectedId === 'ALL' ? null : taklimList.find(t => t.id === selectedId);
+      const scopeLabel = selectedTaklim ? `taklim ${selectedTaklim.nama_masjid || ''}`.trim() : 'seluruh taklim';
+      const points = getTaklimPesertaPoints(selectedId);
+      const agg = list => ({ total: list.reduce((s, p) => s + p.peserta, 0), count: list.length });
+
+      let buckets = [];
+      let emptyMsg = 'Belum ada data jumlah peserta. Isi pada checklist keaktifan di laman Taklim.';
+
+      if (mode === 'year') {
+        if (subtitleEl) subtitleEl.textContent = `Total peserta ${scopeLabel} per tahun`;
+        const years = Array.from(new Set(points.map(p => p.year))).sort((a, b) => a - b);
+        buckets = years.map(y => ({ label: String(y), title: `Tahun ${y}`, ...agg(points.filter(p => p.year === y)) }));
+      } else if (mode === 'week') {
+        const bulananIgnored = selectedTaklim ? isTaklimBulanan(selectedTaklim) : taklimList.some(isTaklimBulanan);
+        if (subtitleEl) {
+          subtitleEl.textContent = `Total peserta ${scopeLabel} per pekan pada Tahun ${selectedYear}`
+            + (bulananIgnored ? ' (taklim bulanan tidak ditampilkan per pekan)' : '');
+        }
+        if (selectedTaklim && isTaklimBulanan(selectedTaklim)) {
+          emptyMsg = 'Taklim bulanan tidak memiliki data per pekan. Pilih tampilan Bulan atau Tahun.';
+        }
+        buckets = getAllFridaysInYear(selectedYear).map(f => ({
+          label: `P${f.weekNumber}`,
+          title: `Pekan ${f.weekNumber} (${formatTanggalLengkapNoDayId(f.fridayIso)})`,
+          ...agg(points.filter(p => p.weekKey === f.fridayIso))
+        }));
+      } else {
+        if (subtitleEl) subtitleEl.textContent = `Total peserta ${scopeLabel} per bulan pada Tahun ${selectedYear}`;
+        buckets = BULAN_ID_SHORT.map((shortName, mIdx) => {
+          const prefix = `${selectedYear}-${String(mIdx + 1).padStart(2, '0')}`;
+          return { label: shortName, title: `${BULAN_ID_FULL_LIST[mIdx]} ${selectedYear}`, ...agg(points.filter(p => p.monthKey === prefix)) };
+        });
+      }
+
+      const hasData = buckets.some(b => b.count > 0);
+      if (emptyEl) {
+        emptyEl.textContent = emptyMsg;
+        emptyEl.classList.toggle('hidden', hasData);
+      }
+      if (!hasData) return;
+
+      chartTaklimPeserta = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: buckets.map(b => b.label),
+          datasets: [{
+            label: 'Jumlah Peserta',
+            data: buckets.map(b => b.total),
+            backgroundColor: '#0284c7',
+            borderColor: '#0369a1',
+            borderWidth: 1,
+            borderRadius: 6,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => buckets[items[0]?.dataIndex ?? 0]?.title || '',
+                label: (ctx) => {
+                  const b = buckets[ctx.dataIndex];
+                  return b.count > 0 ? ` Total peserta: ${b.total} orang` : ' Belum ada data peserta';
+                },
+                afterLabel: (ctx) => {
+                  const b = buckets[ctx.dataIndex];
+                  return b.count > 0 ? `${b.count} pertemuan • rata-rata ${Math.round(b.total / b.count)} orang` : '';
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: tickColor },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: tickColor, maxRotation: 0, autoSkip: mode === 'week' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
     }
 
     // --- Klasemen GSD (Sahabat Dakwah & Mitra Dakwah — Top 10 & Selengkapnya) ---
@@ -4870,6 +5075,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     function renderDashboardCharts() {
       renderDashboardKhutbahTrendChart();
+      renderDashboardTaklimPesertaChart();
       if (typeof window.Chart === 'undefined') return;
 
       const dark = isDarkModeActive();
@@ -9682,6 +9888,24 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       };
     }
 
+    // Offset hari dalam pekan Senin–Ahad (kunci pekan = tanggal Jumat, jadi Senin = Jumat − 4)
+    const TAKLIM_DAY_OFFSET = { senin: 0, selasa: 1, rabu: 2, kamis: 3, jumat: 4, sabtu: 5, ahad: 6, minggu: 6 };
+
+    // Tanggal pertemuan taklim pada pekan tsb sesuai hari jadwal rutin ('' bila hari tidak dikenali)
+    function getTaklimMeetingDateIso(weekKey, hari) {
+      const offset = TAKLIM_DAY_OFFSET[String(hari || '').trim().toLowerCase()];
+      if (offset === undefined) return '';
+      const d = new Date(weekKey + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() + (offset - 4));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatTaklimMeetingLabel(weekKey, hari) {
+      const iso = getTaklimMeetingDateIso(weekKey, hari);
+      return iso ? `${hari}, ${formatTanggalJumatId(iso)}` : '';
+    }
+
     function calculateTaklimActivityStats(taklimObj, periodStartOverride = '', periodEndOverride = '') {
       const todayIso = getTodayLocalIso();
       const startBase = taklimObj.tanggal_mulai || todayIso;
@@ -9700,9 +9924,13 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
 
       const bulanan = isTaklimBulanan(taklimObj);
+      // Pekanan: label tiap pekan = tanggal pertemuan sesuai hari jadwal rutin (bukan rentang Senin–Ahad)
       const weeks = bulanan
         ? generateMonthsBetweenDates(effectiveStart, effectiveEnd)
-        : generateWeeksBetweenDates(effectiveStart, effectiveEnd);
+        : generateWeeksBetweenDates(effectiveStart, effectiveEnd).map(w => ({
+            ...w,
+            rangeLabel: formatTaklimMeetingLabel(w.weekKey, taklimObj.hari) || w.rangeLabel
+          }));
       const attendedSet = getTaklimAttendedSet(taklimObj);
       const attendedInPeriod = weeks.filter(w => attendedSet.has(w.weekKey)).length;
       const totalWeeks = weeks.length;
@@ -9713,6 +9941,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         ? 0
         : weeks.filter(w => attendedSet.has(w.weekKey) && String(pengganti[w.weekKey] || '').trim()).length;
 
+      const peserta = taklimObj.jumlah_peserta || {};
+      const pesertaVals = weeks
+        .filter(w => attendedSet.has(w.weekKey) && Number.isFinite(peserta[w.weekKey]))
+        .map(w => peserta[w.weekKey]);
+      const pesertaTotal = pesertaVals.reduce((s, v) => s + v, 0);
+
       return {
         weeks,
         attendedInPeriod,
@@ -9721,7 +9955,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         effectiveEnd,
         bulanan,
         unit: bulanan ? 'bulan' : 'pekan',
-        penggantiInPeriod
+        penggantiInPeriod,
+        pesertaTotal,
+        pesertaFilled: pesertaVals.length,
+        pesertaAvg: pesertaVals.length > 0 ? Math.round(pesertaTotal / pesertaVals.length) : 0
       };
     }
 
@@ -9934,7 +10171,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         frekuensi,
         attended_weeks: existing && Array.isArray(existing.attended_weeks) ? [...existing.attended_weeks] : [],
         attended_months: existing && Array.isArray(existing.attended_months) ? [...existing.attended_months] : [],
-        pengganti_weeks: existing && existing.pengganti_weeks ? { ...existing.pengganti_weeks } : {}
+        pengganti_weeks: existing && existing.pengganti_weeks ? { ...existing.pengganti_weeks } : {},
+        jumlah_peserta: existing && existing.jumlah_peserta ? { ...existing.jumlah_peserta } : {}
       };
 
       if (editId) {
@@ -10015,12 +10253,14 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const stats = calculateTaklimActivityStats(item, pStart, pEnd);
       const attendedSet = getTaklimAttendedSet(item);
       const pengganti = item.pengganti_weeks || {};
+      const peserta = item.jumlah_peserta || {};
       const unitCap = stats.bulanan ? 'Bulan' : 'Pekan';
 
       document.getElementById('keaktifan-score-pct').textContent = `${stats.percentage}%`;
       document.getElementById('keaktifan-score-detail').textContent =
         `${stats.attendedInPeriod} dari ${stats.totalWeeks} ${stats.unit} kalender terlaksana`
-        + (stats.penggantiInPeriod > 0 ? ` • ${stats.penggantiInPeriod} ${stats.unit} diisi pemateri pengganti` : '');
+        + (stats.penggantiInPeriod > 0 ? ` • ${stats.penggantiInPeriod} ${stats.unit} diisi pemateri pengganti` : '')
+        + (stats.pesertaFilled > 0 ? ` • Rata-rata peserta ${stats.pesertaAvg} orang (${stats.pesertaFilled} ${stats.unit} terisi)` : '');
 
       if (stats.weeks.length === 0) {
         container.innerHTML = `<p class="col-span-full text-xs text-slate-400 italic py-4 text-center">Tidak ada rentang ${stats.unit} pada periode yang dipilih.</p>`;
@@ -10038,30 +10278,53 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         // Pemateri pengganti hanya untuk taklim pekanan
         const hasPengganti = !stats.bulanan && checked && Object.prototype.hasOwnProperty.call(pengganti, w.weekKey);
         const penggantiName = hasPengganti ? String(pengganti[w.weekKey] || '') : '';
+        const hasPeserta = checked && Number.isFinite(peserta[w.weekKey]);
 
         const penggantiBadge = (hasPengganti && penggantiName.trim())
-          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 mt-0.5 inline-block max-w-full truncate">Pengganti: ${escapeHtml(penggantiName)}</span>`
+          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 mt-0.5 mr-1 inline-block max-w-full truncate">Pengganti: ${escapeHtml(penggantiName)}</span>`
+          : '';
+        const pesertaBadge = hasPeserta
+          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200 mt-0.5 inline-block">${peserta[w.weekKey]} peserta</span>`
           : '';
 
-        const penggantiControls = (!stats.bulanan && checked) ? `
+        const pemateriControls = stats.bulanan ? '' : `
+          <select
+            onchange="setTaklimWeekPemateriMode('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
+            class="px-2 py-1 bg-white border border-emerald-300 rounded-lg text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="utama" ${hasPengganti ? '' : 'selected'}>Pemateri utama (${escapeHtml(item.pemateri)})</option>
+            <option value="pengganti" ${hasPengganti ? 'selected' : ''}>Pemateri pengganti</option>
+          </select>
+          ${hasPengganti ? `
+            <input
+              type="text"
+              list="taklim-pengganti-datalist"
+              value="${escapeHtml(penggantiName)}"
+              placeholder="Nama pemateri pengganti"
+              onchange="setTaklimWeekPengganti('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
+              class="flex-1 min-w-[150px] px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          ` : ''}
+        `;
+
+        const pesertaControl = `
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+            Peserta
+            <input
+              type="number" min="0" step="1" inputmode="numeric"
+              value="${hasPeserta ? peserta[w.weekKey] : ''}"
+              placeholder="0"
+              onchange="setTaklimPeriodPeserta('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
+              class="w-20 px-2 py-1 bg-white border border-sky-300 rounded-lg text-[11px] font-semibold text-right focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            orang
+          </label>
+        `;
+
+        const extraControls = checked ? `
           <div class="px-3 pb-3 pt-2 border-t border-emerald-200/70 flex flex-wrap items-center gap-2">
-            <select
-              onchange="setTaklimWeekPemateriMode('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
-              class="px-2 py-1 bg-white border border-emerald-300 rounded-lg text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            >
-              <option value="utama" ${hasPengganti ? '' : 'selected'}>Pemateri utama (${escapeHtml(item.pemateri)})</option>
-              <option value="pengganti" ${hasPengganti ? 'selected' : ''}>Pemateri pengganti</option>
-            </select>
-            ${hasPengganti ? `
-              <input
-                type="text"
-                list="taklim-pengganti-datalist"
-                value="${escapeHtml(penggantiName)}"
-                placeholder="Nama pemateri pengganti"
-                onchange="setTaklimWeekPengganti('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
-                class="flex-1 min-w-[150px] px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
-              />
-            ` : ''}
+            ${pemateriControls}
+            ${pesertaControl}
           </div>
         ` : '';
 
@@ -10082,7 +10345,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 <div class="min-w-0">
                   <span class="text-xs font-extrabold block">${unitCap} ${w.weekNumber}</span>
                   <span class="text-[11px] opacity-80 block truncate">${escapeHtml(w.rangeLabel)}</span>
-                  ${penggantiBadge}
+                  ${penggantiBadge}${pesertaBadge}
                 </div>
               </div>
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
@@ -10091,7 +10354,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 ${checked ? 'Terlaksana' : 'Belum'}
               </span>
             </label>
-            ${penggantiControls}
+            ${extraControls}
           </div>
         `;
       }).join('') + datalistHtml;
@@ -10104,17 +10367,20 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const field = getTaklimAttendedField(taklimList[idx]);
       const set = new Set(Array.isArray(taklimList[idx][field]) ? taklimList[idx][field] : []);
       const pengganti = { ...(taklimList[idx].pengganti_weeks || {}) };
+      const peserta = { ...(taklimList[idx].jumlah_peserta || {}) };
       if (isChecked) {
         set.add(weekKey);
       } else {
         set.delete(weekKey);
-        delete pengganti[weekKey]; // pekan dibatalkan → catatan pengganti ikut dihapus
+        delete pengganti[weekKey]; // dibatalkan → catatan pengganti & jumlah peserta ikut dihapus
+        delete peserta[weekKey];
       }
 
       taklimList[idx] = {
         ...taklimList[idx],
         [field]: Array.from(set).sort(),
-        pengganti_weeks: pengganti
+        pengganti_weeks: pengganti,
+        jumlah_peserta: peserta
       };
 
       await persistAndDualSync();
@@ -10151,6 +10417,25 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       renderTaklimKeaktifanChecklist();
     }
 
+    // Jumlah peserta per pekan (pekanan) / per bulan (bulanan); kosong atau tidak valid = dihapus
+    async function setTaklimPeriodPeserta(taklimId, periodKey, rawValue) {
+      const idx = taklimList.findIndex(t => t.id === taklimId);
+      if (idx === -1) return;
+
+      const peserta = { ...(taklimList[idx].jumlah_peserta || {}) };
+      const clean = String(rawValue ?? '').trim();
+      const num = Math.floor(Number(clean));
+      if (clean === '' || !Number.isFinite(num) || num < 0) {
+        delete peserta[periodKey];
+      } else {
+        peserta[periodKey] = num;
+      }
+
+      taklimList[idx] = { ...taklimList[idx], jumlah_peserta: peserta };
+      await persistAndDualSync();
+      renderTaklimKeaktifanChecklist();
+    }
+
     async function toggleAllVisibleTaklimWeeks(checkedState) {
       const taklimId = document.getElementById('keaktifan-taklim-id').value;
       const idx = taklimList.findIndex(t => t.id === taklimId);
@@ -10162,6 +10447,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const field = getTaklimAttendedField(taklimList[idx]);
       const set = new Set(Array.isArray(taklimList[idx][field]) ? taklimList[idx][field] : []);
       const pengganti = { ...(taklimList[idx].pengganti_weeks || {}) };
+      const peserta = { ...(taklimList[idx].jumlah_peserta || {}) };
 
       stats.weeks.forEach(w => {
         if (checkedState) {
@@ -10169,13 +10455,15 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         } else {
           set.delete(w.weekKey);
           delete pengganti[w.weekKey];
+          delete peserta[w.weekKey];
         }
       });
 
       taklimList[idx] = {
         ...taklimList[idx],
         [field]: Array.from(set).sort(),
-        pengganti_weeks: pengganti
+        pengganti_weeks: pengganti,
+        jumlah_peserta: peserta
       };
 
       await persistAndDualSync();
