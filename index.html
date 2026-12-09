@@ -943,7 +943,8 @@
               <div class="relative h-64 w-full">
                 <canvas id="chart-dpc-masjid"></canvas>
               </div>
-        
+            </div>
+
             <!-- Grafik Jumlah Peserta Taklim by Tahun / Bulan / Pekan -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-4">
               <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -2831,7 +2832,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             </select>
             <p class="text-[10px] text-slate-500 mt-1">Menentukan cara pengisian keaktifan: dicentang per pekan atau per bulan.</p>
           </div>
-          
+
           <div>
             <label for="taklim-pemateri" class="block text-xs font-bold text-slate-700 mb-1">Nama Pemateri <span class="text-rose-500">*</span></label>
             <input type="text" id="taklim-pemateri" required placeholder="Contoh: Ust. Irfan Hakim, S.Sos.I." class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
@@ -3457,6 +3458,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let chartDpcMasjid = null;
     let chartKhutbahTrend = null;
 
+    let dashboardKhutbahGranularity = 'month';
     let chartTaklimPeserta = null;
     let dashboardTaklimGranularity = 'month';
     let dashboardKlasemenTab = 'sahabat';
@@ -4549,7 +4551,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             return { ...t, diffDays, isBulanan: t.frekuensi === 'Bulanan' };
           })
           .sort((a, b) => {
-             if (a.isBulanan !== b.isBulanan) return a.isBulanan ? 1 : -1;
+            if (a.isBulanan !== b.isBulanan) return a.isBulanan ? 1 : -1;
             if (a.diffDays !== b.diffDays) return a.diffDays - b.diffDays;
             return String(a.pukul || '').localeCompare(String(b.pukul || ''), 'id');
           })
@@ -4569,7 +4571,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
               relativeBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">Hari Ini</span>`;
             } else if (t.diffDays === 1) {
               relativeBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900">Besok</span>`;
-                }
+            }
             if (t.isBulanan) {
               relativeBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800">Bulanan</span>`;
             }
@@ -4735,6 +4737,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           }
         }
       });
+    }
 
     // --- Grafik Jumlah Peserta Taklim by Tahun / Bulan / Pekan ---
     // Titik data = satu isian "Jumlah Peserta" pada checklist keaktifan (per pekan / per bulan).
@@ -7222,55 +7225,42 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       `;
     }
 
-function renderDpcProgramMiniBarsHtml(autoMetrics) {
+    function renderDpcProgramMiniBarsHtml(autoMetrics) {
       const shortLabels = {
         khutbah_jumat: 'Khutbah',
         taklim_rutin: 'Taklim',
         tarbiyah: 'Tarbiyah',
         dirosa: 'Dirosa',
         tahsin: 'Tahsin',
-        tpa_tahfidz: 'TPA/Tahfidz'
+        tpa_tahfidz: 'TPA'
       };
-      const totalM = autoMetrics?.totalMasjid || 0;
-      const pCounts = autoMetrics?.programCounts || {};
-
-      const bars = MASJID_PROGRAMS.map(p => {
-        const c = pCounts[p.key] || 0;
-        const pct = totalM > 0 ? Math.round((c / totalM) * 100) : 0;
-        return `
-          <div class="p-2 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1">
-            <div class="flex items-center justify-between text-[10px]">
-              <span class="font-bold text-slate-700 truncate">${escapeHtml(shortLabels[p.key] || p.label)}</span>
-              <span class="font-extrabold text-slate-900 tabular-nums">${c}/${totalM}</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-white border border-slate-200 overflow-hidden">
-              <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${p.barColor};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
+      const maxVal = Math.max(1, autoMetrics.totalMasjid);
       return `
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">6 Program Masjid Binaan</span>
-            <span class="text-[10px] font-bold text-slate-500">${totalM} Masjid</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${bars}</div>
+        <div class="grid grid-cols-6 gap-1.5 pt-1">
+          ${MASJID_PROGRAMS.map(p => {
+            const cnt = autoMetrics.programCounts?.[p.key] || 0;
+            const barH = cnt > 0 ? Math.max(28, Math.round((cnt / maxVal) * 100)) : 18;
+            return `
+              <div class="flex flex-col items-center gap-1" title="${escapeHtml(p.label)}: ${cnt} masjid">
+                <div class="w-full h-7 rounded-md bg-slate-100 flex items-end overflow-hidden p-0.5">
+                  <div class="w-full rounded-sm transition-all" style="height: ${barH}%; background-color: ${cnt > 0 ? p.barColor : '#cbd5e1'}; opacity: ${cnt > 0 ? 1 : 0.45};"></div>
+                </div>
+                <span class="text-[9px] font-bold text-slate-500 truncate w-full text-center">${shortLabels[p.key] || p.label}</span>
+              </div>
+            `;
+          }).join('')}
         </div>
       `;
     }
 
     function renderDpcList() {
+      const dpcCountsList = getDpcStatusCounts();
       const countAllEl = document.getElementById('dpc-count-all');
-      const dpcCounts = getDpcStatusCounts();
-
       if (countAllEl) countAllEl.textContent = dpcList.length;
       DPC_STATUS_LIST.forEach(st => {
         const el = document.getElementById(`dpc-count-${DPC_STATUS_SLUG[st]}`);
-        if (el) el.textContent = dpcCounts[st] || 0;
+        if (el) el.textContent = dpcCountsList[st];
       });
-
       const container = document.getElementById('dpc-cards-container');
       const emptyEl = document.getElementById('dpc-empty-state');
       if (!container || !emptyEl) return;
@@ -7296,165 +7286,132 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
         const evalData = evaluateDpcRequirements(dpc);
         const nextStatus = DPC_NEXT_STATUS[dpc.status] || null;
         const nextReq = nextStatus ? getDpcRequirementResult(evalData, nextStatus) : null;
-        const progressHtml = renderDpcProgressHtml(evalData, dpc.status);
-        const programMiniBarsHtml = renderDpcProgramMiniBarsHtml(evalData.autoMetrics);
+        const statusStyle = DPC_STATUS_STYLE[dpc.status] || DPC_STATUS_STYLE['Belum Terbentuk'];
+        // Nama variabel di bawah sengaja dipertahankan agar template kartu tidak perlu diubah
+        const sixProgressHtml = renderDpcProgressHtml(evalData, dpc.status);
+        const miniBarsHtml = renderDpcProgramMiniBarsHtml(evalData.autoMetrics);
         const hasKetua = Boolean(String(dpc.ketua_dpc || '').trim());
 
-        const styleCfg = DPC_STATUS_STYLE[dpc.status] || DPC_STATUS_STYLE['Belum Terbentuk'];
-        const cardFrameClass = styleCfg.frame;
-        const statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${styleCfg.badge}">${escapeHtml(dpc.status)}</span>`;
+        const cardFrameClass = statusStyle.frame;
+        const statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${statusStyle.badge}">${escapeHtml(dpc.status)}</span>`;
 
-        const readyPromoteBanner = nextReq?.ok
-          ? `<div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-[11px] font-extrabold">
-              🎉 "${escapeHtml(dpc.nama_dpc)}" telah memenuhi syarat dan siap naik ke <strong>${escapeHtml(nextStatus)}</strong>!
+        const readyMandiriBanner = (nextReq && nextReq.ok)
+          ? `<div class="px-3 py-2 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] font-extrabold">
+              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi seluruh syarat dan siap naik status ke ${escapeHtml(nextStatus)}!
              </div>`
           : '';
 
-        const promoteButtonHtml = nextStatus ? `
-          <button
-            type="button"
-            onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', '${nextStatus}')"
-            ${nextReq.ok ? '' : 'disabled'}
-            class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
-          >
-            Alih Status ke ${nextStatus} &rarr;
-          </button>
+        // 1) Log / riwayat aktivitas sesuai status
+        let logsHtml = '';
+        if (dpc.status === 'Belum Terbentuk') {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Log Aktivitas Penjajakan', jenisList: ['penjajakan'],
+            addJenis: 'penjajakan', deletableJenis: ['penjajakan']
+          });
+        } else if (dpc.status === 'Berkembang') {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Riwayat Aktivitas Penjajakan', jenisList: ['penjajakan']
+          }) + renderDpcLogSectionHtml(dpc, {
+            title: 'Log Aktivitas Pendampingan', jenisList: ['pendampingan'],
+            addJenis: 'pendampingan', deletableJenis: ['pendampingan']
+          });
+        } else if (dpc.status === 'Mandiri') {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Riwayat Aktivitas Penjajakan dan Pendampingan', jenisList: ['penjajakan', 'pendampingan'],
+            addJenis: 'pendampingan', deletableJenis: ['pendampingan']
+          });
+        } else {
+          logsHtml = renderDpcLogSectionHtml(dpc, {
+            title: 'Riwayat Aktivitas Penjajakan dan Pendampingan', jenisList: ['penjajakan', 'pendampingan']
+          });
+        }
+
+        // 2) Panel syarat alih status (Eksis: hanya kelengkapan, tanpa tombol alih status)
+        const promoteFooter = nextStatus ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
+            <span class="text-[10px] font-semibold ${nextReq.ok ? 'text-emerald-700' : 'text-amber-700'}">
+              ${nextReq.ok
+                ? `✓ Seluruh syarat terpenuhi (${nextReq.done}/${nextReq.total}).`
+                : `⚠ Terpenuhi ${nextReq.done}/${nextReq.total} syarat untuk naik ke ${escapeHtml(nextStatus)}.`}
+            </span>
+            <button
+              type="button"
+              onclick="promoteDpcStatus('${escapeHtml(dpc.id)}', '${escapeHtml(nextStatus)}')"
+              ${nextReq.ok ? '' : 'disabled'}
+              class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient disabled:opacity-40 disabled:cursor-not-allowed text-white text-[11px] font-extrabold shadow-2xs cursor-pointer"
+            >
+              Alih Status ke ${escapeHtml(nextStatus)} &rarr;
+            </button>
+          </div>
         ` : '';
 
-        const fieldInputsHtml = renderDpcRequirementInputsHtml(dpc, styleCfg.fields);
-
-        let logAndFormSectionHtml = '';
-        if (dpc.status === 'Belum Terbentuk') {
-          logAndFormSectionHtml = `
-            <div class="space-y-3">
-              ${renderDpcLogSectionHtml(dpc, {
-                title: 'Log Aktivitas Penjajakan',
-                jenisList: ['penjajakan'],
-                addJenis: 'penjajakan',
-                deletableJenis: ['penjajakan']
-              })}
-
-              <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
-                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Syarat Alih Status ke Berkembang</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${fieldInputsHtml}</div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
-                  <span class="text-[10px] font-semibold ${nextReq.ok ? 'text-emerald-700' : 'text-amber-700'}">
-                    ${nextReq.ok ? '✓ SK Pengurus & Alamat Markaz terisi.' : '⚠ Isi SK Pengurus & Alamat Markaz untuk naik ke Berkembang.'}
-                  </span>
-                  ${promoteButtonHtml}
-                </div>
-              </div>
+        const syaratHtml = `
+          <div class="p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2.5">
+            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">
+              ${nextStatus ? `Syarat Alih Status ke ${escapeHtml(nextStatus)}` : 'Kelengkapan DPC Eksis'}
+            </h4>
+            ${dpc.status === 'Belum Terbentuk' ? '' : '<p class="text-[10px] text-slate-500">Kolom angka dianggap terpenuhi apabila lebih dari 0.</p>'}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${renderDpcRequirementInputsHtml(dpc, statusStyle.fields)}
             </div>
-          `;
-        } else if (dpc.status === 'Berkembang') {
-          logAndFormSectionHtml = `
-            <div class="space-y-3">
-              ${renderDpcLogSectionHtml(dpc, {
-                title: 'Log Penjajakan & Pendampingan',
-                jenisList: ['pendampingan', 'penjajakan'],
-                addJenis: 'pendampingan',
-                deletableJenis: ['pendampingan']
-              })}
+            ${promoteFooter}
+          </div>
+        `;
 
-              <div class="p-3 rounded-xl bg-white border border-sky-200 space-y-2.5">
-                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-sky-900">Kelengkapan & Syarat Naik ke Mandiri</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${fieldInputsHtml}</div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                  <span class="text-[10px] font-semibold ${nextReq.ok ? 'text-emerald-700' : 'text-slate-500'}">
-                    ${nextReq.ok ? '✓ Seluruh syarat Mandiri terpenuhi!' : `Terpenuhi ${nextReq.done}/${nextReq.total} syarat untuk Mandiri.`}
-                  </span>
-                  ${promoteButtonHtml}
-                </div>
-              </div>
-            </div>
-          `;
-        } else if (dpc.status === 'Mandiri') {
-          logAndFormSectionHtml = `
-            <div class="space-y-3">
-              ${renderDpcLogSectionHtml(dpc, {
-                title: 'Riwayat Log Penjajakan & Pendampingan',
-                jenisList: ['pendampingan', 'penjajakan']
-              })}
-
-              <div class="p-3 rounded-xl bg-white border border-emerald-200 space-y-2.5">
-                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">Kelengkapan & Syarat Naik ke Eksis</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${fieldInputsHtml}</div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                  <span class="text-[10px] font-semibold ${nextReq.ok ? 'text-emerald-700' : 'text-slate-500'}">
-                    ${nextReq.ok ? '✓ Seluruh syarat Eksis terpenuhi!' : `Terpenuhi ${nextReq.done}/${nextReq.total} syarat untuk Eksis.`}
-                  </span>
-                  ${promoteButtonHtml}
-                </div>
-              </div>
-            </div>
-          `;
-        } else {
-          logAndFormSectionHtml = `
-            <div class="space-y-3">
-              ${renderDpcLogSectionHtml(dpc, {
-                title: 'Riwayat Log Penjajakan & Pendampingan',
-                jenisList: ['pendampingan', 'penjajakan']
-              })}
-
-              <div class="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
-                <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">Data Kelembagaan DPC Eksis</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">${fieldInputsHtml}</div>
-              </div>
-            </div>
-          `;
-        }
+        const conditionalSectionHtml = `<div class="space-y-3">${logsHtml}${syaratHtml}</div>`;
 
         return `
           <article class="bg-white rounded-2xl shadow-xs overflow-hidden transition-all ${cardFrameClass}">
+            <!-- Header Kartu DPC sesuai Mockup -->
             <div class="px-4 py-3.5 border-b border-slate-100 flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2.5 flex-1 min-w-0">
-                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px] font-extrabold shrink-0 mt-0.5">
-                  #${String(idx + 1).padStart(2, '0')}
-                </span>
-                <div class="flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">${escapeHtml(dpc.nama_dpc)}</h3>
-                    ${statusBadge}
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 tabular-nums">
-                      🕌 ${evalData.autoMetrics.totalMasjid} Masjid
-                    </span>
-                  </div>
-
-                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                    <label for="ketua-dpc-input-${escapeHtml(dpc.id)}" class="text-[11px] font-bold text-slate-600 shrink-0">
-                      Ketua:
-                    </label>
-                    <input
-                      type="text"
-                      id="ketua-dpc-input-${escapeHtml(dpc.id)}"
-                      value="${escapeHtml(dpc.ketua_dpc || '')}"
-                      onchange="updateDpcField('${escapeHtml(dpc.id)}', 'ketua_dpc', this.value.trim())"
-                      onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-                      placeholder="Ketik nama Ketua DPC..."
-                      class="flex-1 min-w-[140px] max-w-[230px] px-2.5 py-1 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-teal-500 rounded-lg text-xs font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
-                    />
-                    <button
-                      type="button"
-                      onclick="saveDpcKetuaButton('${escapeHtml(dpc.id)}')"
-                      class="px-2.5 py-1 rounded-lg bg-[#009688] hover:bg-[#007c7a] text-white text-[10px] font-extrabold transition-colors cursor-pointer"
-                    >
-                      Simpan
-                    </button>
-                    ${hasKetua ? `<span class="text-[10px] font-extrabold text-emerald-700">✓</span>` : ''}
-                  </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-mono font-bold text-slate-400">#${String(idx + 1).padStart(2, '0')}</span>
+                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">${escapeHtml(dpc.nama_dpc)}</h3>
+                  ${statusBadge}
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 tabular-nums">
+                    🕌 ${evalData.autoMetrics.totalMasjid} Masjid
+                  </span>
                 </div>
+
+                <!-- Input Langsung Ketua DPC -->
+                <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  <label for="ketua-dpc-input-${escapeHtml(dpc.id)}" class="text-[11px] font-bold text-slate-600 shrink-0">
+                    Ketua:
+                  </label>
+                  <input
+                    type="text"
+                    id="ketua-dpc-input-${escapeHtml(dpc.id)}"
+                    value="${escapeHtml(dpc.ketua_dpc || '')}"
+                    onchange="updateDpcField('${escapeHtml(dpc.id)}', 'ketua_dpc', this.value.trim())"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                    placeholder="Ketik nama Ketua DPC..."
+                    class="flex-1 min-w-[140px] max-w-[230px] px-2.5 py-1 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:border-teal-500 rounded-lg text-xs font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onclick="saveDpcKetuaButton('${escapeHtml(dpc.id)}')"
+                    class="px-2.5 py-1 rounded-lg bg-[#0077b6] hover:bg-[#005f92] text-white text-[10px] font-bold shadow-2xs transition-colors cursor-pointer"
+                  >
+                    Simpan
+                  </button>
+                  ${hasKetua ? `<span class="text-[10px] font-extrabold text-emerald-700">✓</span>` : ''}
+                </div>
+
+                <!-- Mini-Bar 6 Program Masjid DPC -->
+                ${miniBarsHtml}
               </div>
 
-              <button type="button" onclick="confirmDeleteDpc('${escapeHtml(dpc.id)}')" title="Hapus DPC" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer shrink-0">
+              <button type="button" onclick="confirmDeleteDpc('${escapeHtml(dpc.id)}')" title="Hapus DPC" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer shrink-0">
                 Hapus
               </button>
             </div>
 
+            <!-- Isi Kartu DPC Kompak -->
             <div class="p-4 space-y-3">
-              ${readyPromoteBanner}
-              ${progressHtml}
-              ${programMiniBarsHtml}
-              ${logAndFormSectionHtml}
+              ${readyMandiriBanner}
+              ${sixProgressHtml}
+              ${conditionalSectionHtml}
             </div>
           </article>
         `;
@@ -7504,41 +7461,47 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       await persistAndDualSync();
       closeAddDpcModal();
       refreshAllViews();
-      showToast(`${namaDpc} berhasil ditambahkan ke kategori Belum Terbentuk.`, 'success');
+       showToast(`${namaDpc} berhasil ditambahkan dengan status Belum Terbentuk.`, 'success');
     }
 
     async function updateDpcField(dpcId, fieldName, value) {
       const idx = dpcList.findIndex(d => d.id === dpcId);
       if (idx === -1) return;
 
-      const updated = enforceDpcStatusEligibility({ ...dpcList[idx], [fieldName]: value });
-      const demoted = updated.status !== dpcList[idx].status;
-      dpcList[idx] = updated;
+      const updated = { ...dpcList[idx], [fieldName]: value };
+      const enforced = enforceDpcStatusEligibility(updated);
+      dpcList[idx] = enforced;
 
       await persistAndDualSync();
       refreshAllViews();
-      showToast(
-        demoted
-          ? `Data diperbarui. Status otomatis disesuaikan ke ${updated.status} karena syarat belum terpenuhi.`
-          : 'Data kelengkapan DPC diperbarui.',
-        'success'
-      );
+
+      if (enforced.status !== updated.status) {
+        const kurang = getDpcRequirementResult(evaluateDpcRequirements(updated), updated.status)
+          .items.filter(i => !i.done).map(i => i.label).join(', ');
+        showToast(`${updated.nama_dpc} turun status dari ${updated.status} ke ${enforced.status} karena syarat tidak lagi terpenuhi: ${kurang}.`, 'error');
+      } else {
+        showToast('Data kelengkapan DPC diperbarui.', 'success');
+      }
     }
 
     async function promoteDpcStatus(dpcId, targetStatus) {
       const idx = dpcList.findIndex(d => d.id === dpcId);
       if (idx === -1) return;
+      if (!DPC_STATUS_SLUG[targetStatus] || targetStatus === 'Belum Terbentuk') return;
 
       const dpcObj = dpcList[idx];
-      const evalData = evaluateDpcRequirements(dpcObj);
-      const req = getDpcRequirementResult(evalData, targetStatus);
+      const req = getDpcRequirementResult(evaluateDpcRequirements(dpcObj), targetStatus);
 
-      if (!req || !req.ok) {
-        showToast(`Alih status ke ${targetStatus} ditolak: lengkapi seluruh syarat ${targetStatus} terlebih dahulu.`, 'error');
+      if (!req.ok) {
+        const kurang = req.items.filter(i => !i.done).map(i => i.label).join(', ');
+        showToast(`Alih status ke ${targetStatus} ditolak. Syarat yang belum terpenuhi: ${kurang}.`, 'error');
         return;
       }
 
-      dpcList[idx] = { ...dpcObj, status: targetStatus };
+      dpcList[idx] = {
+        ...dpcObj,
+        status: targetStatus
+      };
 
       await persistAndDualSync();
       refreshAllViews();
@@ -7548,14 +7511,19 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
     function openDpcLogModal(dpcId, jenis = 'penjajakan') {
       const dpc = dpcList.find(d => d.id === dpcId);
       if (!dpc) return;
-      const isPendampingan = jenis === 'pendampingan';
+      const jenisFix = DPC_LOG_KEY[jenis] ? jenis : 'penjajakan';
+      const label = DPC_LOG_LABEL[jenisFix];
+
       document.getElementById('form-dpc-log').reset();
       document.getElementById('dpc-log-target-id').value = dpc.id;
-      document.getElementById('dpc-log-jenis').value = isPendampingan ? 'pendampingan' : 'penjajakan';
-      document.getElementById('dpc-log-tanggal').value = getTodayLocalIso();
-      document.getElementById('dpc-log-modal-title').textContent = isPendampingan ? '+ Tambah Log Pendampingan' : '+ Tambah Log Penjajakan';
-      document.getElementById('dpc-log-aktivitas-label').textContent = isPendampingan ? 'Aktivitas Pendampingan' : 'Aktivitas Penjajakan';
-      document.getElementById('dpc-log-modal-sub').textContent = `Catatan ${isPendampingan ? 'pendampingan' : 'penjajakan'} untuk ${dpc.nama_dpc}`;
+      document.getElementById('dpc-log-jenis').value = jenisFix;
+      document.getElementById('dpc-log-tanggal').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('dpc-log-modal-title').textContent = `+ Tambah Log ${label}`;
+      document.getElementById('dpc-log-modal-sub').textContent = `Catatan ${label.toLowerCase()} untuk ${dpc.nama_dpc}`;
+      document.getElementById('dpc-log-aktivitas-label').textContent = `Aktivitas ${label}`;
+      document.getElementById('dpc-log-aktivitas').placeholder = jenisFix === 'pendampingan'
+        ? 'Contoh: Pembinaan Pengurus / Pelatihan Administrasi'
+        : 'Contoh: Silaturahmi Tokoh Masyarakat / Survei Lokasi';
 
       const picInput = document.getElementById('dpc-log-pic');
       const picDatalist = document.getElementById('dpc-log-pic-datalist');
@@ -7582,6 +7550,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       event.preventDefault();
       const dpcId = document.getElementById('dpc-log-target-id').value;
       const jenis = document.getElementById('dpc-log-jenis').value === 'pendampingan' ? 'pendampingan' : 'penjajakan';
+      const logKey = DPC_LOG_KEY[jenis];
       const tanggal = document.getElementById('dpc-log-tanggal').value;
       const aktivitas = document.getElementById('dpc-log-aktivitas').value.trim();
       const pic = document.getElementById('dpc-log-pic').value.trim();
@@ -7593,7 +7562,6 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
         return;
       }
 
-      const logKey = DPC_LOG_KEY[jenis];
       const currentLogs = Array.isArray(dpcList[idx][logKey]) ? dpcList[idx][logKey] : [];
       dpcList[idx] = {
         ...dpcList[idx],
@@ -7610,15 +7578,17 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       const idx = dpcList.findIndex(d => d.id === dpcId);
       if (idx === -1) return;
 
+      const jenisFix = DPC_LOG_KEY[jenis] ? jenis : 'penjajakan';
+      const logKey = DPC_LOG_KEY[jenisFix];
+      const label = DPC_LOG_LABEL[jenisFix].toLowerCase();
       const dpcObj = dpcList[idx];
-      const logKey = DPC_LOG_KEY[jenis === 'pendampingan' ? 'pendampingan' : 'penjajakan'];
       const currentLogs = Array.isArray(dpcObj[logKey]) ? dpcObj[logKey] : [];
       const targetLog = currentLogs[logIndex];
       if (!targetLog) return;
 
       openConfirmModal({
-        title: `Hapus Log ${DPC_LOG_LABEL[jenis] || 'Aktivitas'}`,
-        message: `Hapus aktivitas "${targetLog.aktivitas}" (${targetLog.tanggal || '-'}) dari ${dpcObj.nama_dpc}?`,
+        title: `Hapus Log ${DPC_LOG_LABEL[jenisFix]}`,
+        message: `Hapus aktivitas "${targetLog.aktivitas}" (${targetLog.tanggal || '-'}) dari log ${label} ${dpcObj.nama_dpc}?`,
         confirmText: 'Ya, Hapus Log',
         onConfirm: async () => {
           const updatedLogs = currentLogs.filter((_, i) => i !== logIndex);
@@ -7628,11 +7598,10 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
           };
           await persistAndDualSync();
           refreshAllViews();
-          showToast('Log aktivitas berhasil dihapus.', 'success');
+          showToast(`Log aktivitas ${label} berhasil dihapus.`, 'success');
         }
       });
     }
-
     function confirmDeleteDpc(dpcId) {
       const dpc = dpcList.find(d => d.id === dpcId);
       if (!dpc) return;
@@ -7653,33 +7622,9 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
     // =========================================================================
     // 12. LAMAN KHUTBAH JUMAT (JADWAL, DIREKTORI KHATIB & IMPORT EXCEL)
     // =========================================================================
-    function getTodayLocalIso() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function parseFlexibleExcelDate(rawVal) {
-      if (!rawVal && rawVal !== 0) return '';
-      if (typeof rawVal === 'number' && window.XLSX && XLSX.SSF) {
-        const d = XLSX.SSF.parse_date_code(rawVal);
-        if (d && d.y && d.m && d.d) {
-          return `${String(d.y).padStart(4, '0')}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
-        }
-      }
-      const str = String(rawVal).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      const m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-      return '';
-    }
-
     function formatTanggalJumatId(isoDate) {
-      const clean = normalizeIsoDateOnly(isoDate);
-      if (!clean) return isoDate || '-';
-      const parts = clean.split('-');
+      if (!isoDate) return '-';
+      const parts = String(isoDate).split('-');
       if (parts.length !== 3) return isoDate;
       const y = parts[0];
       const mIdx = parseInt(parts[1], 10) - 1;
@@ -7688,9 +7633,8 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
     }
 
     function formatTanggalLengkapNoDayId(isoDate) {
-      const clean = normalizeIsoDateOnly(isoDate);
-      if (!clean) return isoDate || '-';
-      const parts = clean.split('-');
+      if (!isoDate) return '-';
+      const parts = String(isoDate).split('-');
       if (parts.length !== 3) return isoDate;
       const y = parts[0];
       const mIdx = parseInt(parts[1], 10) - 1;
@@ -7815,8 +7759,10 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
 
       if (resetBtn) {
         if (hasManualSelection) {
-          resetBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+          resetBtn.textContent = 'Reset ke Pekan Berjalan';
+          resetBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer';
         } else {
+          resetBtn.textContent = 'Pekan Berjalan';
           resetBtn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer';
         }
       }
@@ -7824,7 +7770,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       if (statusTextEl) {
         if (hasManualSelection) {
           const sortedDates = [...selectedKhutbahWeeks].sort().map(formatTanggalJumatId).join(', ');
-          statusTextEl.innerHTML = `Menampilkan jadwal pada <strong>${selectedKhutbahWeeks.length} pekan pilihan</strong>: <span class="text-sky-700 font-bold">${escapeHtml(sortedDates)}</span>`;
+          statusTextEl.innerHTML = `Menampilkan jadwal pada <strong>${selectedKhutbahWeeks.length} pekan pilihan</strong>: <span class="text-[#007c7a] font-bold">${escapeHtml(sortedDates)}</span>`;
         } else {
           statusTextEl.innerHTML = `Tidak ada pekan dipilih — otomatis menampilkan jadwal pada <strong>Pekan Berjalan (Jumat, ${escapeHtml(formatTanggalJumatId(CURRENT_WEEK_FRIDAY_ISO))})</strong>.`;
         }
@@ -7835,12 +7781,13 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
         const isSelected = selectedKhutbahWeeks.includes(item.fridayIso);
         const scheduleCount = khutbahJumatList.filter(k => {
           const clean = normalizeIsoDateOnly(k.tanggal);
-          return clean === item.fridayIso || (clean && getFridayOfWeek(clean) === item.fridayIso);
+          const itemFri = clean ? getFridayOfWeek(clean) : '';
+          return clean === item.fridayIso || itemFri === item.fridayIso;
         }).length;
 
-        let cardClass = 'bg-slate-50/70 hover:bg-sky-50 border-slate-200 text-slate-800';
+        let cardClass = 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-800';
         if (isSelected) {
-          cardClass = 'bg-sky-emerald-gradient text-white border-emerald-500 shadow-sm ring-2 ring-sky-400/40';
+          cardClass = 'bg-sky-emerald-gradient text-white border-emerald-500 shadow-sm ring-2 ring-teal-400/40';
         } else if (!hasManualSelection && isCurrentWeek) {
           cardClass = 'bg-emerald-50 border-emerald-400 text-emerald-950 ring-2 ring-emerald-300/50';
         }
@@ -7852,10 +7799,10 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
             class="p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 ${cardClass}"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider ${isSelected ? 'text-white/90' : 'text-sky-700'}">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider ${isSelected ? 'text-white/90' : 'text-[#007c7a]'}">
                 Pekan ${item.weekNumber}
               </span>
-              ${isCurrentWeek ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-emerald-600 text-white'}">Berjalan</span>` : ''}
+              ${isCurrentWeek ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold ${isSelected ? 'bg-white/20 text-white' : 'bg-[#008b74] text-white'}">Berjalan</span>` : ''}
             </div>
             <div class="text-xs font-extrabold leading-tight">
               Jumat, ${escapeHtml(item.labelDate)}
@@ -7898,9 +7845,9 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
 
       const filtered = khutbahJumatList
         .filter(item => {
-          const cleanDate = normalizeIsoDateOnly(item.tanggal);
-          const itemFriday = cleanDate ? getFridayOfWeek(cleanDate) : '';
-          const matchWeek = targetFridays.includes(cleanDate) || targetFridays.includes(item.tanggal) || (itemFriday && targetFridays.includes(itemFriday));
+          const clean = normalizeIsoDateOnly(item.tanggal);
+          const itemFriday = clean ? getFridayOfWeek(clean) : '';
+          const matchWeek = targetFridays.includes(clean) || (itemFriday && targetFridays.includes(itemFriday));
           const matchQ = !q ||
             (item.nama_masjid || '').toLowerCase().includes(q) ||
             (item.wilayah_dpc || '').toLowerCase().includes(q) ||
@@ -7926,8 +7873,8 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
           : '';
 
         const gmapsHtml = item.gmaps
-          ? `<a href="${escapeHtml(item.gmaps)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold">
-              📍 Buka GMaps
+          ? `<a href="${escapeHtml(item.gmaps)}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0077b6] hover:underline">
+              Buka GMaps
              </a>`
           : '';
 
@@ -7937,25 +7884,25 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
             <td class="py-3.5 px-4">
               <div class="font-extrabold text-slate-900">${escapeHtml(item.nama_masjid)}</div>
               <div class="flex flex-wrap items-center">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 mt-1">
+                <span class="text-[11px] font-medium text-slate-500 mt-0.5">
                   ${escapeHtml(item.wilayah_dpc || '-')}
                 </span>
                 ${recTag}
               </div>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-xs font-bold text-slate-700">
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-700 font-medium">
               Jumat, ${escapeHtml(formatTanggalJumatId(item.tanggal))}
             </td>
-            <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(item.khatib_utama)}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(item.khatib_utama)}</td>
             <td class="py-3.5 px-4">
               ${item.khatib_pengganti
-                ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${escapeHtml(item.khatib_pengganti)}</span>`
-                : `<span class="text-xs text-slate-400 italic">-</span>`
+                ? `<span class="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">${escapeHtml(item.khatib_pengganti)}</span>`
+                : `<span class="text-slate-400">—</span>`
               }
             </td>
             <td class="py-3.5 px-4 text-xs text-slate-600">
-              <div>${escapeHtml(item.alamat || '-')}</div>
-              ${gmapsHtml}
+              ${gmapsHtml || escapeHtml(item.alamat || '-')}
+              ${gmapsHtml && item.alamat && item.alamat !== '-' ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.alamat)}</div>` : ''}
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
               <div class="inline-flex items-center gap-2.5 text-xs font-bold">
@@ -8069,7 +8016,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
         document.getElementById('modal-khutbah-title').textContent = 'Edit Jadwal Khutbah Jumat';
         document.getElementById('khutbah-masjid-nama').value = item.nama_masjid || '';
         if (item.wilayah_dpc) document.getElementById('khutbah-wilayah-dpc').value = item.wilayah_dpc;
-        document.getElementById('khutbah-tanggal').value = normalizeIsoDateOnly(item.tanggal) || item.tanggal;
+        document.getElementById('khutbah-tanggal').value = item.tanggal;
         document.getElementById('khutbah-khatib-utama').value = item.khatib_utama;
         document.getElementById('khutbah-khatib-pengganti').value = item.khatib_pengganti || '';
         document.getElementById('khutbah-alamat').value = item.alamat || '';
@@ -8108,7 +8055,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       const matchedMasjid = masjidBinaanList.find(
         m => m.nama_masjid.trim().toLowerCase() === namaMasjidRaw.toLowerCase()
       );
-      const fridayIso = getFridayOfWeek(tanggalRaw);
+      const fridayIso = getFridayOfWeek(new Date(tanggalRaw + 'T00:00:00'));
 
       const entry = {
         id: editId || ('KHT-' + Date.now().toString(36).toUpperCase()),
@@ -8167,6 +8114,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       });
     }
 
+    // --- Import Massal & Ekspor Excel Jadwal Khutbah Jumat ---
     function openKhutbahBulkModal() {
       khutbahBulkParsedRows = [];
       document.getElementById('khutbah-bulk-file-input').value = '';
@@ -8218,6 +8166,21 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       showToast('Template Excel Khutbah Jumat berhasil diunduh.', 'success');
     }
 
+    function parseFlexibleExcelDate(rawVal) {
+      if (!rawVal && rawVal !== 0) return '';
+      if (typeof rawVal === 'number' && window.XLSX && XLSX.SSF) {
+        const d = XLSX.SSF.parse_date_code(rawVal);
+        if (d && d.y && d.m && d.d) {
+          return `${String(d.y).padStart(4, '0')}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+        }
+      }
+      const str = String(rawVal).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return '';
+    }
+
     function handleKhutbahBulkFileChange(event) {
       const file = event.target?.files?.[0];
       if (!file || typeof window.XLSX === 'undefined') return;
@@ -8251,7 +8214,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
               m => m.nama_masjid.toLowerCase() === namaMasjidRaw.toLowerCase()
             );
 
-            const fridayIso = tanggalParsed ? getFridayOfWeek(tanggalParsed) : '';
+            const fridayIso = tanggalParsed ? getFridayOfWeek(new Date(tanggalParsed + 'T00:00:00')) : '';
             const valid = Boolean(namaMasjidRaw && fridayIso && khatibUtama);
 
             const payload = {
@@ -8464,7 +8427,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       };
 
       khutbahJumatList.forEach(item => {
-        const tgl = normalizeIsoDateOnly(item.tanggal) || String(item.tanggal || '');
+        const tgl = String(item.tanggal || '');
         const itemYear = tgl.slice(0, 4);
         const itemMonth = tgl.slice(5, 7);
 
@@ -8542,6 +8505,8 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
         return;
       }
 
+      const maxCountPeriod = Math.max(1, ...filtered.map(k => k.filteredSchedules.length));
+
       emptyEl.classList.add('hidden');
       tbody.innerHTML = filtered.map((k, idx) => {
         const qInfo = k.qualification;
@@ -8556,7 +8521,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
               <button
                 type="button"
                 onclick="openKhatibEditModal(decodeURIComponent('${encodeURIComponent(k.nama_khatib)}'))"
-                class="text-[10px] font-bold text-sky-700 hover:underline cursor-pointer"
+                class="text-[10px] font-bold text-[#0077b6] hover:underline cursor-pointer"
               >
                 Hubungkan nama &rarr;
               </button>
@@ -8564,13 +8529,13 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
           `;
         }
 
-        let qualBadgeHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">Tidak Berkualifikasi</span>`;
+        let qualBadgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Tidak Berkualifikasi</span>`;
         if (qInfo.code === 'DKI 3') {
-          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-400">🏅 Berkualifikasi DKI 3</span>`;
+          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">🏅 Berkualifikasi DKI 3</span>`;
         } else if (qInfo.code === 'DKI 2') {
-          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-400">🎖️ Berkualifikasi DKI 2</span>`;
+          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300">🎖️ Berkualifikasi DKI 2</span>`;
         } else if (qInfo.code === 'DKI 1') {
-          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-400">📜 Berkualifikasi DKI 1</span>`;
+          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-900 border border-teal-300">📜 Berkualifikasi DKI 1</span>`;
         }
 
         const qualSourceNote = qInfo.matchedTraining
@@ -8580,6 +8545,8 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
               : `<span class="block text-[10px] text-amber-700/90 mt-1">Riwayat diklat tidak tersedia (belum terdaftar)</span>`);
 
         const countPeriod = k.filteredSchedules.length;
+        const barPct = countPeriod > 0 ? Math.max(8, Math.round((countPeriod / maxCountPeriod) * 100)) : 0;
+
         return `
           <tr class="hover:bg-slate-50/80 transition-colors">
             <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
@@ -8591,13 +8558,17 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
               ${qualBadgeHtml}
               ${qualSourceNote}
             </td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+            <td class="py-3.5 px-4">
               <button
                 type="button"
                 onclick="openKhatibDetailModal(decodeURIComponent('${encodeURIComponent(k.nama_khatib)}'))"
-                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold tabular-nums cursor-pointer"
+                class="w-full max-w-[200px] mx-auto flex items-center gap-2.5 cursor-pointer group"
+                title="Klik untuk melihat detail jadwal khutbah"
               >
-                <span>${countPeriod} Khutbah</span>
+                <span class="text-xs font-extrabold text-slate-900 w-7 text-right tabular-nums">${countPeriod}</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full bg-sky-emerald-gradient transition-all" style="width: ${barPct}%;"></div>
+                </div>
               </button>
             </td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
@@ -8607,14 +8578,14 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
                   onclick="openKhatibDetailModal(decodeURIComponent('${encodeURIComponent(k.nama_khatib)}'))"
                   class="text-[#007c7a] hover:underline cursor-pointer"
                 >
-                  Detail
+                  Detail Jadwal
                 </button>
                 <button
                   type="button"
                   onclick="openKhatibEditModal(decodeURIComponent('${encodeURIComponent(k.nama_khatib)}'))"
-                  class="text-sky-700 hover:underline cursor-pointer"
+                  class="text-[#0077b6] hover:underline cursor-pointer"
                 >
-                  Ubah Nama
+                  Edit Nama
                 </button>
               </div>
             </td>
@@ -8784,597 +8755,10 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
     }
 
     // =========================================================================
-    // 13. LAMAN TAKLIM (JADWAL RUTIN & KEAKTIFAN PEKANAN / BULANAN)
-    // =========================================================================
-    const TAKLIM_DAY_MAP = {
-      'ahad': 0, 'minggu': 0,
-      'senin': 1,
-      'selasa': 2,
-      'rabu': 3,
-      'kamis': 4,
-      'jumat': 5, "jum'at": 5,
-      'sabtu': 6
-    };
-
-    function isTaklimBulanan(taklimObj) {
-      return taklimObj?.frekuensi === 'Bulanan';
-    }
-
-    function getTaklimMeetingDateIso(fridayIso, hariLabel) {
-      const cleanFri = normalizeIsoDateOnly(fridayIso);
-      if (!cleanFri) return '';
-      const parts = cleanFri.split('-').map(Number);
-      const d = new Date(parts[0], parts[1] - 1, parts[2]);
-      if (isNaN(d.getTime())) return cleanFri;
-
-      const targetDay = Object.prototype.hasOwnProperty.call(TAKLIM_DAY_MAP, String(hariLabel || '').trim().toLowerCase())
-        ? TAKLIM_DAY_MAP[String(hariLabel || '').trim().toLowerCase()]
-        : 5;
-
-      const offsetFromFriday = targetDay === 0 ? 2 : (targetDay - 5);
-      d.setDate(d.getDate() + offsetFromFriday);
-
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function getCalendarFridaysBetween(startIso, endIso) {
-      const sClean = normalizeIsoDateOnly(startIso);
-      const eClean = normalizeIsoDateOnly(endIso);
-      if (!sClean || !eClean || sClean > eClean) return [];
-
-      const sParts = sClean.split('-').map(Number);
-      const eParts = eClean.split('-').map(Number);
-      const startDate = new Date(sParts[0], sParts[1] - 1, sParts[2]);
-      const endDate = new Date(eParts[0], eParts[1] - 1, eParts[2]);
-
-      const firstFriStr = getFridayOfWeek(startDate);
-      if (!firstFriStr) return [];
-      const fParts = firstFriStr.split('-').map(Number);
-      const cur = new Date(fParts[0], fParts[1] - 1, fParts[2]);
-
-      const result = [];
-      while (cur <= endDate) {
-        const yyyy = cur.getFullYear();
-        const mm = String(cur.getMonth() + 1).padStart(2, '0');
-        const dd = String(cur.getDate()).padStart(2, '0');
-        const iso = `${yyyy}-${mm}-${dd}`;
-        if (iso >= firstFriStr) {
-          result.push(iso);
-        }
-        cur.setDate(cur.getDate() + 7);
-      }
-      return result;
-    }
-
-    function getCalendarMonthsBetween(startIso, endIso) {
-      const sClean = normalizeIsoDateOnly(startIso);
-      const eClean = normalizeIsoDateOnly(endIso);
-      if (!sClean || !eClean || sClean > eClean) return [];
-
-      const startYear = parseInt(sClean.slice(0, 4), 10);
-      const startMonth = parseInt(sClean.slice(5, 7), 10) - 1;
-      const endYear = parseInt(eClean.slice(0, 4), 10);
-      const endMonth = parseInt(eClean.slice(5, 7), 10) - 1;
-
-      const cur = new Date(startYear, startMonth, 1);
-      const limit = new Date(endYear, endMonth, 1);
-      const result = [];
-
-      while (cur <= limit) {
-        const yyyy = cur.getFullYear();
-        const mm = String(cur.getMonth() + 1).padStart(2, '0');
-        result.push(`${yyyy}-${mm}`);
-        cur.setMonth(cur.getMonth() + 1);
-      }
-      return result;
-    }
-
-    function formatBulanKeyId(ymKey) {
-      const clean = String(ymKey || '').trim();
-      const parts = clean.split('-');
-      if (parts.length !== 2) return clean || '-';
-      const mIdx = parseInt(parts[1], 10) - 1;
-      return `${BULAN_ID_FULL_LIST[mIdx] || parts[1]} ${parts[0]}`;
-    }
-
-    function getTaklimEffectiveEndIso(taklimObj) {
-      const todayIso = getTodayLocalIso();
-      if (taklimObj?.status === 'Selesai') {
-        const endIso = normalizeIsoDateOnly(taklimObj.tanggal_selesai);
-        if (endIso) return endIso < todayIso ? endIso : todayIso;
-      }
-      return todayIso;
-    }
-
-    function calculateTaklimActivityStats(taklimObj, customStart = '', customEnd = '') {
-      const startIso = normalizeIsoDateOnly(customStart) || normalizeIsoDateOnly(taklimObj?.tanggal_mulai) || getTodayLocalIso();
-      const rawEnd = normalizeIsoDateOnly(customEnd) || getTaklimEffectiveEndIso(taklimObj);
-      const endIso = rawEnd < startIso ? startIso : rawEnd;
-
-      const bulanan = isTaklimBulanan(taklimObj);
-      const periods = bulanan
-        ? getCalendarMonthsBetween(startIso, endIso)
-        : getCalendarFridaysBetween(startIso, endIso);
-
-      const attendedSet = new Set(Array.isArray(taklimObj?.pekan_aktif) ? taklimObj.pekan_aktif : []);
-      const doneCount = periods.filter(p => attendedSet.has(p)).length;
-      const totalPeriods = periods.length;
-      const pct = totalPeriods > 0 ? Math.round((doneCount / totalPeriods) * 100) : 0;
-
-      return {
-        doneCount,
-        totalPeriods,
-        pct,
-        startIso,
-        endIso,
-        periods,
-        unitLabel: bulanan ? 'bulan' : 'pekan'
-      };
-    }
-
-    function getEffectiveTaklimStatus(taklimObj) {
-      if (taklimObj?.status === 'Selesai') {
-        return { status: 'Selesai', reason: 'Selesai' };
-      }
-      const attendedSet = new Set(Array.isArray(taklimObj?.pekan_aktif) ? taklimObj.pekan_aktif : []);
-      const todayIso = getTodayLocalIso();
-      const startIso = normalizeIsoDateOnly(taklimObj?.tanggal_mulai) || todayIso;
-
-      if (isTaklimBulanan(taklimObj)) {
-        const months = getCalendarMonthsBetween(startIso, todayIso);
-        if (months.length >= 3) {
-          const last3 = months.slice(-3);
-          const anyInLast3 = last3.some(m => attendedSet.has(m));
-          if (!anyInLast3) {
-            return { status: 'Vakum', reason: 'Tidak aktif 3 bulan terakhir' };
-          }
-        }
-        return { status: 'Aktif', reason: 'Aktif' };
-      }
-
-      const fridays = getCalendarFridaysBetween(startIso, todayIso);
-      if (fridays.length >= 4) {
-        const last4 = fridays.slice(-4);
-        const anyInLast4 = last4.some(f => attendedSet.has(f));
-        if (!anyInLast4) {
-          return { status: 'Vakum', reason: 'Tidak aktif 4 pekan terakhir' };
-        }
-      }
-
-      return { status: 'Aktif', reason: 'Aktif' };
-    }
-
-    function populateTaklimMasjidDropdown(selectedVal = '') {
-      const sel = document.getElementById('taklim-masjid-select');
-      if (!sel) return;
-      const options = masjidBinaanList.map(m =>
-        `<option value="${escapeHtml(m.nama_masjid)}">${escapeHtml(m.nama_masjid)} (${escapeHtml(m.wilayah_dpc || '')})</option>`
-      );
-      if (selectedVal && !masjidBinaanList.some(m => m.nama_masjid === selectedVal)) {
-        options.unshift(`<option value="${escapeHtml(selectedVal)}">${escapeHtml(selectedVal)}</option>`);
-      }
-      sel.innerHTML = options.length > 0
-        ? options.join('')
-        : `<option value="">Belum ada Masjid Binaan terdaftar</option>`;
-      if (selectedVal) sel.value = selectedVal;
-    }
-
-    function handleTaklimStatusFormChange() {
-      const stVal = document.getElementById('taklim-status')?.value || 'Aktif';
-      const wrap = document.getElementById('taklim-tanggal-selesai-wrapper');
-      const endInput = document.getElementById('taklim-tanggal-selesai');
-      if (!wrap || !endInput) return;
-
-      if (stVal === 'Selesai') {
-        wrap.classList.remove('hidden');
-        endInput.required = true;
-        if (!endInput.value) endInput.value = getTodayLocalIso();
-      } else {
-        wrap.classList.add('hidden');
-        endInput.required = false;
-      }
-    }
-
-    function openTaklimFormModal(editId = null) {
-      document.getElementById('form-taklim').reset();
-      const freqSel = document.getElementById('taklim-frekuensi');
-
-      if (editId) {
-        const item = taklimList.find(t => t.id === editId);
-        if (!item) return;
-        document.getElementById('taklim-edit-id').value = item.id;
-        document.getElementById('modal-taklim-title').textContent = 'Edit Jadwal Taklim Rutin';
-        populateTaklimMasjidDropdown(item.nama_masjid || '');
-        document.getElementById('taklim-hari').value = item.hari || 'Ahad';
-        document.getElementById('taklim-pukul').value = item.pukul || '';
-        if (freqSel) freqSel.value = isTaklimBulanan(item) ? 'Bulanan' : 'Pekanan';
-        document.getElementById('taklim-pemateri').value = item.pemateri || '';
-        document.getElementById('taklim-pembahasan').value = item.pembahasan || '';
-        document.getElementById('taklim-tanggal-mulai').value = normalizeIsoDateOnly(item.tanggal_mulai) || getTodayLocalIso();
-        document.getElementById('taklim-status').value = item.status === 'Selesai' ? 'Selesai' : 'Aktif';
-        document.getElementById('taklim-tanggal-selesai').value = normalizeIsoDateOnly(item.tanggal_selesai) || '';
-      } else {
-        document.getElementById('taklim-edit-id').value = '';
-        document.getElementById('modal-taklim-title').textContent = 'Tambah Jadwal Taklim Rutin';
-        populateTaklimMasjidDropdown('');
-        if (freqSel) freqSel.value = 'Pekanan';
-        document.getElementById('taklim-tanggal-mulai').value = getTodayLocalIso();
-        document.getElementById('taklim-status').value = 'Aktif';
-        document.getElementById('taklim-tanggal-selesai').value = '';
-      }
-
-      handleTaklimStatusFormChange();
-      document.getElementById('modal-taklim-form').classList.remove('hidden');
-    }
-
-    function closeTaklimFormModal() {
-      document.getElementById('modal-taklim-form').classList.add('hidden');
-    }
-
-    async function handleSaveTaklimSubmit(event) {
-      event.preventDefault();
-      const editId = document.getElementById('taklim-edit-id').value;
-      const namaMasjid = (document.getElementById('taklim-masjid-select')?.value || '').trim();
-      const hari = document.getElementById('taklim-hari').value;
-      const pukul = document.getElementById('taklim-pukul').value.trim();
-      const frekuensi = document.getElementById('taklim-frekuensi')?.value === 'Bulanan' ? 'Bulanan' : 'Pekanan';
-      const pemateri = document.getElementById('taklim-pemateri').value.trim();
-      const pembahasan = document.getElementById('taklim-pembahasan').value.trim();
-      const tanggalMulai = document.getElementById('taklim-tanggal-mulai').value;
-      const status = document.getElementById('taklim-status').value === 'Selesai' ? 'Selesai' : 'Aktif';
-      const tanggalSelesai = status === 'Selesai' ? document.getElementById('taklim-tanggal-selesai').value : '';
-
-      if (!namaMasjid || !hari || !pukul || !pemateri || !pembahasan || !tanggalMulai) {
-        showToast('Lengkapi seluruh field wajib jadwal taklim.', 'error');
-        return;
-      }
-
-      const matchedMasjid = masjidBinaanList.find(
-        m => m.nama_masjid.trim().toLowerCase() === namaMasjid.toLowerCase()
-      );
-      const existing = editId ? taklimList.find(t => t.id === editId) : null;
-
-      const obj = {
-        id: editId || ('TKL-' + Date.now().toString(36).toUpperCase()),
-        masjid_id: matchedMasjid ? matchedMasjid.id : (existing?.masjid_id || ''),
-        nama_masjid: namaMasjid,
-        wilayah_dpc: matchedMasjid ? matchedMasjid.wilayah_dpc : (existing?.wilayah_dpc || 'DPC Pasangkayu'),
-        hari,
-        pukul,
-        frekuensi,
-        pemateri,
-        pembahasan,
-        tanggal_mulai: tanggalMulai,
-        status,
-        tanggal_selesai: tanggalSelesai,
-        pekan_aktif: Array.isArray(existing?.pekan_aktif) ? existing.pekan_aktif : [],
-        jumlah_peserta: (existing?.jumlah_peserta && typeof existing.jumlah_peserta === 'object') ? existing.jumlah_peserta : {}
-      };
-
-      if (editId) {
-        const idx = taklimList.findIndex(t => t.id === editId);
-        if (idx !== -1) taklimList[idx] = obj;
-        showToast('Jadwal Taklim berhasil diperbarui.', 'success');
-      } else {
-        taklimList.unshift(obj);
-        showToast('Jadwal Taklim baru berhasil ditambahkan.', 'success');
-      }
-
-      await persistAndDualSync();
-      closeTaklimFormModal();
-      refreshAllViews();
-    }
-
-    function confirmDeleteTaklim(id) {
-      openConfirmModal({
-        title: 'Hapus Jadwal Taklim',
-        message: 'Apakah Anda yakin ingin menghapus jadwal taklim ini beserta catatan keaktifannya?',
-        confirmText: 'Ya, Hapus',
-        onConfirm: async () => {
-          taklimList = taklimList.filter(t => t.id !== id);
-          await deleteRecordFromSupabase(id);
-          await persistAndDualSync();
-          refreshAllViews();
-          showToast('Jadwal Taklim berhasil dihapus.', 'success');
-        }
-      });
-    }
-
-    function resetTaklimPeriodFilter() {
-      const sEl = document.getElementById('taklim-period-start');
-      const eEl = document.getElementById('taklim-period-end');
-      if (sEl) sEl.value = '';
-      if (eEl) eEl.value = '';
-      renderTaklimTable();
-    }
-
-    function renderTaklimTable() {
-      const tbody = document.getElementById('taklim-tbody');
-      const emptyEl = document.getElementById('taklim-empty-state');
-      if (!tbody || !emptyEl) return;
-
-      const q = (document.getElementById('search-taklim')?.value || '').trim().toLowerCase();
-      const periodStart = document.getElementById('taklim-period-start')?.value || '';
-      const periodEnd = document.getElementById('taklim-period-end')?.value || '';
-      const summaryEl = document.getElementById('taklim-period-summary');
-
-      if (summaryEl) {
-        if (periodStart || periodEnd) {
-          summaryEl.innerHTML = `Menampilkan persentase keaktifan untuk periode <strong>${escapeHtml(periodStart || 'awal berjalan')}</strong> s/d <strong>${escapeHtml(periodEnd || 'pekan berjalan')}</strong>.`;
-        } else {
-          summaryEl.innerHTML = `Menampilkan persentase keaktifan terhitung <strong>sejak awal masing-masing taklim berjalan</strong> hingga pekan/bulan berjalan.`;
-        }
-      }
-
-      const filtered = taklimList.filter(t =>
-        !q ||
-        (t.nama_masjid || '').toLowerCase().includes(q) ||
-        (t.hari || '').toLowerCase().includes(q) ||
-        (t.pukul || '').toLowerCase().includes(q) ||
-        (t.frekuensi || '').toLowerCase().includes(q) ||
-        (t.pemateri || '').toLowerCase().includes(q) ||
-        (t.pembahasan || '').toLowerCase().includes(q)
-      );
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      tbody.innerHTML = filtered.map((t, idx) => {
-        const effStatus = getEffectiveTaklimStatus(t);
-        const stats = calculateTaklimActivityStats(t, periodStart, periodEnd);
-
-        let statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">Aktif</span>`;
-        if (effStatus.status === 'Vakum') {
-          statusBadge = `<span title="${escapeHtml(effStatus.reason)}" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">Vakum</span>`;
-        } else if (effStatus.status === 'Selesai') {
-          statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300">Selesai</span>`;
-        }
-
-        const freqBadge = isTaklimBulanan(t)
-          ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-bold">Bulanan</span>`
-          : '';
-
-        return `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
-            <td class="py-3.5 px-4">
-              <div class="font-extrabold text-slate-900">${escapeHtml(t.nama_masjid)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(t.wilayah_dpc || '')} • Mulai: ${escapeHtml(formatTanggalJumatId(t.tanggal_mulai))}</div>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap text-xs font-bold text-slate-800">
-              ${escapeHtml(t.hari || '-')}, ${escapeHtml(t.pukul || '-')}${freqBadge}
-            </td>
-            <td class="py-3.5 px-4 font-semibold text-slate-800">${escapeHtml(t.pemateri)}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-700">${escapeHtml(t.pembahasan)}</td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <button
-                type="button"
-                onclick="openTaklimKeaktifanModal('${escapeHtml(t.id)}')"
-                title="Klik untuk membuka checklist keaktifan"
-                class="inline-flex flex-col items-center px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition-colors cursor-pointer"
-              >
-                <span class="text-xs font-extrabold tabular-nums">${stats.pct}%</span>
-                <span class="text-[10px] text-emerald-700 tabular-nums">${stats.doneCount}/${stats.totalPeriods} ${stats.unitLabel}</span>
-              </button>
-            </td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-2.5 text-xs font-bold">
-                <button type="button" onclick="openTaklimFormModal('${escapeHtml(t.id)}')" class="text-[#007c7a] hover:underline cursor-pointer">Ubah</button>
-                <button type="button" onclick="confirmDeleteTaklim('${escapeHtml(t.id)}')" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function openTaklimKeaktifanModal(taklimId) {
-      const t = taklimList.find(item => item.id === taklimId);
-      if (!t) return;
-
-      const bulanan = isTaklimBulanan(t);
-      document.getElementById('keaktifan-taklim-id').value = t.id;
-      document.getElementById('keaktifan-modal-badge').textContent = bulanan ? 'Checklist Keaktifan Bulanan' : 'Checklist Keaktifan Pekanan';
-      document.getElementById('keaktifan-checklist-title').textContent = bulanan
-        ? 'Centang Bulan Terlaksana & Jumlah Peserta'
-        : 'Centang Pekan Terlaksana & Jumlah Peserta (Kalender Berjalan)';
-      document.getElementById('keaktifan-modal-masjid').textContent = t.nama_masjid;
-      document.getElementById('keaktifan-modal-meta').textContent =
-        `${t.hari}, ${t.pukul} (${bulanan ? 'Bulanan' : 'Pekanan'}) • Pemateri: ${t.pemateri} • Mulai: ${formatTanggalJumatId(t.tanggal_mulai)}`;
-
-      document.getElementById('modal-keaktifan-start').value = document.getElementById('taklim-period-start')?.value || '';
-      document.getElementById('modal-keaktifan-end').value = document.getElementById('taklim-period-end')?.value || '';
-
-      renderTaklimKeaktifanChecklist();
-      document.getElementById('modal-taklim-keaktifan').classList.remove('hidden');
-    }
-
-    function closeTaklimKeaktifanModal() {
-      document.getElementById('modal-taklim-keaktifan').classList.add('hidden');
-    }
-
-    function resetModalKeaktifanPeriod() {
-      document.getElementById('modal-keaktifan-start').value = '';
-      document.getElementById('modal-keaktifan-end').value = '';
-      renderTaklimKeaktifanChecklist();
-    }
-
-    function renderTaklimKeaktifanChecklist() {
-      const taklimId = document.getElementById('keaktifan-taklim-id')?.value;
-      const t = taklimList.find(item => item.id === taklimId);
-      if (!t) return;
-
-      const cStart = document.getElementById('modal-keaktifan-start')?.value || '';
-      const cEnd = document.getElementById('modal-keaktifan-end')?.value || '';
-      const stats = calculateTaklimActivityStats(t, cStart, cEnd);
-
-      document.getElementById('keaktifan-score-detail').textContent =
-        `${stats.doneCount} dari ${stats.totalPeriods} ${stats.unitLabel} terlaksana (${formatTanggalJumatId(stats.startIso)} s/d ${formatTanggalJumatId(stats.endIso)})`;
-      document.getElementById('keaktifan-score-pct').textContent = `${stats.pct}%`;
-
-      const attendedSet = new Set(Array.isArray(t.pekan_aktif) ? t.pekan_aktif : []);
-      const pesertaMap = (t.jumlah_peserta && typeof t.jumlah_peserta === 'object') ? t.jumlah_peserta : {};
-      const bulanan = isTaklimBulanan(t);
-      const container = document.getElementById('keaktifan-weeks-checklist');
-
-      if (!container) return;
-      if (stats.periods.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 italic col-span-full">Tidak ada ${stats.unitLabel} dalam rentang tanggal ini.</p>`;
-        return;
-      }
-
-      const displayList = [...stats.periods].reverse();
-      container.innerHTML = displayList.map((periodKey, idx) => {
-        const isChecked = attendedSet.has(periodKey);
-        const label = bulanan
-          ? formatBulanKeyId(periodKey)
-          : `${t.hari || 'Jumat'}, ${formatTanggalJumatId(getTaklimMeetingDateIso(periodKey, t.hari))}`;
-        const rawPeserta = pesertaMap[periodKey];
-        const pesertaVal = (rawPeserta !== undefined && rawPeserta !== null && rawPeserta !== '') ? String(rawPeserta) : '';
-
-        return `
-          <div class="p-2.5 rounded-xl border transition-colors flex flex-col gap-2 ${
-            isChecked ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-white border-slate-200 text-slate-700'
-          }">
-            <label class="flex items-center justify-between gap-2 cursor-pointer">
-              <div class="flex items-center gap-2 min-w-0">
-                <input
-                  type="checkbox"
-                  ${isChecked ? 'checked' : ''}
-                  onchange="toggleSingleTaklimWeek('${escapeHtml(t.id)}', '${escapeHtml(periodKey)}', this.checked)"
-                  class="w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0"
-                />
-                <span class="text-xs font-bold truncate">${escapeHtml(label)}</span>
-              </div>
-              <span class="text-[10px] font-mono text-slate-400 shrink-0">#${stats.periods.length - idx}</span>
-            </label>
-            <div class="flex items-center justify-between gap-2 pl-6">
-              <label for="peserta-${escapeHtml(t.id)}-${escapeHtml(periodKey)}" class="text-[11px] font-semibold text-slate-600 shrink-0">Jumlah Peserta</label>
-              <input
-                type="number"
-                id="peserta-${escapeHtml(t.id)}-${escapeHtml(periodKey)}"
-                min="0"
-                step="1"
-                value="${escapeHtml(pesertaVal)}"
-                onchange="updateTaklimPesertaCount('${escapeHtml(t.id)}', '${escapeHtml(periodKey)}', this.value)"
-                placeholder="0"
-                class="w-24 px-2 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-900 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function updateTaklimPesertaCount(taklimId, periodKey, rawVal) {
-      const idx = taklimList.findIndex(item => item.id === taklimId);
-      if (idx === -1) return;
-
-      const currentPeserta = (taklimList[idx].jumlah_peserta && typeof taklimList[idx].jumlah_peserta === 'object')
-        ? { ...taklimList[idx].jumlah_peserta }
-        : {};
-      const trimmed = String(rawVal ?? '').trim();
-      const numVal = parseInt(trimmed, 10);
-
-      if (trimmed === '' || isNaN(numVal) || numVal < 0) {
-        delete currentPeserta[periodKey];
-      } else {
-        currentPeserta[periodKey] = numVal;
-      }
-
-      taklimList[idx] = {
-        ...taklimList[idx],
-        jumlah_peserta: currentPeserta
-      };
-
-      await persistAndDualSync();
-      if (currentPage === 'dashboard') {
-        renderDashboardTaklimPesertaChart();
-      }
-    }
-
-    async function toggleSingleTaklimWeek(taklimId, periodKey, checked) {
-      const idx = taklimList.findIndex(item => item.id === taklimId);
-      if (idx === -1) return;
-
-      const setObj = new Set(Array.isArray(taklimList[idx].pekan_aktif) ? taklimList[idx].pekan_aktif : []);
-      if (checked) setObj.add(periodKey);
-      else setObj.delete(periodKey);
-
-      taklimList[idx] = {
-        ...taklimList[idx],
-        pekan_aktif: Array.from(setObj)
-      };
-
-      await persistAndDualSync();
-      renderTaklimKeaktifanChecklist();
-      renderTaklimTable();
-      updateDashboardCards();
-    }
-
-    async function toggleAllVisibleTaklimWeeks(checked) {
-      const taklimId = document.getElementById('keaktifan-taklim-id')?.value;
-      const idx = taklimList.findIndex(item => item.id === taklimId);
-      if (idx === -1) return;
-
-      const cStart = document.getElementById('modal-keaktifan-start')?.value || '';
-      const cEnd = document.getElementById('modal-keaktifan-end')?.value || '';
-      const stats = calculateTaklimActivityStats(taklimList[idx], cStart, cEnd);
-
-      const setObj = new Set(Array.isArray(taklimList[idx].pekan_aktif) ? taklimList[idx].pekan_aktif : []);
-      stats.periods.forEach(p => {
-        if (checked) setObj.add(p);
-        else setObj.delete(p);
-      });
-
-      taklimList[idx] = {
-        ...taklimList[idx],
-        pekan_aktif: Array.from(setObj)
-      };
-
-      await persistAndDualSync();
-      renderTaklimKeaktifanChecklist();
-      renderTaklimTable();
-      updateDashboardCards();
-    }
-
-    // =========================================================================
-    // 14. MODAL KONFIRMASI CUSTOM
-    // =========================================================================
-    let pendingConfirmCallback = null;
-
-    function openConfirmModal({ title, message, confirmText = 'Ya, Lanjutkan', onConfirm }) {
-      document.getElementById('confirm-title').textContent = title || 'Konfirmasi Tindakan';
-      document.getElementById('confirm-message').textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
-      document.getElementById('confirm-execute-btn').textContent = confirmText;
-      pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
-      document.getElementById('modal-confirm').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      pendingConfirmCallback = null;
-      document.getElementById('modal-confirm').classList.add('hidden');
-    }
-
-    document.getElementById('confirm-execute-btn')?.addEventListener('click', async () => {
-      const cb = pendingConfirmCallback;
-      closeConfirmModal();
-      if (cb) await cb();
-    });
-
-    // =========================================================================
-    // 15. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI & MULTI-UKURAN)
+    // 12B. EKSPOR POSTER JADWAL KHUTBAH JUMAT (JPG PERSEGI & MULTI-UKURAN)
     // =========================================================================
     const JPG_ITEMS_PER_SLIDE = 8;
-    const POSTER_LOGO_SRC = 'logo.png';
+    const POSTER_LOGO_SRC = 'logo-poster.png';
 
     function preloadFrameLogoForCanvas() {
       if (cachedFrameLogoImage) {
@@ -9383,128 +8767,104 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
         }
         return;
       }
-      if (frameLogoLoadAttempted) return;
+
       frameLogoLoadAttempted = true;
+      const tryLoadLogoUrl = (srcUrl, nextFallback) => {
+        fetch(`${srcUrl}?v=${Date.now()}`, { cache: 'no-store' })
+          .then(res => {
+            if (!res.ok) throw new Error('Logo tidak ditemukan');
+            return res.blob();
+          })
+          .then(blob => {
+            const objUrl = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = function () {
+              cachedFrameLogoImage = img;
+              if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
+                renderKhutbahJpgCanvas();
+              }
+            };
+            img.onerror = () => { if (nextFallback) nextFallback(); };
+            img.src = objUrl;
+          })
+          .catch(() => {
+            if (nextFallback) nextFallback();
+          });
+      };
 
-      const cacheBuster = `${POSTER_LOGO_SRC}?v=${Date.now()}`;
-
-      fetch(cacheBuster, { cache: 'no-store' })
-        .then(res => {
-          if (!res.ok) throw new Error('Logo poster tidak ditemukan');
-          return res.blob();
-        })
-        .then(blob => {
-          const objUrl = URL.createObjectURL(blob);
-          const img = new Image();
-          img.onload = function () {
-            cachedFrameLogoImage = img;
-            if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
-              renderKhutbahJpgCanvas();
-            }
-          };
-          img.src = objUrl;
-        })
-        .catch(() => {
-          const fallbackImg = new Image();
-          fallbackImg.onload = function () {
-            cachedFrameLogoImage = fallbackImg;
-            if (!document.getElementById('modal-khutbah-jpg')?.classList.contains('hidden')) {
-              renderKhutbahJpgCanvas();
-            }
-          };
-          fallbackImg.src = POSTER_LOGO_SRC;
-        });
+      tryLoadLogoUrl(POSTER_LOGO_SRC, () => {
+        tryLoadLogoUrl('logo.png', null);
+      });
     }
 
-    function populateJpgWeekOptions() {
-      const weekSel = document.getElementById('jpg-poster-week-select');
-      if (!weekSel) return;
-
-      const uniqueFridaysSet = new Set();
-      (khutbahJumatList || []).forEach(item => {
-        const clean = normalizeIsoDateOnly(item?.tanggal);
-        const fri = clean ? (getFridayOfWeek(clean) || clean) : '';
-        if (fri) uniqueFridaysSet.add(fri);
-      });
-
-      const sortedFridays = Array.from(uniqueFridaysSet).sort((a, b) => b.localeCompare(a));
-      let html = `<option value="ACTIVE">Sesuai Pekan Aktif di Kalender</option>`;
-      html += `<option value="ALL_WEEKS">Semua Jadwal Tersedia (${khutbahJumatList.length})</option>`;
-      sortedFridays.forEach(fri => {
-        const cnt = khutbahJumatList.filter(k => {
-          const c = normalizeIsoDateOnly(k.tanggal);
-          return c === fri || (c && getFridayOfWeek(c) === fri);
-        }).length;
-        html += `<option value="${escapeHtml(fri)}">Jumat, ${escapeHtml(formatTanggalLengkapNoDayId(fri))} (${cnt} jadwal)</option>`;
-      });
-
-      weekSel.innerHTML = html;
-      if (sortedFridays.includes(CURRENT_WEEK_FRIDAY_ISO)) {
-        weekSel.value = CURRENT_WEEK_FRIDAY_ISO;
-      } else {
-        weekSel.value = 'ACTIVE';
-      }
+    function getJpgItemsPerSlide(height) {
+      return height >= 1600 ? 12 : (height >= 1300 ? 10 : JPG_ITEMS_PER_SLIDE);
     }
 
-    function handleJpgWeekSelectChange() {
-      const weekVal = document.getElementById('jpg-poster-week-select')?.value || 'ACTIVE';
-      const subInput = document.getElementById('jpg-poster-subtitle');
-
-      if (subInput) {
-        if (weekVal === 'ALL_WEEKS') {
-          subInput.value = `Tahun ${khutbahSelectedYear || new Date().getFullYear()}`;
-        } else if (weekVal === 'ACTIVE') {
-          const targetFridays = getActiveKhutbahTargetFridays();
-          subInput.value = selectedKhutbahWeeks.length > 0
-            ? [...selectedKhutbahWeeks].sort().map(formatTanggalLengkapNoDayId).join(' • ')
-            : formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO);
-        } else {
-          subInput.value = formatTanggalLengkapNoDayId(weekVal);
-        }
-      }
-
-      khutbahJpgCurrentSlide = 0;
-      renderKhutbahJpgCanvas();
+    function getAllScheduledFridaysSorted() {
+      const countsByFriday = new Map();
+      khutbahJumatList.forEach(item => {
+        const cleanTgl = normalizeIsoDateOnly(item.tanggal);
+        const fri = cleanTgl ? (getFridayOfWeek(cleanTgl) || cleanTgl) : '';
+        if (!fri) return;
+        countsByFriday.set(fri, (countsByFriday.get(fri) || 0) + 1);
+      });
+      return Array.from(countsByFriday.entries())
+        .map(([fridayIso, count]) => ({ fridayIso, count }))
+        .sort((a, b) => a.fridayIso.localeCompare(b.fridayIso));
     }
 
     function getKhutbahActiveItemsForPoster() {
-      const weekSelVal = document.getElementById('jpg-poster-week-select')?.value || 'ACTIVE';
-      const targetFridays = weekSelVal === 'ALL_WEEKS'
-        ? null
-        : (weekSelVal === 'ACTIVE' ? getActiveKhutbahTargetFridays() : [weekSelVal]);
-
+      const weekMode = document.getElementById('jpg-poster-week-select')?.value || 'ACTIVE';
+      const targetFridays = getActiveKhutbahTargetFridays();
       const q = (document.getElementById('search-khutbah')?.value || '').trim().toLowerCase();
       const dpcFilter = document.getElementById('jpg-poster-dpc-filter')?.value || 'ALL';
 
-      return (khutbahJumatList || [])
+      return khutbahJumatList
         .filter(item => {
-          if (!item) return false;
-          const rawTgl = String(item.tanggal || '').trim();
-          const cleanTgl = normalizeIsoDateOnly(rawTgl);
-          let itemFriday = '';
-          if (cleanTgl) {
-            itemFriday = getFridayOfWeek(cleanTgl);
+          const cleanTgl = normalizeIsoDateOnly(item.tanggal);
+          const itemFriday = cleanTgl ? getFridayOfWeek(cleanTgl) : '';
+
+          let matchWeek = true;
+          if (weekMode === 'ALL_SCHEDULES') {
+            matchWeek = true;
+          } else if (weekMode && weekMode !== 'ACTIVE') {
+            matchWeek = cleanTgl === weekMode || itemFriday === weekMode;
+          } else {
+            matchWeek = targetFridays.includes(cleanTgl) || (itemFriday && targetFridays.includes(itemFriday));
           }
 
-          const matchWeek =
-            targetFridays === null ||
-            targetFridays.length === 0 ||
-            targetFridays.includes(rawTgl) ||
-            (cleanTgl && targetFridays.includes(cleanTgl)) ||
-            (itemFriday && targetFridays.includes(itemFriday));
-
-          const itemDpc = String(item.wilayah_dpc || '').trim();
-          const matchDpc = dpcFilter === 'ALL' || itemDpc === dpcFilter;
-
+          const matchDpc = dpcFilter === 'ALL' || (item.wilayah_dpc || '') === dpcFilter;
           const matchQ = !q ||
-            String(item.nama_masjid || '').toLowerCase().includes(q) ||
-            itemDpc.toLowerCase().includes(q) ||
-            String(item.khatib_utama || '').toLowerCase().includes(q) ||
-            String(item.khatib_pengganti || '').toLowerCase().includes(q);
-
+            (item.nama_masjid || '').toLowerCase().includes(q) ||
+            (item.wilayah_dpc || '').toLowerCase().includes(q) ||
+            (item.khatib_utama || '').toLowerCase().includes(q) ||
+            (item.khatib_pengganti || '').toLowerCase().includes(q);
           return matchWeek && matchDpc && matchQ;
         })
-        .sort((a, b) => String(a.tanggal || '').localeCompare(String(b.tanggal || '')));
+        .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+    }
+
+    function handleJpgWeekSelectChange() {
+      khutbahJpgCurrentSlide = 0;
+      const weekMode = document.getElementById('jpg-poster-week-select')?.value || 'ACTIVE';
+      const subInput = document.getElementById('jpg-poster-subtitle');
+
+      if (subInput) {
+        if (weekMode === 'ALL_SCHEDULES') {
+          const allFridays = getAllScheduledFridaysSorted().map(f => f.fridayIso);
+          subInput.value = allFridays.length > 0
+            ? allFridays.map(formatTanggalLengkapNoDayId).join(' • ')
+            : formatTanggalLengkapNoDayId(CURRENT_WEEK_FRIDAY_ISO);
+        } else if (weekMode !== 'ACTIVE') {
+          subInput.value = formatTanggalLengkapNoDayId(weekMode);
+        } else {
+          const targetFridays = getActiveKhutbahTargetFridays();
+          subInput.value = targetFridays.map(formatTanggalLengkapNoDayId).join(' • ');
+        }
+      }
+
+      renderKhutbahJpgCanvas();
     }
 
     function openKhutbahJpgExportModal() {
@@ -9518,20 +8878,36 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
           dpcNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
       }
 
-      populateJpgWeekOptions();
-
+      const weekSel = document.getElementById('jpg-poster-week-select');
       const targetFridays = getActiveKhutbahTargetFridays();
-      const subInput = document.getElementById('jpg-poster-subtitle');
-      if (subInput) {
-        if (selectedKhutbahWeeks.length > 0) {
-          subInput.value = [...selectedKhutbahWeeks].sort().map(formatTanggalLengkapNoDayId).join(' • ');
+      const scheduledFridays = getAllScheduledFridaysSorted();
+
+      if (weekSel) {
+        let optionsHtml = `<option value="ACTIVE">Pekan Aktif Kalender (${targetFridays.map(formatTanggalLengkapNoDayId).join(', ')})</option>`;
+        scheduledFridays.forEach(entry => {
+          optionsHtml += `<option value="${escapeHtml(entry.fridayIso)}">${escapeHtml(formatTanggalLengkapNoDayId(entry.fridayIso))} (${entry.count} Masjid)</option>`;
+        });
+        if (scheduledFridays.length > 0) {
+          optionsHtml += `<option value="ALL_SCHEDULES">Semua Jadwal Tersimpan (${khutbahJumatList.length} Jadwal)</option>`;
+        }
+        weekSel.innerHTML = optionsHtml;
+
+        const activeCount = khutbahJumatList.filter(item => {
+          const cleanTgl = normalizeIsoDateOnly(item.tanggal);
+          const itemFri = cleanTgl ? getFridayOfWeek(cleanTgl) : '';
+          return targetFridays.includes(cleanTgl) || (itemFri && targetFridays.includes(itemFri));
+        }).length;
+
+        if (activeCount === 0 && scheduledFridays.length > 0) {
+          const upcomingOrLatest = scheduledFridays.find(f => f.fridayIso >= CURRENT_WEEK_FRIDAY_ISO) || scheduledFridays[scheduledFridays.length - 1];
+          weekSel.value = upcomingOrLatest.fridayIso;
         } else {
-          subInput.value = formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO);
+          weekSel.value = 'ACTIVE';
         }
       }
 
       document.getElementById('modal-khutbah-jpg').classList.remove('hidden');
-      renderKhutbahJpgCanvas();
+      handleJpgWeekSelectChange();
     }
 
     function closeKhutbahJpgExportModal() {
@@ -9550,8 +8926,12 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
     }
 
     function changeKhutbahJpgSlide(delta) {
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const height = Number(sizeVal.split('x')[1]) || 1080;
+      const itemsPerSlide = getJpgItemsPerSlide(height);
+
       const items = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(items.length / JPG_ITEMS_PER_SLIDE));
+      const totalSlides = Math.max(1, Math.ceil(items.length / itemsPerSlide));
       khutbahJpgCurrentSlide = (khutbahJpgCurrentSlide + delta + totalSlides) % totalSlides;
       renderKhutbahJpgCanvas();
     }
@@ -9627,128 +9007,154 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       ctx.restore();
     }
 
-    function drawEmbossedShinyText(ctx, text, x, y, fontStr, baseFill, shinyFill, depth = 3, strokeColor = null) {
-      if (!text) return;
+    function drawDomeShape(ctx, cx, baseY, r, rise) {
+      ctx.moveTo(cx - r, baseY);
+      ctx.bezierCurveTo(cx - r * 1.14, baseY - rise * 0.6, cx - r * 0.2, baseY - rise * 0.8, cx, baseY - rise);
+      ctx.bezierCurveTo(cx + r * 0.2, baseY - rise * 0.8, cx + r * 1.14, baseY - rise * 0.6, cx + r, baseY);
+      ctx.closePath();
+    }
+
+    function drawArchShape(ctx, x, y, w, h) {
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + w / 2);
+      ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+    }
+
+    function drawCrescentFinial(ctx, cx, topY, size) {
+      ctx.fillRect(cx - size * 0.07, topY - size * 0.9, size * 0.14, size * 0.9);
+      const cy = topY - size * 1.15;
+      const rr = size * 0.34;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.rect(cx - rr * 2, cy - rr * 2, rr * 4, rr * 4);
+      ctx.moveTo(cx + rr * 0.42 + rr * 0.82, cy - rr * 0.05);
+      ctx.arc(cx + rr * 0.42, cy - rr * 0.05, rr * 0.82, 0, Math.PI * 2);
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
+
+    function drawMinaret(ctx, cx, baseY, bodyH, bodyFill, gold) {
+      const bTop = baseY - bodyH;
+      ctx.fillStyle = bodyFill;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, baseY);
+      ctx.lineTo(cx - 8.5, bTop);
+      ctx.lineTo(cx + 8.5, bTop);
+      ctx.lineTo(cx + 12, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(cx - 18, bTop - 4, 36, 7);
+      ctx.fillRect(cx - 10, bTop - 28, 20, 25);
+      ctx.beginPath();
+      drawDomeShape(ctx, cx, bTop - 28, 13, 28);
+      ctx.fill();
+      ctx.fillStyle = gold;
+      drawCrescentFinial(ctx, cx, bTop - 56, 12);
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.9)';
+      for (let y = bTop + 14; y < baseY - 30; y += 34) {
+        ctx.fillRect(cx - 2, y, 4, 13);
+      }
+    }
+
+    function drawMosqueSilhouetteBottom(ctx, width, height) {
+      const cx = width / 2;
+      const H = height;
+      const band = 24;
+      const gold = '#e8b32a';
+
+      ctx.save();
+
+      ctx.fillStyle = 'rgba(14, 133, 158, 0.24)';
+      for (let x = 30, k = 0; x < width; x += 88, k++) {
+        const r = k % 2 ? 20 : 26;
+        const rise = k % 2 ? 24 : 32;
+        ctx.fillRect(x - r * 0.8, H - band - 22, r * 1.6, 24);
+        ctx.beginPath();
+        drawDomeShape(ctx, x, H - band - 22, r, rise);
+        ctx.fill();
+      }
+
+      const body = ctx.createLinearGradient(0, H - 200, 0, H);
+      body.addColorStop(0, '#13a3bd');
+      body.addColorStop(0.55, '#0b7186');
+      body.addColorStop(1, '#064a59');
+      ctx.fillStyle = body;
+
+      ctx.fillRect(0, H - band, width, band);
+      ctx.fillRect(cx - 170, H - 52, 340, 30);
+      ctx.fillRect(cx - 300, H - 40, 130, 18);
+      ctx.fillRect(cx + 170, H - 40, 130, 18);
+      ctx.fillRect(cx - 52, H - 72, 104, 22);
+      ctx.beginPath();
+      drawDomeShape(ctx, cx, H - 72, 48, 46);
+      ctx.fill();
+      [-1, 1].forEach(sd => {
+        ctx.beginPath();
+        drawDomeShape(ctx, cx + sd * 235, H - 40, 28, 28);
+        ctx.fill();
+      });
+
+      drawMinaret(ctx, 48, H, 120, body, gold);
+      drawMinaret(ctx, width - 48, H, 120, body, gold);
+      drawMinaret(ctx, cx - 330, H, 52, body, gold);
+      drawMinaret(ctx, cx + 330, H, 52, body, gold);
+
+      ctx.fillStyle = gold;
+      drawCrescentFinial(ctx, cx, H - 118, 18);
+      [-1, 1].forEach(sd => drawCrescentFinial(ctx, cx + sd * 235, H - 68, 11));
+
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.92)';
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        drawArchShape(ctx, cx + i * 56 - 8, H - 46, 16, 22);
+        ctx.fill();
+      }
+
+      const goldLine = ctx.createLinearGradient(0, 0, width, 0);
+      goldLine.addColorStop(0, '#c98d0c');
+      goldLine.addColorStop(0.5, '#f7dc7a');
+      goldLine.addColorStop(1, '#c98d0c');
+      ctx.fillStyle = goldLine;
+      ctx.fillRect(0, H - band, width, 3);
+
+      ctx.restore();
+    }
+
+    function drawRaisedShinyText(ctx, text, x, y, fontStr, fillGradStops, depthColor, depthSteps = 3) {
       ctx.save();
       ctx.font = fontStr;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      ctx.shadowColor = 'rgba(2, 6, 23, 0.35)';
-      ctx.shadowBlur = Math.max(4, depth * 2);
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = depth + 1;
-
-      ctx.fillStyle = 'rgba(6, 78, 59, 0.65)';
-      for (let d = depth; d >= 1; d--) {
-        ctx.fillText(text, x, y + d);
+      for (let step = depthSteps; step >= 1; step--) {
+        ctx.fillStyle = depthColor;
+        ctx.fillText(text, x, y + step);
       }
 
-      ctx.shadowColor = 'transparent';
-      ctx.shadowBlur = 0;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
+      const metrics = ctx.measureText(text);
+      const halfH = Math.max(14, (metrics.actualBoundingBoxAscent || 18));
+      const grad = ctx.createLinearGradient(x, y - halfH, x, y + halfH);
+      fillGradStops.forEach(([pos, color]) => grad.addColorStop(pos, color));
 
-      ctx.fillStyle = baseFill;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = grad;
       ctx.fillText(text, x, y);
 
-      if (strokeColor) {
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = strokeColor;
-        ctx.strokeText(text, x, y);
-      }
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - 1000, y - 80, 2000, 80);
-      ctx.clip();
-      ctx.fillStyle = shinyFill || 'rgba(255, 255, 255, 0.42)';
-      ctx.fillText(text, x, y - 0.5);
-      ctx.restore();
-
+      ctx.shadowColor = 'transparent';
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.fillText(text, x, y - 0.8);
       ctx.restore();
     }
 
-    function drawDomeSilhouetteInFrame(ctx, cx, bottomY, domeW, domeH, fillStyle) {
-      ctx.save();
-      ctx.fillStyle = fillStyle;
-      const halfW = domeW / 2;
-      const baseTopY = bottomY - domeH * 0.65;
-
-      ctx.beginPath();
-      ctx.moveTo(cx - halfW, bottomY);
-      ctx.lineTo(cx - halfW, baseTopY);
-      ctx.bezierCurveTo(
-        cx - halfW,
-        bottomY - domeH * 1.05,
-        cx - halfW * 0.25,
-        bottomY - domeH * 1.12,
-        cx,
-        bottomY - domeH * 1.25
-      );
-      ctx.bezierCurveTo(
-        cx + halfW * 0.25,
-        bottomY - domeH * 1.12,
-        cx + halfW,
-        bottomY - domeH * 1.05,
-        cx + halfW,
-        baseTopY
-      );
-      ctx.lineTo(cx + halfW, bottomY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawBottomMosqueAndMinaretsSilhouette(ctx, width, height) {
-      ctx.save();
-      const baseY = height - Math.round(height * 0.025);
-      const minHeight = Math.min(width, height);
-      const scale = minHeight / 1080;
-
-      const silGrad = ctx.createLinearGradient(0, baseY - 150 * scale, 0, height);
-      silGrad.addColorStop(0, 'rgba(15, 118, 110, 0.26)');
-      silGrad.addColorStop(1, 'rgba(19, 78, 74, 0.44)');
-      ctx.fillStyle = silGrad;
-
-      const cx = width / 2;
-
-      const bodyW = width * 0.52;
-      const bodyH = 46 * scale;
-      ctx.fillRect(cx - bodyW / 2, baseY - bodyH, bodyW, bodyH);
-
-      const mainDomeW = 148 * scale;
-      const mainDomeH = 74 * scale;
-      drawDomeSilhouetteInFrame(ctx, cx, baseY - bodyH + 2 * scale, mainDomeW, mainDomeH, silGrad);
-      ctx.fillRect(cx - 1.5 * scale, baseY - bodyH - mainDomeH * 1.25 - 12 * scale, 3 * scale, 12 * scale);
-
-      const sideOffset = 115 * scale;
-      const sideDomeW = 78 * scale;
-      const sideDomeH = 42 * scale;
-      [-1, 1].forEach(dir => {
-        const sx = cx + dir * sideOffset;
-        drawDomeSilhouetteInFrame(ctx, sx, baseY - bodyH + 2 * scale, sideDomeW, sideDomeH, silGrad);
-      });
-
-      const minaretOffsets = [-width * 0.29, width * 0.29];
-      const minaretW = 24 * scale;
-      const minaretH = 148 * scale;
-
-      minaretOffsets.forEach(mx => {
-        const leftX = mx - minaretW / 2;
-        const topTowerY = baseY - minaretH;
-
-        ctx.fillRect(leftX, topTowerY, minaretW, minaretH);
-        ctx.fillRect(leftX - 4 * scale, topTowerY + minaretH * 0.35, minaretW + 8 * scale, 5 * scale);
-        ctx.fillRect(leftX - 5 * scale, topTowerY + minaretH * 0.68, minaretW + 10 * scale, 5 * scale);
-
-        drawDomeSilhouetteInFrame(ctx, mx, topTowerY + 2 * scale, minaretW * 1.15, 24 * scale, silGrad);
-      });
-
-      ctx.restore();
-    }
-
-    function drawSidakFrameTemplate(ctx, width, height, _footerText) {
+    function drawSidakFrameTemplate(ctx, width, height) {
       ctx.fillStyle = '#f6f7f9';
       ctx.fillRect(0, 0, width, height);
 
@@ -9760,6 +9166,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       ctx.fillStyle = crease1;
       ctx.fillRect(0, 0, width, height);
 
+      // Ornamen Lengkung Pojok Kiri Atas
       ctx.save();
       ctx.fillStyle = '#d32027';
       ctx.beginPath();
@@ -9810,6 +9217,7 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       ctx.fill();
       ctx.restore();
 
+      // Ornamen Lengkung Pojok Kanan Bawah
       ctx.save();
       ctx.fillStyle = '#dfa217';
       ctx.beginPath();
@@ -9854,350 +9262,462 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       ctx.fillStyle = '#f6f7f9';
       ctx.beginPath();
       ctx.moveTo(width, height);
-      ctx.lineTo(width - 78, height);
-      ctx.quadraticCurveTo(width - 52, height - 70, width, height - 130);
+      ctx.lineTo(width - 68, height);
+      ctx.quadraticCurveTo(width - 42, height - 65, width, height - 120);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
 
-      drawBottomMosqueAndMinaretsSilhouette(ctx, width, height);
+      // Lingkaran Polka-Dot Teal di Kiri Tengah
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(16, height * 0.34, 118, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#0e859e';
+      for (let gx = -110; gx <= 145; gx += 13) {
+        for (let gy = height * 0.34 - 125; gy <= height * 0.34 + 125; gy += 13) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Lingkaran Polka-Dot Abu Gelap di Kanan Tengah
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(width - 105, height * 0.48, 142, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = '#474b4f';
+      for (let gx = width - 255; gx <= width + 45; gx += 16) {
+        for (let gy = height * 0.48 - 150; gy <= height * 0.48 + 150; gy += 16) {
+          ctx.beginPath();
+          ctx.arc(gx, gy, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Header Kiri: Logo Asli Frame + Dewan Pimpinan Daerah Wahdah Islamiyah Pasangkayu
+      const logoX = 124;
+      const logoY = 64;
+      const logoSize = 80;
+      if (cachedFrameLogoImage) {
+        ctx.drawImage(cachedFrameLogoImage, logoX, logoY, logoSize, logoSize);
+      } else {
+        drawWahdahOriginalLogoFallback(ctx, logoX + logoSize / 2, logoY + logoSize / 2, 38);
+      }
+
+      ctx.fillStyle = '#0e859e';
+      ctx.font = '700 21px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('Dewan Pimpinan Daerah', 218, 98);
+      ctx.fillText('Wahdah Islamiyah Pasangkayu', 218, 124);
+
+      // Header Kanan: Segitiga Emas + Departemen Dakwah dan Pengembangan Masjid
+      const rightHeaderX = width - 440;
+      ctx.fillStyle = '#d49a2a';
+      ctx.beginPath();
+      ctx.moveTo(rightHeaderX, 84);
+      ctx.lineTo(rightHeaderX + 15, 93);
+      ctx.lineTo(rightHeaderX, 103);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#3f4347';
+      ctx.font = '700 19px Inter, system-ui, sans-serif';
+      ctx.fillText('Departemen Dakwah dan', rightHeaderX + 28, 98);
+      ctx.fillText('Pengembangan Masjid', rightHeaderX + 28, 122);
+
+      // Siluet masjid beserta menara-menaranya di bagian bawah desain
+      drawMosqueSilhouetteBottom(ctx, width, height);
     }
 
     function renderKhutbahJpgCanvas() {
       const canvas = document.getElementById('khutbah-jpg-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
 
       const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
       const [wStr, hStr] = sizeVal.split('x');
-      const width = parseInt(wStr, 10) || 1080;
-      const height = parseInt(hStr, 10) || 1080;
-      canvas.width = width;
-      canvas.height = height;
+      const width = Number(wStr) || 1080;
+      const height = Number(hStr) || 1080;
+
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
 
       const dimBadge = document.getElementById('jpg-preview-dimension-badge');
-      if (dimBadge) dimBadge.textContent = `Pratinjau Hasil Ekspor JPG (${width} \u00d7 ${height} px)`;
-
+      if (dimBadge) dimBadge.textContent = `Pratinjau Hasil Ekspor JPG (${width} × ${height} px)`;
       const dlLabel = document.getElementById('btn-download-jpg-label');
-      if (dlLabel) dlLabel.textContent = `Unduh Poster JPG (${width} \u00d7 ${height})`;
+      if (dlLabel) dlLabel.textContent = `Unduh Poster JPG (${width} × ${height})`;
 
-      const scalePct = parseInt(document.getElementById('jpg-font-scale')?.value || '100', 10) || 100;
-      const fontScale = scalePct / 100;
+      const scalePct = Number(document.getElementById('jpg-font-scale')?.value) || 100;
+      const fontMult = scalePct / 100;
 
-      const mainTitle = (document.getElementById('jpg-poster-title')?.value || 'JADWAL KHUTBAH JUMAT').trim();
-      const orgSubtitle = (document.getElementById('jpg-poster-org-subtitle')?.value || 'DPD WAHDAH ISLAMIYAH PASANGKAYU').trim();
+      const posterTitle = (document.getElementById('jpg-poster-title')?.value || 'JADWAL KHUTBAH JUMAT').trim().toUpperCase();
+      const orgSubtitle = (document.getElementById('jpg-poster-org-subtitle')?.value || 'DPD WAHDAH ISLAMIYAH PASANGKAYU').trim().toUpperCase();
       const dateSubtitle = (document.getElementById('jpg-poster-subtitle')?.value || '').trim();
       const showAlamat = Boolean(document.getElementById('jpg-show-alamat')?.checked);
-      const footerText = (document.getElementById('jpg-footer-text')?.value || '').trim();
 
-      drawSidakFrameTemplate(ctx, width, height, footerText);
+      drawSidakFrameTemplate(ctx, width, height);
 
-      const logoBoxSize = Math.round(Math.min(width, height) * 0.085);
-      const padX = Math.round(width * 0.085);
-      const topY = Math.round(height * 0.075);
-
-      if (cachedFrameLogoImage) {
-        ctx.save();
-        drawCanvasRoundedRect(ctx, padX, topY, logoBoxSize, logoBoxSize, 14);
-        ctx.clip();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(padX, topY, logoBoxSize, logoBoxSize);
-        const ratio = Math.min(logoBoxSize / cachedFrameLogoImage.width, logoBoxSize / cachedFrameLogoImage.height);
-        const drawW = cachedFrameLogoImage.width * ratio;
-        const drawH = cachedFrameLogoImage.height * ratio;
-        ctx.drawImage(
-          cachedFrameLogoImage,
-          padX + (logoBoxSize - drawW) / 2,
-          topY + (logoBoxSize - drawH) / 2,
-          drawW,
-          drawH
-        );
-        ctx.restore();
-      } else {
-        drawWahdahOriginalLogoFallback(ctx, padX + logoBoxSize / 2, topY + logoBoxSize / 2, logoBoxSize / 2);
-      }
-
-      const headerTextX = padX + logoBoxSize + 18;
-      ctx.fillStyle = '#0f766e';
-      ctx.font = `800 ${Math.round(18 * fontScale)}px Inter, sans-serif`;
-      ctx.textAlign = 'left';
-      ctx.fillText('Dewan Pimpinan Daerah', headerTextX, topY + logoBoxSize * 0.38);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = `700 ${Math.round(17 * fontScale)}px Inter, sans-serif`;
-      ctx.fillText('Wahdah Islamiyah Pasangkayu', headerTextX, topY + logoBoxSize * 0.72);
-
-      const bannerY = topY + logoBoxSize + Math.round(height * 0.03);
-      const bannerW = width - padX * 2;
-      const bannerH = Math.round(Math.min(width, height) * 0.135);
-
-      const bannerGrad = ctx.createLinearGradient(padX, bannerY, padX + bannerW, bannerY + bannerH);
-      bannerGrad.addColorStop(0, '#0284c7');
-      bannerGrad.addColorStop(0.55, '#0d9488');
-      bannerGrad.addColorStop(1, '#059669');
-
-      ctx.save();
-      drawCanvasRoundedRect(ctx, padX, bannerY, bannerW, bannerH, 18);
-      ctx.fillStyle = bannerGrad;
-      ctx.fill();
-
-      ctx.save();
-      drawCanvasRoundedRect(ctx, padX, bannerY, bannerW, bannerH, 18);
-      ctx.clip();
-
-      drawDomeSilhouetteInFrame(
-        ctx,
-        padX + bannerW * 0.16,
-        bannerY + bannerH,
-        Math.min(130, bannerW * 0.16),
-        bannerH * 0.62,
-        'rgba(255, 255, 255, 0.14)'
-      );
-      drawDomeSilhouetteInFrame(
-        ctx,
-        padX + bannerW * 0.84,
-        bannerY + bannerH,
-        Math.min(130, bannerW * 0.16),
-        bannerH * 0.62,
-        'rgba(255, 255, 255, 0.14)'
-      );
-
-      const bannerGloss = ctx.createLinearGradient(padX, bannerY, padX + bannerW * 0.7, bannerY + bannerH);
-      bannerGloss.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
-      bannerGloss.addColorStop(0.5, 'rgba(255, 255, 255, 0.05)');
-      bannerGloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = bannerGloss;
-      ctx.fillRect(padX, bannerY, bannerW, bannerH * 0.55);
-
-      ctx.restore();
-
-      drawCanvasRoundedRect(ctx, padX, bannerY, bannerW, bannerH, 18);
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      drawEmbossedShinyText(
-        ctx,
-        mainTitle,
-        width / 2,
-        bannerY + bannerH * 0.42,
-        `900 ${Math.round(30 * fontScale)}px Inter, sans-serif`,
-        '#ffffff',
-        'rgba(254, 249, 195, 0.55)',
-        3
-      );
-
-      ctx.font = `700 ${Math.round(15 * fontScale)}px Inter, sans-serif`;
-      ctx.fillStyle = '#ecfdf5';
-      ctx.textAlign = 'center';
-      ctx.fillText(orgSubtitle, width / 2, bannerY + bannerH * 0.78);
-      ctx.restore();
-
-      let currentY = bannerY + bannerH + 14;
-      if (dateSubtitle) {
-        ctx.font = `800 ${Math.round(14 * fontScale)}px Inter, sans-serif`;
-        const pillW = Math.min(bannerW, Math.max(260, ctx.measureText(dateSubtitle).width + 52));
-        const pillH = 36;
-        const pillX = (width - pillW) / 2;
-
-        ctx.save();
-        ctx.shadowColor = 'rgba(2, 132, 199, 0.22)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 3;
-        drawCanvasRoundedRect(ctx, pillX, currentY, pillW, pillH, 999);
-        ctx.fillStyle = '#e0f2fe';
-        ctx.fill();
-        ctx.restore();
-
-        drawCanvasRoundedRect(ctx, pillX, currentY, pillW, pillH, 999);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        drawEmbossedShinyText(
-          ctx,
-          dateSubtitle,
-          width / 2,
-          currentY + pillH / 2 + 0.5,
-          `800 ${Math.round(14 * fontScale)}px Inter, sans-serif`,
-          '#0369a1',
-          'rgba(255, 255, 255, 0.75)',
-          2
-        );
-        currentY += pillH + 16;
-      }
-
+      const itemsPerSlide = getJpgItemsPerSlide(height);
       const allItems = getKhutbahActiveItemsForPoster();
-      const itemsBadge = document.getElementById('jpg-preview-items-badge');
-      if (itemsBadge) itemsBadge.textContent = `${allItems.length} Jadwal`;
-
-      const totalSlides = Math.max(1, Math.ceil(allItems.length / JPG_ITEMS_PER_SLIDE));
+      const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       if (khutbahJpgCurrentSlide >= totalSlides) khutbahJpgCurrentSlide = 0;
 
-      const pageItems = allItems.slice(
-        khutbahJpgCurrentSlide * JPG_ITEMS_PER_SLIDE,
-        (khutbahJpgCurrentSlide + 1) * JPG_ITEMS_PER_SLIDE
-      );
+      const itemsBadge = document.getElementById('jpg-preview-items-badge');
+      if (itemsBadge) {
+        itemsBadge.textContent = `${allItems.length} Jadwal Ditampilkan`;
+      }
+
+      const startIdx = khutbahJpgCurrentSlide * itemsPerSlide;
+      const pageItems = allItems.slice(startIdx, startIdx + itemsPerSlide);
 
       const pagBox = document.getElementById('jpg-pagination-box');
-      const allSlidesBtn = document.getElementById('btn-download-all-jpg-slides');
+      const dlAllBtn = document.getElementById('btn-download-all-jpg-slides');
       if (pagBox) {
-        if (allItems.length > JPG_ITEMS_PER_SLIDE) {
+        if (totalSlides > 1) {
           pagBox.classList.remove('hidden');
           document.getElementById('jpg-page-indicator').textContent = `${khutbahJpgCurrentSlide + 1} / ${totalSlides}`;
           document.getElementById('jpg-total-items-count').textContent = allItems.length;
-          allSlidesBtn?.classList.remove('hidden');
+          dlAllBtn?.classList.remove('hidden');
         } else {
           pagBox.classList.add('hidden');
-          allSlidesBtn?.classList.add('hidden');
+          dlAllBtn?.classList.add('hidden');
         }
       }
 
-      const tableHeaderH = 40;
-      const thGrad = ctx.createLinearGradient(padX, currentY, padX + bannerW, currentY + tableHeaderH);
-      thGrad.addColorStop(0, '#0284c7');
-      thGrad.addColorStop(0.5, '#0f766e');
-      thGrad.addColorStop(1, '#059669');
+      // 1. Banner Judul Utama Megah dengan Ornamen Siluet Kubah Masjid + Glossy
+      const bannerW = Math.min(width - 140, 860);
+      const bannerX = (width - bannerW) / 2;
+      const bannerY = 160;
+      const bannerH = 104;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(217, 119, 6, 0.25)';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 3;
-      drawCanvasRoundedRect(ctx, padX, currentY, bannerW, tableHeaderH, 10);
-      ctx.fillStyle = thGrad;
+      ctx.shadowColor = 'rgba(2, 132, 199, 0.28)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 7;
+
+      const bannerGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
+      bannerGrad.addColorStop(0, '#0369a1');
+      bannerGrad.addColorStop(0.5, '#0d9488');
+      bannerGrad.addColorStop(1, '#047857');
+      ctx.fillStyle = bannerGrad;
+      drawCanvasRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 24);
       ctx.fill();
+
+      // Clip interior banner untuk siluet kubah masjid & efek kilau glossy
+      ctx.save();
+      drawCanvasRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 24);
+      ctx.clip();
+
+      // Siluet kubah masjid halus di dalam text frame judul
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+      ctx.beginPath();
+      drawDomeShape(ctx, width / 2, bannerY + bannerH + 6, 72, 74);
+      ctx.fill();
+      ctx.beginPath();
+      drawDomeShape(ctx, width / 2 - 140, bannerY + bannerH + 6, 38, 44);
+      ctx.fill();
+      ctx.beginPath();
+      drawDomeShape(ctx, width / 2 + 140, bannerY + bannerH + 6, 38, 44);
+      ctx.fill();
+      ctx.fillRect(bannerX + 52, bannerY + 26, 12, bannerH);
+      ctx.fillRect(bannerX + bannerW - 64, bannerY + 26, 12, bannerH);
+
+      // Glossy highlight atas pada banner
+      const bannerGloss = ctx.createLinearGradient(bannerX, bannerY, bannerX, bannerY + bannerH * 0.55);
+      bannerGloss.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+      bannerGloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = bannerGloss;
+      ctx.fillRect(bannerX, bannerY, bannerW, bannerH * 0.55);
       ctx.restore();
+
+      // Bingkai Emas Banner
+      ctx.shadowColor = 'transparent';
+      const goldBorderGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
+      goldBorderGrad.addColorStop(0, '#b45309');
+      goldBorderGrad.addColorStop(0.35, '#fde68a');
+      goldBorderGrad.addColorStop(0.7, '#d97706');
+      goldBorderGrad.addColorStop(1, '#fef08a');
+      ctx.strokeStyle = goldBorderGrad;
+      ctx.lineWidth = 4;
+      drawCanvasRoundedRect(ctx, bannerX, bannerY, bannerW, bannerH, 24);
+      ctx.stroke();
+
+      // Ornamen ketupat emas kiri & kanan
+      ctx.fillStyle = '#fcd34d';
+      [bannerX + 28, bannerX + bannerW - 28].forEach(dx => {
+        ctx.beginPath();
+        ctx.moveTo(dx, bannerY + bannerH / 2 - 9);
+        ctx.lineTo(dx + 9, bannerY + bannerH / 2);
+        ctx.lineTo(dx, bannerY + bannerH / 2 + 9);
+        ctx.lineTo(dx - 9, bannerY + bannerH / 2);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Judul Utama 3D Timbul + Shiny Text Effect
+      drawRaisedShinyText(
+        ctx,
+        posterTitle || 'JADWAL KHUTBAH JUMAT',
+        width / 2,
+        bannerY + 38,
+        `800 ${Math.round(35 * fontMult)}px Inter, system-ui, sans-serif`,
+        [[0, '#ffffff'], [0.48, '#e0f2fe'], [0.55, '#ffffff'], [1, '#bae6fd']],
+        'rgba(3, 50, 74, 0.65)',
+        4
+      );
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(orgSubtitle || 'DPD WAHDAH ISLAMIYAH PASANGKAYU', width / 2, bannerY + 76);
+      ctx.restore();
+
+      // 2. Lencana Tanggal 3D Timbul + Shiny Text Effect (Tanpa kata "Jumat", Bulan Lengkap)
+      const targetFridays = getActiveKhutbahTargetFridays();
+      const slideSuffix = totalSlides > 1 ? `  •  Bagian ${khutbahJpgCurrentSlide + 1}/${totalSlides}` : '';
+      const displayDateText = (dateSubtitle || formatTanggalLengkapNoDayId(targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO)) + slideSuffix;
 
       ctx.save();
-      drawCanvasRoundedRect(ctx, padX, currentY, bannerW, tableHeaderH, 10);
-      ctx.clip();
-      const glossGrad = ctx.createLinearGradient(padX, currentY, padX, currentY + tableHeaderH);
-      glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
-      glossGrad.addColorStop(0.48, 'rgba(255, 255, 255, 0.08)');
-      glossGrad.addColorStop(0.52, 'rgba(255, 255, 255, 0)');
-      glossGrad.addColorStop(1, 'rgba(0, 0, 0, 0.08)');
-      ctx.fillStyle = glossGrad;
-      ctx.fillRect(padX, currentY, bannerW, tableHeaderH);
+      const dateFont = `800 ${Math.round(26 * fontMult)}px Inter, system-ui, sans-serif`;
+      ctx.font = dateFont;
+      const dateTextW = ctx.measureText(displayDateText).width;
+      const datePillW = Math.min(width - 160, Math.max(350, dateTextW + 84));
+      const datePillH = 50;
+      const datePillX = (width - datePillW) / 2;
+      const datePillY = bannerY + bannerH + 16;
+
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.16)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      const dateBgGrad = ctx.createLinearGradient(datePillX, datePillY, datePillX, datePillY + datePillH);
+      dateBgGrad.addColorStop(0, '#ffffff');
+      dateBgGrad.addColorStop(1, '#f0f9ff');
+      ctx.fillStyle = dateBgGrad;
+      drawCanvasRoundedRect(ctx, datePillX, datePillY, datePillW, datePillH, 25);
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#dfa217';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
+      drawRaisedShinyText(
+        ctx,
+        displayDateText,
+        width / 2,
+        datePillY + datePillH / 2 + 1,
+        dateFont,
+        [[0, '#0284c7'], [0.45, '#0369a1'], [0.55, '#0e7490'], [1, '#0c4a6e']],
+        'rgba(186, 230, 253, 0.9)',
+        2
+      );
       ctx.restore();
 
-      drawCanvasRoundedRect(ctx, padX, currentY, bannerW, tableHeaderH, 10);
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 2.2;
+      // 3. Header Tabel dengan Outline Emas, Glossy Highlight & Pencahayaan Halus
+      const tableX = 84;
+      const tableY = datePillY + datePillH + 22;
+      const tableW = width - 168;
+      const headerH = 54;
+      const footerTopLimit = height - 152;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(2, 132, 199, 0.22)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 5;
+
+      const thGrad = ctx.createLinearGradient(tableX, tableY, tableX + tableW, tableY);
+      thGrad.addColorStop(0, '#0284c7');
+      thGrad.addColorStop(0.5, '#0d9488');
+      thGrad.addColorStop(1, '#059669');
+      ctx.fillStyle = thGrad;
+      drawCanvasRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
+      ctx.fill();
+
+      // Efek glossy highlight & pencahayaan halus pada header tabel
+      ctx.save();
+      drawCanvasRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
+      ctx.clip();
+      const thGloss = ctx.createLinearGradient(tableX, tableY, tableX, tableY + headerH * 0.55);
+      thGloss.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+      thGloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = thGloss;
+      ctx.fillRect(tableX, tableY, tableW, headerH * 0.55);
+
+      const thRadial = ctx.createRadialGradient(width / 2, tableY + headerH / 2, 10, width / 2, tableY + headerH / 2, tableW * 0.45);
+      thRadial.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+      thRadial.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = thRadial;
+      ctx.fillRect(tableX, tableY, tableW, headerH);
+      ctx.restore();
+
+      // Outline emas pada header tabel
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#e8b32a';
+      ctx.lineWidth = 2.6;
+      drawCanvasRoundedRect(ctx, tableX, tableY, tableW, headerH, 14);
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = `800 ${Math.round(13 * fontScale)}px Inter, sans-serif`;
-      ctx.textAlign = 'left';
-      const colNoX = padX + 14;
-      const colMasjidX = padX + 56;
-      const colKhatibX = padX + Math.round(bannerW * 0.56);
+      ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
+      ctx.textBaseline = 'middle';
 
-      ctx.fillText('NO', colNoX, currentY + 25);
-      ctx.fillText('NAMA MASJID', colMasjidX, currentY + 25);
-      ctx.fillText('KHATIB JUMAT', colKhatibX, currentY + 25);
-      currentY += tableHeaderH + 9;
+      ctx.textAlign = 'center';
+      ctx.fillText('NO', tableX + 38, tableY + headerH / 2);
+
+      const dividerX = tableX + Math.round(tableW * 0.54);
+      ctx.textAlign = 'left';
+      ctx.fillText('NAMA MASJID', tableX + 86, tableY + headerH / 2);
+      ctx.fillText('KHATIB JUMAT', dividerX + 22, tableY + headerH / 2);
+      ctx.restore();
 
       if (pageItems.length === 0) {
-        drawCanvasRoundedRect(ctx, padX, currentY, bannerW, 130, 14);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        drawCanvasRoundedRect(ctx, tableX, tableY + headerH + 14, tableW, 200, 18);
         ctx.fill();
-        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = '#475569';
-        ctx.font = `700 ${Math.round(16 * fontScale)}px Inter, sans-serif`;
+        ctx.fillStyle = '#334155';
+        ctx.font = '700 22px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Tidak ada jadwal Khutbah Jumat pada pekan/filter yang dipilih.', width / 2, currentY + 60);
-        ctx.font = `500 ${Math.round(13 * fontScale)}px Inter, sans-serif`;
-        ctx.fillStyle = '#64748b';
-        ctx.fillText('Pilih pekan yang memiliki jadwal di kalender atau ubah filter wilayah.', width / 2, currentY + 86);
+        ctx.fillText('Belum ada jadwal Khutbah Jumat pada pekan ini.', width / 2, tableY + headerH + 102);
+        ctx.restore();
         return;
       }
 
-      const footerReserveY = height - Math.round(height * 0.14);
-      const availableTableH = Math.max(180, footerReserveY - currentY);
-      const rowH = Math.min(78, Math.floor(availableTableH / Math.max(1, pageItems.length)));
+      // 4. Baris Data Terangkat (Soft Shadow) & Shiny Frame Effect
+      const availableBodyH = footerTopLimit - (tableY + headerH + 12);
+      const rowGap = pageItems.length <= 5 ? 12 : 8;
+      const computedRowH = Math.floor((availableBodyH - (pageItems.length - 1) * rowGap) / pageItems.length);
+      const rowH = Math.max(54, Math.min(118, computedRowH));
+
+      const totalUsedH = pageItems.length * rowH + (pageItems.length - 1) * rowGap;
+      const extraTopOffset = pageItems.length <= 4 ? Math.floor((availableBodyH - totalUsedH) * 0.25) : 0;
+
+      const masjidFontSize = Math.round((pageItems.length <= 5 ? 24 : 21) * fontMult);
+      const khatibFontSize = Math.round((pageItems.length <= 5 ? 24 : 21) * fontMult);
 
       pageItems.forEach((item, idx) => {
-        const globalNo = khutbahJpgCurrentSlide * JPG_ITEMS_PER_SLIDE + idx + 1;
-        const rowY = currentY + idx * rowH;
-        const boxH = Math.max(38, rowH - 7);
+        const globalNo = startIdx + idx + 1;
+        const ry = tableY + headerH + 12 + extraTopOffset + idx * (rowH + rowGap);
 
         ctx.save();
+        // Soft shadow agar setiap baris terlihat terangkat
         ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetX = 0;
+        ctx.shadowBlur = 12;
         ctx.shadowOffsetY = 4;
-        drawCanvasRoundedRect(ctx, padX, rowY, bannerW, boxH, 10);
-        ctx.fillStyle = idx % 2 === 0 ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 253, 250, 0.96)';
+
+        const rowBgGrad = ctx.createLinearGradient(tableX, ry, tableX, ry + rowH);
+        if (idx % 2 === 0) {
+          rowBgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+          rowBgGrad.addColorStop(1, 'rgba(248, 250, 252, 0.96)');
+        } else {
+          rowBgGrad.addColorStop(0, 'rgba(240, 249, 255, 0.98)');
+          rowBgGrad.addColorStop(1, 'rgba(236, 253, 245, 0.95)');
+        }
+        ctx.fillStyle = rowBgGrad;
+        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16);
         ctx.fill();
-        ctx.restore();
 
+        // Shiny effect pada text frame baris
         ctx.save();
-        drawCanvasRoundedRect(ctx, padX, rowY, bannerW, boxH, 10);
+        ctx.shadowColor = 'transparent';
+        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16);
         ctx.clip();
-        const rowShine = ctx.createLinearGradient(padX, rowY, padX + bannerW, rowY + boxH);
-        rowShine.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
-        rowShine.addColorStop(0.5, 'rgba(255, 255, 255, 0.08)');
-        rowShine.addColorStop(1, 'rgba(255, 255, 255, 0.25)');
-        ctx.fillStyle = rowShine;
-        ctx.fillRect(padX, rowY, bannerW, boxH * 0.5);
+        const rowGloss = ctx.createLinearGradient(tableX, ry, tableX, ry + rowH * 0.45);
+        rowGloss.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+        rowGloss.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = rowGloss;
+        ctx.fillRect(tableX, ry, tableW, rowH * 0.45);
         ctx.restore();
 
-        drawCanvasRoundedRect(ctx, padX, rowY, bannerW, boxH, 10);
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 1;
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = idx % 2 === 0 ? '#bae6fd' : '#a7f3d0';
+        ctx.lineWidth = 1.8;
+        drawCanvasRoundedRect(ctx, tableX, ry, tableW, rowH, 16);
         ctx.stroke();
 
-        const badgeR = Math.min(13, Math.floor(boxH * 0.34));
-        const badgeCx = padX + 22;
-        const badgeCy = rowY + boxH / 2;
+        // Nomor Urut
+        ctx.fillStyle = '#0e859e';
         ctx.beginPath();
-        ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
-        ctx.fillStyle = '#059669';
+        ctx.arc(tableX + 38, ry + rowH / 2, 20, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = `800 ${Math.round(12 * fontScale)}px Inter, sans-serif`;
+        ctx.font = `800 ${Math.round(18 * fontMult)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(String(globalNo), badgeCx, badgeCy + 4);
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(globalNo), tableX + 38, ry + rowH / 2 + 1);
+
+        // Kolom Nama Masjid (Tanpa DPC)
+        const colMasjidX = tableX + 86;
+        const colMasjidMaxW = dividerX - colMasjidX - 16;
+        const hasAlamatLine = showAlamat && item.alamat && item.alamat !== '-';
 
         ctx.textAlign = 'left';
-        const masjidMaxW = (colKhatibX - colMasjidX) - 14;
         ctx.fillStyle = '#0f172a';
-        ctx.font = `800 ${Math.round(14 * fontScale)}px Inter, sans-serif`;
-        const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', masjidMaxW, showAlamat ? 1 : 2);
-        if (showAlamat && item.alamat) {
-          ctx.fillText(masjidLines[0] || '', colMasjidX, rowY + boxH * 0.42);
+        ctx.font = `800 ${masjidFontSize}px Inter, system-ui, sans-serif`;
+
+        if (hasAlamatLine) {
+          ctx.textBaseline = 'alphabetic';
+          const mLine = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 1)[0];
+          ctx.fillText(mLine, colMasjidX, ry + rowH * 0.44);
+
           ctx.fillStyle = '#475569';
-          ctx.font = `500 ${Math.round(11 * fontScale)}px Inter, sans-serif`;
-          const addrLines = wrapCanvasText(ctx, item.alamat, masjidMaxW, 1);
-          ctx.fillText(addrLines[0] || '', colMasjidX, rowY + boxH * 0.74);
+          ctx.font = `500 ${Math.round(14 * fontMult)}px Inter, system-ui, sans-serif`;
+          const addrLine = wrapCanvasText(ctx, item.alamat, colMasjidMaxW, 1)[0];
+          ctx.fillText(addrLine, colMasjidX, ry + rowH * 0.76);
         } else {
+          ctx.textBaseline = 'middle';
+          const masjidLines = wrapCanvasText(ctx, item.nama_masjid || '-', colMasjidMaxW, 2);
           if (masjidLines.length === 1) {
-            ctx.fillText(masjidLines[0] || '', colMasjidX, rowY + boxH * 0.58);
+            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2 + 1);
           } else {
-            ctx.fillText(masjidLines[0] || '', colMasjidX, rowY + boxH * 0.40);
-            ctx.fillText(masjidLines[1] || '', colMasjidX, rowY + boxH * 0.75);
+            const lineStep = masjidFontSize + 5;
+            ctx.fillText(masjidLines[0], colMasjidX, ry + rowH / 2 - lineStep / 2 + 1);
+            ctx.fillText(masjidLines[1], colMasjidX, ry + rowH / 2 + lineStep / 2 + 1);
           }
         }
 
-        const khatibMaxW = (padX + bannerW - colKhatibX) - 14;
-        const khatibTampil = item.khatib_pengganti
-          ? `${item.khatib_utama || '-'} (Badal: ${item.khatib_pengganti})`
+        // Garis Pemisah Vertikal
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(dividerX, ry + 14);
+        ctx.lineTo(dividerX, ry + rowH - 14);
+        ctx.stroke();
+
+        // Kolom Khatib Jumat: Apabila ada khatib pengganti, HANYA tampilkan khatib pengganti
+        const colKhatibX = dividerX + 22;
+        const colKhatibMaxW = tableX + tableW - colKhatibX - 18;
+        const penggantiClean = String(item.khatib_pengganti || '').trim();
+        const activeKhatibName = (penggantiClean && penggantiClean !== '-')
+          ? penggantiClean
           : (item.khatib_utama || '-');
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = `700 ${Math.round(14 * fontScale)}px Inter, sans-serif`;
-        const khatibLines = wrapCanvasText(ctx, khatibTampil, khatibMaxW, 2);
+        ctx.fillStyle = '#0c4a6e';
+        ctx.font = `800 ${khatibFontSize}px Inter, system-ui, sans-serif`;
+        ctx.textBaseline = 'middle';
+        const khatibLines = wrapCanvasText(ctx, activeKhatibName, colKhatibMaxW, 2);
         if (khatibLines.length === 1) {
-          ctx.fillText(khatibLines[0] || '', colKhatibX, rowY + boxH * 0.58);
+          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2 + 1);
         } else {
-          ctx.fillText(khatibLines[0] || '', colKhatibX, rowY + boxH * 0.40);
-          ctx.fillText(khatibLines[1] || '', colKhatibX, rowY + boxH * 0.75);
+          const lineStep = khatibFontSize + 5;
+          ctx.fillText(khatibLines[0], colKhatibX, ry + rowH / 2 - lineStep / 2 + 1);
+          ctx.fillText(khatibLines[1], colKhatibX, ry + rowH / 2 + lineStep / 2 + 1);
         }
+
+        ctx.restore();
       });
     }
 
@@ -10205,66 +9725,798 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
       const canvas = document.getElementById('khutbah-jpg-canvas');
       if (!canvas) return;
       renderKhutbahJpgCanvas();
-      const link = document.createElement('a');
-      const slideNum = khutbahJpgCurrentSlide + 1;
-      link.download = `Jadwal_Khutbah_Jumat_Pasangkayu_Slide_${slideNum}.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.95);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast(`Poster JPG Slide ${slideNum} berhasil diunduh.`, 'success');
+
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const [wStr, hStr] = sizeVal.split('x');
+      const height = Number(hStr) || 1080;
+      const itemsPerSlide = getJpgItemsPerSlide(height);
+
+      const targetFridays = getActiveKhutbahTargetFridays();
+      const dateSlug = selectedKhutbahWeeks[0] || targetFridays[0] || CURRENT_WEEK_FRIDAY_ISO;
+      const allItems = getKhutbahActiveItemsForPoster();
+      const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
+      const slideSlug = totalSlides > 1 ? `_Slide_${khutbahJpgCurrentSlide + 1}` : '';
+
+      try {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = `SIDAK_Jadwal_Khutbah_Jumat_${dateSlug}_${sizeVal}${slideSlug}.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`Poster JPG (${wStr}×${hStr}) berhasil diunduh.`, 'success');
+      } catch (err) {
+        showToast(`Gagal mengekspor JPG: ${err.message}`, 'error');
+      }
     }
 
     function downloadAllKhutbahJpgSlides() {
-      const items = getKhutbahActiveItemsForPoster();
-      const totalSlides = Math.max(1, Math.ceil(items.length / JPG_ITEMS_PER_SLIDE));
+      const sizeVal = document.getElementById('jpg-poster-size')?.value || '1080x1080';
+      const height = Number(sizeVal.split('x')[1]) || 1080;
+      const itemsPerSlide = getJpgItemsPerSlide(height);
+
+      const allItems = getKhutbahActiveItemsForPoster();
+      const totalSlides = Math.max(1, Math.ceil(allItems.length / itemsPerSlide));
       const originalSlide = khutbahJpgCurrentSlide;
 
-      for (let i = 0; i < totalSlides; i++) {
-        khutbahJpgCurrentSlide = i;
-        renderKhutbahJpgCanvas();
-        const canvas = document.getElementById('khutbah-jpg-canvas');
-        if (canvas) {
-          const link = document.createElement('a');
-          link.download = `Jadwal_Khutbah_Jumat_Pasangkayu_Slide_${i + 1}.jpg`;
-          link.href = canvas.toDataURL('image/jpeg', 0.95);
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        }
+      for (let s = 0; s < totalSlides; s++) {
+        khutbahJpgCurrentSlide = s;
+        downloadKhutbahJpgCurrentSlide();
       }
-
       khutbahJpgCurrentSlide = originalSlide;
       renderKhutbahJpgCanvas();
-      showToast(`Mengunduh ${totalSlides} slide poster JPG.`, 'success');
     }
 
     // =========================================================================
-    // 16. EVENT LISTENER GLOBAL & INISIALISASI APLIKASI
+    // 13. LAMAN TAKLIM (JADWAL RUTIN, STATUS AKTIF/SELESAI/VAKUM & KEAKTIFAN)
     // =========================================================================
-    document.addEventListener('click', (e) => {
-      const picSuggestS = document.getElementById('sahabat-pic-suggest');
-      const picInputS = document.getElementById('sahabat-pic');
-      if (picSuggestS && picInputS && !picSuggestS.contains(e.target) && e.target !== picInputS) {
-        picSuggestS.classList.add('hidden');
+    function getTodayLocalIso() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function generateWeeksBetweenDates(startIso, endIso) {
+      const startDate = new Date(startIso + 'T00:00:00');
+      const endDate = new Date(endIso + 'T00:00:00');
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || startDate > endDate) {
+        return [];
       }
 
-      const picSuggestM = document.getElementById('mitra-pic-suggest');
-      const picInputM = document.getElementById('mitra-pic');
-      if (picSuggestM && picInputM && !picSuggestM.contains(e.target) && e.target !== picInputM) {
-        picSuggestM.classList.add('hidden');
+      let cursorFriday = new Date(getFridayOfWeek(startDate) + 'T00:00:00');
+      const lastFriday = new Date(getFridayOfWeek(endDate) + 'T00:00:00');
+
+      const weeks = [];
+      let idx = 1;
+      while (cursorFriday <= lastFriday) {
+        const yyyy = cursorFriday.getFullYear();
+        const mm = String(cursorFriday.getMonth() + 1).padStart(2, '0');
+        const dd = String(cursorFriday.getDate()).padStart(2, '0');
+        const weekKey = `${yyyy}-${mm}-${dd}`;
+
+        const mon = new Date(cursorFriday);
+        mon.setDate(mon.getDate() - 4);
+        const sun = new Date(cursorFriday);
+        sun.setDate(sun.getDate() + 2);
+
+        const fmtShort = (d) => `${d.getDate()} ${BULAN_ID_SHORT[d.getMonth()]}`;
+        weeks.push({
+          weekNumber: idx,
+          weekKey,
+          rangeLabel: `${fmtShort(mon)} – ${fmtShort(sun)} ${yyyy}`
+        });
+
+        idx += 1;
+        cursorFriday.setDate(cursorFriday.getDate() + 7);
+      }
+      return weeks;
+    }
+
+    const TAKLIM_VAKUM_PEKAN = 4; // Pekanan: Vakum bila tidak aktif dalam 4 pekan terakhir
+    const TAKLIM_VAKUM_BULAN = 3; // Bulanan: Vakum bila tidak aktif dalam 3 bulan terakhir
+
+    function isTaklimBulanan(taklimObj) {
+      return Boolean(taklimObj) && taklimObj.frekuensi === 'Bulanan';
+    }
+
+    // Pekanan memakai attended_weeks (kunci = tanggal Jumat pekan tsb); Bulanan memakai attended_months (kunci = YYYY-MM)
+    function getTaklimAttendedField(taklimObj) {
+      return isTaklimBulanan(taklimObj) ? 'attended_months' : 'attended_weeks';
+    }
+
+    function getTaklimAttendedSet(taklimObj) {
+      const arr = taklimObj[getTaklimAttendedField(taklimObj)];
+      return new Set(Array.isArray(arr) ? arr : []);
+    }
+
+    // Bentuk objek sengaja disamakan dengan generateWeeksBetweenDates agar checklist dipakai bersama
+    function generateMonthsBetweenDates(startIso, endIso) {
+      const startDate = new Date(startIso + 'T00:00:00');
+      const endDate = new Date(endIso + 'T00:00:00');
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime()) || startDate > endDate) {
+        return [];
       }
 
-      const khatibSuggest = document.getElementById('khutbah-khatib-suggest');
-      const khatibInput = document.getElementById('khutbah-khatib-utama');
-      if (khatibSuggest && khatibInput && !khatibSuggest.contains(e.target) && e.target !== khatibInput) {
-        khatibSuggest.classList.add('hidden');
+      const months = [];
+      let y = startDate.getFullYear();
+      let m = startDate.getMonth();
+      let idx = 1;
+      while (y < endDate.getFullYear() || (y === endDate.getFullYear() && m <= endDate.getMonth())) {
+        months.push({
+          weekNumber: idx,
+          weekKey: `${y}-${String(m + 1).padStart(2, '0')}`,
+          rangeLabel: `${BULAN_ID_FULL_LIST[m]} ${y}`
+        });
+        idx += 1;
+        m += 1;
+        if (m > 11) { m = 0; y += 1; }
+      }
+      return months;
+    }
+
+    function getEffectiveTaklimStatus(taklimObj) {
+      if (taklimObj.status === 'Selesai') {
+        return {
+          status: 'Selesai',
+          reason: taklimObj.tanggal_selesai ? `Selesai ${formatTanggalJumatId(taklimObj.tanggal_selesai)}` : 'Program Selesai'
+        };
       }
 
-      const renameSuggest = document.getElementById('khatib-rename-suggest');
-      const renameInput = document.getElementById('khatib-new-name');
-      if (renameSuggest && renameInput && !renameSuggest.contains(e.target) && e.target !== renameInput) {
-        renameSuggest.classList.add('hidden');
+      const todayIso = getTodayLocalIso();
+      const startBase = taklimObj.tanggal_mulai || todayIso;
+      const bulanan = isTaklimBulanan(taklimObj);
+      const periodsToToday = bulanan
+        ? generateMonthsBetweenDates(startBase, todayIso)
+        : generateWeeksBetweenDates(startBase, todayIso);
+      const limit = bulanan ? TAKLIM_VAKUM_BULAN : TAKLIM_VAKUM_PEKAN;
+      const unit = bulanan ? 'bulan' : 'pekan';
+
+      if (periodsToToday.length >= limit) {
+        const lastN = periodsToToday.slice(-limit);
+        const attendedSet = getTaklimAttendedSet(taklimObj);
+        if (!lastN.some(w => attendedSet.has(w.weekKey))) {
+          return {
+            status: 'Vakum',
+            reason: `Tidak aktif dalam ${limit} ${unit} terakhir`,
+            shortReason: `${limit} ${unit} nonaktif`
+          };
+        }
+      }
+
+      return {
+        status: 'Aktif',
+        reason: 'Berjalan rutin'
+      };
+    }
+
+    // Offset hari dalam pekan Senin–Ahad (kunci pekan = tanggal Jumat, jadi Senin = Jumat − 4)
+    const TAKLIM_DAY_OFFSET = { senin: 0, selasa: 1, rabu: 2, kamis: 3, jumat: 4, sabtu: 5, ahad: 6, minggu: 6 };
+
+    // Tanggal pertemuan taklim pada pekan tsb sesuai hari jadwal rutin ('' bila hari tidak dikenali)
+    function getTaklimMeetingDateIso(weekKey, hari) {
+      const offset = TAKLIM_DAY_OFFSET[String(hari || '').trim().toLowerCase()];
+      if (offset === undefined) return '';
+      const d = new Date(weekKey + 'T00:00:00');
+      if (isNaN(d.getTime())) return '';
+      d.setDate(d.getDate() + (offset - 4));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatTaklimMeetingLabel(weekKey, hari) {
+      const iso = getTaklimMeetingDateIso(weekKey, hari);
+      return iso ? `${hari}, ${formatTanggalJumatId(iso)}` : '';
+    }
+
+    function calculateTaklimActivityStats(taklimObj, periodStartOverride = '', periodEndOverride = '') {
+      const todayIso = getTodayLocalIso();
+      const startBase = taklimObj.tanggal_mulai || todayIso;
+
+      const naturalEndCap = (taklimObj.status === 'Selesai' && taklimObj.tanggal_selesai)
+        ? taklimObj.tanggal_selesai
+        : todayIso;
+
+      const effectiveStart = (periodStartOverride && periodStartOverride > startBase)
+        ? periodStartOverride
+        : startBase;
+
+      let effectiveEnd = naturalEndCap;
+      if (periodEndOverride && periodEndOverride < naturalEndCap) {
+        effectiveEnd = periodEndOverride;
+      }
+
+      const bulanan = isTaklimBulanan(taklimObj);
+      // Pekanan: label tiap pekan = tanggal pertemuan sesuai hari jadwal rutin (bukan rentang Senin–Ahad)
+      const weeks = bulanan
+        ? generateMonthsBetweenDates(effectiveStart, effectiveEnd)
+        : generateWeeksBetweenDates(effectiveStart, effectiveEnd).map(w => ({
+            ...w,
+            rangeLabel: formatTaklimMeetingLabel(w.weekKey, taklimObj.hari) || w.rangeLabel
+          }));
+      const attendedSet = getTaklimAttendedSet(taklimObj);
+      const attendedInPeriod = weeks.filter(w => attendedSet.has(w.weekKey)).length;
+      const totalWeeks = weeks.length;
+      const percentage = totalWeeks > 0 ? Math.round((attendedInPeriod / totalWeeks) * 100) : 0;
+
+      const pengganti = taklimObj.pengganti_weeks || {};
+      const penggantiInPeriod = bulanan
+        ? 0
+        : weeks.filter(w => attendedSet.has(w.weekKey) && String(pengganti[w.weekKey] || '').trim()).length;
+
+      const peserta = taklimObj.jumlah_peserta || {};
+      const pesertaVals = weeks
+        .filter(w => attendedSet.has(w.weekKey) && Number.isFinite(peserta[w.weekKey]))
+        .map(w => peserta[w.weekKey]);
+      const pesertaTotal = pesertaVals.reduce((s, v) => s + v, 0);
+
+      return {
+        weeks,
+        attendedInPeriod,
+        totalWeeks,
+        percentage,
+        effectiveEnd,
+        bulanan,
+        unit: bulanan ? 'bulan' : 'pekan',
+        penggantiInPeriod,
+        pesertaTotal,
+        pesertaFilled: pesertaVals.length,
+        pesertaAvg: pesertaVals.length > 0 ? Math.round(pesertaTotal / pesertaVals.length) : 0
+      };
+    }
+
+    function resetTaklimPeriodFilter() {
+      document.getElementById('search-taklim').value = '';
+      document.getElementById('taklim-period-start').value = '';
+      document.getElementById('taklim-period-end').value = '';
+      renderTaklimTable();
+    }
+
+    function renderTaklimTable() {
+      const tbody = document.getElementById('taklim-tbody');
+      const emptyEl = document.getElementById('taklim-empty-state');
+      const summaryEl = document.getElementById('taklim-period-summary');
+      if (!tbody || !emptyEl) return;
+
+      const q = (document.getElementById('search-taklim')?.value || '').trim().toLowerCase();
+      const pStart = document.getElementById('taklim-period-start')?.value || '';
+      const pEnd = document.getElementById('taklim-period-end')?.value || '';
+
+      if (summaryEl) {
+        if (pStart || pEnd) {
+          summaryEl.innerHTML = `Menampilkan persentase keaktifan khusus periode: <strong>${escapeHtml(pStart || 'Awal Taklim')}</strong> s.d. <strong>${escapeHtml(pEnd || 'Hari Ini / Selesai')}</strong>`;
+        } else {
+          summaryEl.innerHTML = `Menampilkan persentase keaktifan terhitung <strong>dari awal taklim berjalan hingga hari ini</strong> (atau hingga <strong>tanggal selesai</strong> jika berstatus Selesai).`;
+        }
+      }
+
+      const filtered = taklimList.filter(t =>
+        !q ||
+        (t.nama_masjid || '').toLowerCase().includes(q) ||
+        (t.pemateri || '').toLowerCase().includes(q) ||
+        (t.pembahasan || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = filtered.map((t, idx) => {
+        const stats = calculateTaklimActivityStats(t, pStart, pEnd);
+        const effStatus = getEffectiveTaklimStatus(t);
+
+        let statusBadgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">Aktif</span>`;
+        if (effStatus.status === 'Selesai') {
+          statusBadgeHtml = `
+            <div class="inline-flex flex-col items-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 border border-slate-200">Selesai</span>
+              <span class="text-[10px] font-semibold text-slate-500 mt-0.5">${escapeHtml(t.tanggal_selesai ? formatTanggalJumatId(t.tanggal_selesai) : '')}</span>
+            </div>
+          `;
+        } else if (effStatus.status === 'Vakum') {
+          statusBadgeHtml = `
+            <div class="inline-flex flex-col items-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">Vakum</span>
+              <span class="text-[10px] font-semibold text-amber-700 mt-0.5">${escapeHtml(effStatus.shortReason || '')}</span>
+            </div>
+          `;
+        }
+
+        let pctPillClass = 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100';
+        if (stats.percentage >= 80) {
+          pctPillClass = 'bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200';
+        } else if (stats.percentage >= 50) {
+          pctPillClass = 'bg-sky-100 text-sky-900 border-sky-300 hover:bg-sky-200';
+        } else if (stats.percentage > 0) {
+          pctPillClass = 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200';
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-extrabold text-slate-900">${escapeHtml(t.nama_masjid)}</div>
+              <span class="text-[11px] font-medium text-slate-500">${escapeHtml(t.wilayah_dpc || '')} • Mulai ${escapeHtml(formatTanggalJumatId(t.tanggal_mulai))}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="font-semibold text-slate-800">${escapeHtml(t.hari)} · ${escapeHtml(t.pukul)}</div>
+              <span class="inline-flex mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stats.bulanan ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${stats.bulanan ? 'Bulanan' : 'Pekanan'}</span>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800">${escapeHtml(t.pemateri)}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${escapeHtml(t.pembahasan)}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadgeHtml}</td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <button
+                type="button"
+                onclick="openTaklimKeaktifanModal('${escapeHtml(t.id)}')"
+                title="Klik untuk menyunting keaktifan ${stats.unit} taklim ini"
+                class="inline-flex flex-col items-center px-3 py-1 rounded-xl border font-extrabold transition-all cursor-pointer shadow-2xs ${pctPillClass}"
+              >
+                <span class="text-xs tabular-nums">${stats.percentage}%</span>
+                <span class="text-[10px] font-semibold opacity-85 tabular-nums">${stats.attendedInPeriod}/${stats.totalWeeks} ${stats.bulanan ? 'Bulan' : 'Pekan'}</span>
+              </button>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-2.5 text-xs font-bold">
+                <button type="button" onclick="openTaklimFormModal('${escapeHtml(t.id)}')" class="text-[#007c7a] hover:underline cursor-pointer">Ubah</button>
+                <button type="button" onclick="confirmDeleteTaklim('${escapeHtml(t.id)}')" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function handleTaklimStatusFormChange() {
+      const statusVal = document.getElementById('taklim-status')?.value || 'Aktif';
+      const endWrap = document.getElementById('taklim-tanggal-selesai-wrapper');
+      const endInput = document.getElementById('taklim-tanggal-selesai');
+      if (!endWrap || !endInput) return;
+
+      if (statusVal === 'Selesai') {
+        endWrap.classList.remove('hidden');
+        endInput.required = true;
+        if (!endInput.value) {
+          endInput.value = getTodayLocalIso();
+        }
+      } else {
+        endWrap.classList.add('hidden');
+        endInput.required = false;
+        endInput.value = '';
+      }
+    }
+
+    function openTaklimFormModal(editId = null) {
+      document.getElementById('form-taklim').reset();
+      const sel = document.getElementById('taklim-masjid-select');
+      if (sel) {
+        sel.innerHTML = masjidBinaanList.length > 0
+          ? masjidBinaanList.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nama_masjid)} — (${escapeHtml(m.wilayah_dpc)})</option>`).join('')
+          : `<option value="">Belum ada Masjid Binaan</option>`;
+      }
+
+      if (editId) {
+        const item = taklimList.find(t => t.id === editId);
+        if (!item) return;
+        document.getElementById('taklim-edit-id').value = item.id;
+        document.getElementById('modal-taklim-title').textContent = 'Edit Jadwal Taklim Rutin';
+        if (item.masjid_id) sel.value = item.masjid_id;
+        document.getElementById('taklim-hari').value = item.hari;
+        document.getElementById('taklim-frekuensi').value = item.frekuensi === 'Bulanan' ? 'Bulanan' : 'Pekanan';
+        document.getElementById('taklim-pukul').value = item.pukul;
+        document.getElementById('taklim-pemateri').value = item.pemateri;
+        document.getElementById('taklim-pembahasan').value = item.pembahasan;
+        document.getElementById('taklim-tanggal-mulai').value = item.tanggal_mulai;
+        document.getElementById('taklim-status').value = item.status === 'Selesai' ? 'Selesai' : 'Aktif';
+        document.getElementById('taklim-tanggal-selesai').value = item.tanggal_selesai || '';
+      } else {
+        document.getElementById('taklim-edit-id').value = '';
+        document.getElementById('modal-taklim-title').textContent = 'Tambah Jadwal Taklim Rutin';
+        document.getElementById('taklim-tanggal-mulai').value = getTodayLocalIso();
+        document.getElementById('taklim-frekuensi').value = 'Pekanan';
+        document.getElementById('taklim-status').value = 'Aktif';
+        document.getElementById('taklim-tanggal-selesai').value = '';
+      }
+
+      handleTaklimStatusFormChange();
+      document.getElementById('modal-taklim-form').classList.remove('hidden');
+    }
+
+    function closeTaklimFormModal() {
+      document.getElementById('modal-taklim-form').classList.add('hidden');
+    }
+
+    async function handleSaveTaklimSubmit(event) {
+      event.preventDefault();
+      const editId = document.getElementById('taklim-edit-id').value;
+      const masjidId = document.getElementById('taklim-masjid-select').value;
+      const masjidObj = masjidBinaanList.find(m => m.id === masjidId);
+      const hari = document.getElementById('taklim-hari').value;
+      const frekuensi = document.getElementById('taklim-frekuensi').value === 'Bulanan' ? 'Bulanan' : 'Pekanan';
+      const pukul = document.getElementById('taklim-pukul').value.trim();
+      const pemateri = document.getElementById('taklim-pemateri').value.trim();
+      const pembahasan = document.getElementById('taklim-pembahasan').value.trim();
+      const tanggalMulai = document.getElementById('taklim-tanggal-mulai').value;
+      const statusVal = document.getElementById('taklim-status').value || 'Aktif';
+      const tanggalSelesai = statusVal === 'Selesai' ? document.getElementById('taklim-tanggal-selesai').value : '';
+
+      if (!masjidObj || !hari || !pukul || !pemateri || !pembahasan || !tanggalMulai) {
+        showToast('Lengkapi seluruh kolom jadwal taklim rutin (pastikan Masjid Binaan sudah tersedia).', 'error');
+        return;
+      }
+
+      if (statusVal === 'Selesai' && !tanggalSelesai) {
+        showToast('Tanggal selesai taklim wajib diisi apabila status dipilih Selesai.', 'error');
+        return;
+      }
+
+      if (statusVal === 'Selesai' && tanggalSelesai < tanggalMulai) {
+        showToast('Tanggal selesai tidak boleh lebih awal dari tanggal mulai taklim.', 'error');
+        return;
+      }
+
+      const existing = editId ? taklimList.find(t => t.id === editId) : null;
+      const entry = {
+        id: editId || ('TKL-' + Date.now().toString(36).toUpperCase()),
+        masjid_id: masjidObj.id,
+        nama_masjid: masjidObj.nama_masjid,
+        wilayah_dpc: masjidObj.wilayah_dpc,
+        hari,
+        pukul,
+        pemateri,
+        pembahasan,
+        tanggal_mulai: tanggalMulai,
+        status: statusVal,
+        tanggal_selesai: tanggalSelesai,
+        frekuensi,
+        attended_weeks: existing && Array.isArray(existing.attended_weeks) ? [...existing.attended_weeks] : [],
+        attended_months: existing && Array.isArray(existing.attended_months) ? [...existing.attended_months] : [],
+        pengganti_weeks: existing && existing.pengganti_weeks ? { ...existing.pengganti_weeks } : {},
+        jumlah_peserta: existing && existing.jumlah_peserta ? { ...existing.jumlah_peserta } : {}
+      };
+
+      if (editId) {
+        const idx = taklimList.findIndex(t => t.id === editId);
+        if (idx !== -1) taklimList[idx] = entry;
+        showToast('Jadwal Taklim diperbarui.', 'success');
+      } else {
+        taklimList.unshift(entry);
+        showToast('Jadwal Taklim baru ditambahkan.', 'success');
+      }
+
+      await persistAndDualSync();
+      closeTaklimFormModal();
+      refreshAllViews();
+    }
+
+    function confirmDeleteTaklim(id) {
+      openConfirmModal({
+        title: 'Hapus Jadwal Taklim',
+        message: 'Apakah Anda yakin ingin menghapus jadwal taklim ini?',
+        confirmText: 'Ya, Hapus',
+        onConfirm: async () => {
+          taklimList = taklimList.filter(t => t.id !== id);
+          await deleteRecordFromSupabase(id);
+          await persistAndDualSync();
+          refreshAllViews();
+          showToast('Jadwal taklim berhasil dihapus.', 'success');
+        }
+      });
+    }
+
+    // --- Modal Sunting Keaktifan Taklim (Checklist Pekanan & Periode) ---
+    function openTaklimKeaktifanModal(taklimId) {
+      const item = taklimList.find(t => t.id === taklimId);
+      if (!item) return;
+
+      const bulanan = isTaklimBulanan(item);
+      const endNote = (item.status === 'Selesai' && item.tanggal_selesai)
+        ? ` • Selesai: ${formatTanggalJumatId(item.tanggal_selesai)}`
+        : ' • Hingga hari ini';
+
+      document.getElementById('keaktifan-taklim-id').value = item.id;
+      document.getElementById('keaktifan-modal-masjid').textContent = item.nama_masjid;
+      document.getElementById('keaktifan-modal-badge').textContent = bulanan
+        ? 'Checklist Keaktifan Bulanan'
+        : 'Checklist Keaktifan Pekanan';
+      document.getElementById('keaktifan-checklist-title').textContent = bulanan
+        ? 'Centang Bulan Terlaksana (Kalender Berjalan)'
+        : 'Centang Pekan Terlaksana (Kalender Berjalan)';
+      document.getElementById('keaktifan-modal-meta').textContent =
+        `${bulanan ? 'Bulanan' : 'Pekanan'} • ${item.hari}, ${item.pukul} • Pemateri: ${item.pemateri} • Mulai: ${formatTanggalJumatId(item.tanggal_mulai)}${endNote}`;
+
+      document.getElementById('modal-keaktifan-start').value = document.getElementById('taklim-period-start')?.value || '';
+      document.getElementById('modal-keaktifan-end').value = document.getElementById('taklim-period-end')?.value || '';
+
+      renderTaklimKeaktifanChecklist();
+      document.getElementById('modal-taklim-keaktifan').classList.remove('hidden');
+    }
+
+    function closeTaklimKeaktifanModal() {
+      document.getElementById('modal-taklim-keaktifan').classList.add('hidden');
+    }
+
+    function resetModalKeaktifanPeriod() {
+      document.getElementById('modal-keaktifan-start').value = '';
+      document.getElementById('modal-keaktifan-end').value = '';
+      renderTaklimKeaktifanChecklist();
+    }
+
+    function renderTaklimKeaktifanChecklist() {
+      const taklimId = document.getElementById('keaktifan-taklim-id').value;
+      const item = taklimList.find(t => t.id === taklimId);
+      const container = document.getElementById('keaktifan-weeks-checklist');
+      if (!item || !container) return;
+
+      const pStart = document.getElementById('modal-keaktifan-start').value;
+      const pEnd = document.getElementById('modal-keaktifan-end').value;
+      const stats = calculateTaklimActivityStats(item, pStart, pEnd);
+      const attendedSet = getTaklimAttendedSet(item);
+      const pengganti = item.pengganti_weeks || {};
+      const peserta = item.jumlah_peserta || {};
+      const unitCap = stats.bulanan ? 'Bulan' : 'Pekan';
+
+      document.getElementById('keaktifan-score-pct').textContent = `${stats.percentage}%`;
+      document.getElementById('keaktifan-score-detail').textContent =
+        `${stats.attendedInPeriod} dari ${stats.totalWeeks} ${stats.unit} kalender terlaksana`
+        + (stats.penggantiInPeriod > 0 ? ` • ${stats.penggantiInPeriod} ${stats.unit} diisi pemateri pengganti` : '')
+        + (stats.pesertaFilled > 0 ? ` • Rata-rata peserta ${stats.pesertaAvg} orang (${stats.pesertaFilled} ${stats.unit} terisi)` : '');
+
+      if (stats.weeks.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-slate-400 italic py-4 text-center">Tidak ada rentang ${stats.unit} pada periode yang dipilih.</p>`;
+        return;
+      }
+
+      // Saran nama untuk kolom pemateri pengganti
+      const namaSet = new Set();
+      kaderMasterList.forEach(k => { if (k.nama_lengkap) namaSet.add(k.nama_lengkap); });
+      taklimList.forEach(t => { if (t.pemateri) namaSet.add(t.pemateri); });
+      const datalistHtml = `<datalist id="taklim-pengganti-datalist">${Array.from(namaSet).map(n => `<option value="${escapeHtml(n)}"></option>`).join('')}</datalist>`;
+
+      container.innerHTML = stats.weeks.map(w => {
+        const checked = attendedSet.has(w.weekKey);
+        // Pemateri pengganti hanya untuk taklim pekanan
+        const hasPengganti = !stats.bulanan && checked && Object.prototype.hasOwnProperty.call(pengganti, w.weekKey);
+        const penggantiName = hasPengganti ? String(pengganti[w.weekKey] || '') : '';
+        const hasPeserta = checked && Number.isFinite(peserta[w.weekKey]);
+
+        const penggantiBadge = (hasPengganti && penggantiName.trim())
+          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 mt-0.5 mr-1 inline-block max-w-full truncate">Pengganti: ${escapeHtml(penggantiName)}</span>`
+          : '';
+        const pesertaBadge = hasPeserta
+          ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200 mt-0.5 inline-block">${peserta[w.weekKey]} peserta</span>`
+          : '';
+
+        const pemateriControls = stats.bulanan ? '' : `
+          <select
+            onchange="setTaklimWeekPemateriMode('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
+            class="px-2 py-1 bg-white border border-emerald-300 rounded-lg text-[11px] font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="utama" ${hasPengganti ? '' : 'selected'}>Pemateri utama (${escapeHtml(item.pemateri)})</option>
+            <option value="pengganti" ${hasPengganti ? 'selected' : ''}>Pemateri pengganti</option>
+          </select>
+          ${hasPengganti ? `
+            <input
+              type="text"
+              list="taklim-pengganti-datalist"
+              value="${escapeHtml(penggantiName)}"
+              placeholder="Nama pemateri pengganti"
+              onchange="setTaklimWeekPengganti('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
+              class="flex-1 min-w-[150px] px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+          ` : ''}
+        `;
+
+        const pesertaControl = `
+          <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+            Peserta
+            <input
+              type="number" min="0" step="1" inputmode="numeric"
+              value="${hasPeserta ? peserta[w.weekKey] : ''}"
+              placeholder="0"
+              onchange="setTaklimPeriodPeserta('${escapeHtml(item.id)}', '${w.weekKey}', this.value)"
+              class="w-20 px-2 py-1 bg-white border border-sky-300 rounded-lg text-[11px] font-semibold text-right focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            orang
+          </label>
+        `;
+
+        const extraControls = checked ? `
+          <div class="px-3 pb-3 pt-2 border-t border-emerald-200/70 flex flex-wrap items-center gap-2">
+            ${pemateriControls}
+            ${pesertaControl}
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-xl border transition-all ${
+            checked
+              ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold'
+              : 'bg-white border-slate-200 text-slate-700 hover:bg-sky-50/50'
+          }">
+            <label class="flex items-center justify-between gap-2 p-3 cursor-pointer">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input
+                  type="checkbox"
+                  ${checked ? 'checked' : ''}
+                  onchange="toggleTaklimWeekAttendance('${escapeHtml(item.id)}', '${w.weekKey}', this.checked)"
+                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer shrink-0"
+                />
+                <div class="min-w-0">
+                  <span class="text-xs font-extrabold block">${unitCap} ${w.weekNumber}</span>
+                  <span class="text-[11px] opacity-80 block truncate">${escapeHtml(w.rangeLabel)}</span>
+                  ${penggantiBadge}${pesertaBadge}
+                </div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                checked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'
+              }">
+                ${checked ? 'Terlaksana' : 'Belum'}
+              </span>
+            </label>
+            ${extraControls}
+          </div>
+        `;
+      }).join('') + datalistHtml;
+    }
+
+    async function toggleTaklimWeekAttendance(taklimId, weekKey, isChecked) {
+      const idx = taklimList.findIndex(t => t.id === taklimId);
+      if (idx === -1) return;
+
+      const field = getTaklimAttendedField(taklimList[idx]);
+      const set = new Set(Array.isArray(taklimList[idx][field]) ? taklimList[idx][field] : []);
+      const pengganti = { ...(taklimList[idx].pengganti_weeks || {}) };
+      const peserta = { ...(taklimList[idx].jumlah_peserta || {}) };
+      if (isChecked) {
+        set.add(weekKey);
+      } else {
+        set.delete(weekKey);
+        delete pengganti[weekKey]; // dibatalkan → catatan pengganti & jumlah peserta ikut dihapus
+        delete peserta[weekKey];
+      }
+
+      taklimList[idx] = {
+        ...taklimList[idx],
+        [field]: Array.from(set).sort(),
+        pengganti_weeks: pengganti,
+        jumlah_peserta: peserta
+      };
+
+      await persistAndDualSync();
+      renderTaklimKeaktifanChecklist();
+      renderTaklimTable();
+    }
+
+    // Pilihan "Pemateri utama" / "Pemateri pengganti" pada pekan yang sudah dicentang
+    async function setTaklimWeekPemateriMode(taklimId, weekKey, mode) {
+      const idx = taklimList.findIndex(t => t.id === taklimId);
+      if (idx === -1) return;
+
+      const pengganti = { ...(taklimList[idx].pengganti_weeks || {}) };
+      if (mode === 'pengganti') {
+        if (!Object.prototype.hasOwnProperty.call(pengganti, weekKey)) pengganti[weekKey] = '';
+      } else {
+        delete pengganti[weekKey];
+      }
+
+      taklimList[idx] = { ...taklimList[idx], pengganti_weeks: pengganti };
+      await persistAndDualSync();
+      renderTaklimKeaktifanChecklist();
+    }
+
+    async function setTaklimWeekPengganti(taklimId, weekKey, name) {
+      const idx = taklimList.findIndex(t => t.id === taklimId);
+      if (idx === -1) return;
+
+      const pengganti = { ...(taklimList[idx].pengganti_weeks || {}) };
+      pengganti[weekKey] = String(name || '').trim();
+
+      taklimList[idx] = { ...taklimList[idx], pengganti_weeks: pengganti };
+      await persistAndDualSync();
+      renderTaklimKeaktifanChecklist();
+    }
+
+    // Jumlah peserta per pekan (pekanan) / per bulan (bulanan); kosong atau tidak valid = dihapus
+    async function setTaklimPeriodPeserta(taklimId, periodKey, rawValue) {
+      const idx = taklimList.findIndex(t => t.id === taklimId);
+      if (idx === -1) return;
+
+      const peserta = { ...(taklimList[idx].jumlah_peserta || {}) };
+      const clean = String(rawValue ?? '').trim();
+      const num = Math.floor(Number(clean));
+      if (clean === '' || !Number.isFinite(num) || num < 0) {
+        delete peserta[periodKey];
+      } else {
+        peserta[periodKey] = num;
+      }
+
+      taklimList[idx] = { ...taklimList[idx], jumlah_peserta: peserta };
+      await persistAndDualSync();
+      renderTaklimKeaktifanChecklist();
+    }
+
+    async function toggleAllVisibleTaklimWeeks(checkedState) {
+      const taklimId = document.getElementById('keaktifan-taklim-id').value;
+      const idx = taklimList.findIndex(t => t.id === taklimId);
+      if (idx === -1) return;
+
+      const pStart = document.getElementById('modal-keaktifan-start').value;
+      const pEnd = document.getElementById('modal-keaktifan-end').value;
+      const stats = calculateTaklimActivityStats(taklimList[idx], pStart, pEnd);
+      const field = getTaklimAttendedField(taklimList[idx]);
+      const set = new Set(Array.isArray(taklimList[idx][field]) ? taklimList[idx][field] : []);
+      const pengganti = { ...(taklimList[idx].pengganti_weeks || {}) };
+      const peserta = { ...(taklimList[idx].jumlah_peserta || {}) };
+
+      stats.weeks.forEach(w => {
+        if (checkedState) {
+          set.add(w.weekKey);
+        } else {
+          set.delete(w.weekKey);
+          delete pengganti[w.weekKey];
+          delete peserta[w.weekKey];
+        }
+      });
+
+      taklimList[idx] = {
+        ...taklimList[idx],
+        [field]: Array.from(set).sort(),
+        pengganti_weeks: pengganti,
+        jumlah_peserta: peserta
+      };
+
+      await persistAndDualSync();
+      renderTaklimKeaktifanChecklist();
+      renderTaklimTable();
+    }
+
+    // =========================================================================
+    // 14. MODAL KONFIRMASI CUSTOM & INISIALISASI APLIKASI
+    // =========================================================================
+    function openConfirmModal({ title, message, confirmText, onConfirm }) {
+      document.getElementById('confirm-title').textContent = title || 'Konfirmasi Tindakan';
+      document.getElementById('confirm-message').textContent = message || 'Apakah Anda yakin ingin melanjutkan?';
+      const execBtn = document.getElementById('confirm-execute-btn');
+      execBtn.textContent = confirmText || 'Ya, Lanjutkan';
+      execBtn.onclick = () => {
+        closeConfirmModal();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (event) => {
+      const sPic = document.getElementById('sahabat-pic');
+      const sBox = document.getElementById('sahabat-pic-suggest');
+      if (sPic && sBox && !sPic.contains(event.target) && !sBox.contains(event.target)) {
+        sBox.classList.add('hidden');
+      }
+
+      const mPic = document.getElementById('mitra-pic');
+      const mBox = document.getElementById('mitra-pic-suggest');
+      if (mPic && mBox && !mPic.contains(event.target) && !mBox.contains(event.target)) {
+        mBox.classList.add('hidden');
+      }
+
+      const kInput = document.getElementById('khutbah-khatib-utama');
+      const kBox = document.getElementById('khutbah-khatib-suggest');
+      if (kInput && kBox && !kInput.contains(event.target) && !kBox.contains(event.target)) {
+        kBox.classList.add('hidden');
+      }
+
+      const krInput = document.getElementById('khatib-new-name');
+      const krBox = document.getElementById('khatib-rename-suggest');
+      if (krInput && krBox && !krInput.contains(event.target) && !krBox.contains(event.target)) {
+        krBox.classList.add('hidden');
       }
     });
 
@@ -10289,7 +10541,9 @@ function renderDpcProgramMiniBarsHtml(autoMetrics) {
             enterAppWithSession(parsed.email, parsed.modeLabel || 'Admin SIDAK');
           }
         }
-      } catch (_e) {}
+      } catch (_e) {
+        // Tetap di laman login jika sesi belum ada
+      }
     });
   </script>
 </body>
