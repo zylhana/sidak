@@ -156,6 +156,9 @@
     .kpi-card .kpi-pill-glass:last-child { border-bottom: 0; }
     .kpi-card .kpi-pill-glass strong { min-width: 3.2rem; text-align: right; margin-left: 0.75rem; padding-left: 0.7rem; border-left: 1px solid rgba(255,255,255,0.35); font-size: 15px; }
     @media (max-width: 640px) { .kpi-card { flex-direction: column; } .kpi-card > div:first-child { flex: none; } }
+    /* Kartu KPI tunggal (satu angka saja, tanpa sub-kategori) */
+    .kpi-card.kpi-card-single { min-height: 7.5rem; }
+    .kpi-card.kpi-card-single > div:first-child { flex: 1 1 auto; justify-content: center; }
     /* Hero halaman: total besar di samping judul, sub-total tepat di bawah judul */
     .hero-total-label { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.9); }
     .hero-total-num { font-size: 4.25rem; line-height: 1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,0.18); }
@@ -1243,43 +1246,55 @@
               </div>
             </div>
 
-            <!-- KPI Pendukung -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-<div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
+            <!-- KPI 6 Program: satu kartu untuk setiap program -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div class="kpi-card kpi-card-single kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Program Khutbah & Taklim</p>
-                  <p id="masjid-kpi-khutbah-taklim" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Khutbah <strong id="masjid-kpi-khutbah" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Taklim <strong id="masjid-kpi-taklim" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🕌 Khutbah Jumat</p>
+                  <p id="masjid-kpi-khutbah" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p id="masjid-kpi-khutbah-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
-<div class="kpi-card kpi-card-teal rounded-2xl p-5 shadow-xs">
+              <div class="kpi-card kpi-card-single kpi-card-green rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Program Pembinaan Al-Qur'an</p>
-                  <p id="masjid-kpi-quran-total" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">📖 Taklim Rutin</p>
+                  <p id="masjid-kpi-taklim" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p id="masjid-kpi-taklim-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Dirosa <strong id="masjid-kpi-dirosa" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Tahsin <strong id="masjid-kpi-tahsin" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">TPA <strong id="masjid-kpi-tpa" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
+              </div>
+              <div class="kpi-card kpi-card-single kpi-card-teal rounded-2xl p-5 shadow-xs">
+                <div>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🌱 Tarbiyah</p>
+                  <p id="masjid-kpi-tarbiyah" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p id="masjid-kpi-tarbiyah-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
+                </div>
+              </div>
+              <div class="kpi-card kpi-card-single kpi-card-amber rounded-2xl p-5 shadow-xs">
+                <div>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🔤 Dirosa</p>
+                  <p id="masjid-kpi-dirosa" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p id="masjid-kpi-dirosa-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
+                </div>
+              </div>
+              <div class="kpi-card kpi-card-single kpi-card-indigo rounded-2xl p-5 shadow-xs">
+                <div>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🎙️ Tahsin</p>
+                  <p id="masjid-kpi-tahsin" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p id="masjid-kpi-tahsin-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
+                </div>
+              </div>
+              <div class="kpi-card kpi-card-single kpi-card-crimson rounded-2xl p-5 shadow-xs">
+                <div>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🎓 TPA / Tahfidz</p>
+                  <p id="masjid-kpi-tpa" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
+                  <p id="masjid-kpi-tpa-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
             </div>
 
             <!-- Bar Aksi: tepat di atas tabel -->
             <div class="flex flex-wrap items-center justify-end gap-2.5">
-              <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
-                  <button type="button" id="btn-masjid-view-card" onclick="setMasjidViewMode('card')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer">
-                    Kartu
-                  </button>
-                  <button type="button" id="btn-masjid-view-table" onclick="setMasjidViewMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 cursor-pointer">
-                    Tabel
-                  </button>
-                </div>
-
-                <button type="button" onclick="openAddMasjidModal()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+              <button type="button" onclick="openAddMasjidModal()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
                   + Tambah Masjid Binaan
                 </button>
             </div>
@@ -1363,13 +1378,8 @@
               </div>
             </div>
 
-            <!-- Tampilan Kartu Masjid Binaan -->
-            <div id="masjid-card-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              <!-- Diisi dinamis oleh JS -->
-            </div>
-
             <!-- Tampilan Tabel Masjid Binaan -->
-            <div id="masjid-table-wrapper" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <div id="masjid-table-wrapper" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                   <thead>
@@ -2244,6 +2254,16 @@
 
         <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
           <div>
+            <label for="drawer-masjid-nama-input" class="block text-xs font-bold text-slate-700 mb-1">Nama Masjid <span class="text-rose-500">*</span></label>
+            <input type="text" id="drawer-masjid-nama-input" onchange="updateMasjidMetaFromDrawer()" placeholder="Nama masjid" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
+            <label for="drawer-masjid-alamat-input" class="block text-xs font-bold text-slate-700 mb-1">Alamat Masjid <span class="text-rose-500">*</span></label>
+            <input type="text" id="drawer-masjid-alamat-input" onchange="updateMasjidMetaFromDrawer()" placeholder="Alamat lengkap masjid" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
             <label for="drawer-masjid-kafalah" class="block text-xs font-bold text-slate-700 mb-1">Kafalah Khutbah (Ditampilkan saat Khutbah Jumat aktif)</label>
             <input type="text" id="drawer-masjid-kafalah" onchange="updateMasjidMetaFromDrawer()" placeholder="Contoh: Rp 300.000 / Khutbah" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
@@ -2833,9 +2853,20 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             <p class="text-[10px] text-slate-500 mt-1">Menentukan cara pengisian keaktifan: dicentang per pekan atau per bulan.</p>
           </div>
 
-          <div>
+          <div class="relative">
             <label for="taklim-pemateri" class="block text-xs font-bold text-slate-700 mb-1">Nama Pemateri <span class="text-rose-500">*</span></label>
-            <input type="text" id="taklim-pemateri" required placeholder="Contoh: Ust. Irfan Hakim, S.Sos.I." class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <input
+              type="text"
+              id="taklim-pemateri"
+              required
+              autocomplete="off"
+              oninput="handleTaklimPemateriAutocomplete()"
+              onfocus="handleTaklimPemateriAutocomplete()"
+              placeholder="Ketik min. 2 huruf untuk mencari di Master, atau tulis nama lain..."
+              class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"
+            />
+            <div id="taklim-pemateri-suggest" class="hidden absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-sky-200 max-h-48 overflow-y-auto z-30 divide-y divide-slate-100"></div>
+            <p id="taklim-pemateri-hint" class="text-[11px] text-slate-500 mt-1">Pilih dari Master — Direktori Kader, atau ketik nama lain secara manual.</p>
           </div>
 
           <div>
@@ -3426,7 +3457,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let sidakSupabaseClient = null;
     let currentPage = 'dashboard';
     let activeGsdTab = 'sahabat';
-    let masjidViewMode = 'card';
     let dpcStatusFilter = 'ALL';
 
     let kaderMasterList = [];
@@ -4398,18 +4428,20 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const coveredDpcs = new Set(masjidBinaanList.map(m => String(m.wilayah_dpc || '').trim().toLowerCase()).filter(Boolean));
       const cKhutbah = masjidBinaanList.filter(m => Boolean(m.programs?.khutbah_jumat)).length;
       const cTaklim = masjidBinaanList.filter(m => Boolean(m.programs?.taklim_rutin)).length;
+      const cTarbiyah = masjidBinaanList.filter(m => Boolean(m.programs?.tarbiyah)).length;
       const cDirosa = masjidBinaanList.filter(m => Boolean(m.programs?.dirosa)).length;
       const cTahsin = masjidBinaanList.filter(m => Boolean(m.programs?.tahsin)).length;
       const cTpa = masjidBinaanList.filter(m => Boolean(m.programs?.tpa_tahfidz)).length;
       setElText('masjid-kpi-total', totalMasjid);
       setElText('masjid-kpi-dpc-covered', coveredDpcs.size);
-      setElText('masjid-kpi-khutbah-taklim', cKhutbah + cTaklim);
-      setElText('masjid-kpi-khutbah', cKhutbah);
-      setElText('masjid-kpi-taklim', cTaklim);
-      setElText('masjid-kpi-quran-total', cDirosa + cTahsin + cTpa);
-      setElText('masjid-kpi-dirosa', cDirosa);
-      setElText('masjid-kpi-tahsin', cTahsin);
-      setElText('masjid-kpi-tpa', cTpa);
+      [
+        ['khutbah', cKhutbah], ['taklim', cTaklim], ['tarbiyah', cTarbiyah],
+        ['dirosa', cDirosa], ['tahsin', cTahsin], ['tpa', cTpa]
+      ].forEach(([id, count]) => {
+        setElText('masjid-kpi-' + id, count);
+        const pct = totalMasjid > 0 ? Math.round((count / totalMasjid) * 100) : 0;
+        setElText('masjid-kpi-' + id + '-pct', pct + '% dari total masjid binaan');
+      });
 
       // Update KPI Cards pada Laman Khutbah Jumat
       const allKhatibStats = getAggregatedKhatibDirectory();
@@ -6332,27 +6364,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     // =========================================================================
     // 10. LAMAN MASJID BINAAN & DRAWER AKTIVASI 6 PROGRAM
     // =========================================================================
-    function setMasjidViewMode(mode) {
-      masjidViewMode = mode;
-      const btnCard = document.getElementById('btn-masjid-view-card');
-      const btnTable = document.getElementById('btn-masjid-view-table');
-      const gridEl = document.getElementById('masjid-card-grid');
-      const tableWrap = document.getElementById('masjid-table-wrapper');
-
-      if (mode === 'table') {
-        btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer';
-        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 cursor-pointer';
-        gridEl.classList.add('hidden');
-        tableWrap.classList.remove('hidden');
-      } else {
-        btnCard.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-[#007c7a] shadow-2xs cursor-pointer';
-        btnTable.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/70 cursor-pointer';
-        tableWrap.classList.add('hidden');
-        gridEl.classList.remove('hidden');
-      }
-      renderMasjidView();
-    }
-
     function populateMasjidDpcFilterOptions() {
       const filterSelect = document.getElementById('filter-masjid-dpc');
       const addSelect = document.getElementById('masjid-dpc');
@@ -6426,99 +6437,50 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return matchQ && matchDpc && matchProg;
       });
 
-      const gridEl = document.getElementById('masjid-card-grid');
       const tableWrap = document.getElementById('masjid-table-wrapper');
       const tbody = document.getElementById('masjid-tbody');
       const emptyEl = document.getElementById('masjid-empty-state');
 
       if (filtered.length === 0) {
-        gridEl.innerHTML = '';
         tbody.innerHTML = '';
-        gridEl.classList.add('hidden');
         tableWrap.classList.add('hidden');
         emptyEl.classList.remove('hidden');
         return;
       }
 
       emptyEl.classList.add('hidden');
-
-      if (masjidViewMode === 'card') {
-        tableWrap.classList.add('hidden');
-        gridEl.classList.remove('hidden');
-        gridEl.innerHTML = filtered.map(m => {
-          const khutbahAktif = Boolean(m.programs?.khutbah_jumat);
-          const yearSchedules = getCurrentYearKhutbahForMasjid(m);
-          const kafalahBadge = khutbahAktif
-            ? `<div class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900 flex items-center justify-between">
-                <span>Kafalah Khutbah:</span>
-                <span class="text-emerald-700 font-extrabold">${escapeHtml(m.kafalah_khutbah || 'Aktif (Belum diisi nominal)')}</span>
-               </div>`
-            : '';
-
-          return `
-            <div onclick="openMasjidDrawer('${escapeHtml(m.id)}')" class="bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-[#009688] shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-4">
-              <div class="space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    ${escapeHtml(m.wilayah_dpc)}
-                  </span>
-                  <button
-                    type="button"
-                    onclick="event.stopPropagation(); openMasjidKhutbahDetailModal('${escapeHtml(m.id)}')"
-                    title="Klik untuk melihat detail jadwal khutbah tahun ${currentYear}"
-                    class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 tabular-nums cursor-pointer"
-                  >
-                    🕌 ${yearSchedules.length}x Khutbah (${currentYear})
-                  </button>
-                </div>
-                <div>
-                  <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(m.nama_masjid)}</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(m.alamat)}</p>
-                </div>
-                ${kafalahBadge}
-              </div>
-
-              <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
-                ${renderProgramPillsHtml(m.programs)}
-              </div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        gridEl.classList.add('hidden');
-        tableWrap.classList.remove('hidden');
-        tbody.innerHTML = filtered.map((m, idx) => {
-          const khutbahAktif = Boolean(m.programs?.khutbah_jumat);
-          const yearSchedules = getCurrentYearKhutbahForMasjid(m);
-          return `
-            <tr onclick="openMasjidDrawer('${escapeHtml(m.id)}')" class="hover:bg-slate-50/80 cursor-pointer transition-colors">
-              <td class="py-3.5 px-4 font-mono text-slate-500">${idx + 1}</td>
-              <td class="py-3.5 px-4 font-extrabold text-slate-900">${escapeHtml(m.nama_masjid)}</td>
-              <td class="py-3.5 px-4 font-bold text-[#007c7a] whitespace-nowrap">${escapeHtml(m.wilayah_dpc)}</td>
-              <td class="py-3.5 px-4 text-slate-600">${escapeHtml(m.alamat)}</td>
-              <td class="py-3.5 px-4">
-                <div class="flex flex-wrap gap-1">${renderProgramPillsHtml(m.programs)}</div>
-              </td>
-              <td class="py-3.5 px-4 text-center whitespace-nowrap">
-                <button
-                  type="button"
-                  onclick="event.stopPropagation(); openMasjidKhutbahDetailModal('${escapeHtml(m.id)}')"
-                  title="Klik untuk melihat detail jadwal khutbah tahun ${currentYear}"
-                  class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-extrabold tabular-nums cursor-pointer"
-                >
-                  <span>${yearSchedules.length} Jadwal</span>
-                </button>
-              </td>
-              <td class="py-3.5 px-4 whitespace-nowrap font-bold text-slate-800">
-                ${khutbahAktif ? escapeHtml(m.kafalah_khutbah || 'Aktif') : '<span class="text-slate-400 font-normal">Khutbah nonaktif</span>'}
-              </td>
-              <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                <span class="text-[#007c7a] font-extrabold hover:underline">Atur Program</span>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
+      tableWrap.classList.remove('hidden');
+      tbody.innerHTML = filtered.map((m, idx) => {
+        const khutbahAktif = Boolean(m.programs?.khutbah_jumat);
+        const yearSchedules = getCurrentYearKhutbahForMasjid(m);
+        return `
+          <tr onclick="openMasjidDrawer('${escapeHtml(m.id)}')" class="hover:bg-slate-50/80 cursor-pointer transition-colors">
+            <td class="py-3.5 px-4 font-mono text-slate-500">${idx + 1}</td>
+            <td class="py-3.5 px-4 font-extrabold text-slate-900">${escapeHtml(m.nama_masjid)}</td>
+            <td class="py-3.5 px-4 font-bold text-[#007c7a] whitespace-nowrap">${escapeHtml(m.wilayah_dpc)}</td>
+            <td class="py-3.5 px-4 text-slate-600">${escapeHtml(m.alamat)}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-wrap gap-1">${renderProgramPillsHtml(m.programs)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <button
+                type="button"
+                onclick="event.stopPropagation(); openMasjidKhutbahDetailModal('${escapeHtml(m.id)}')"
+                title="Klik untuk melihat detail jadwal khutbah tahun ${currentYear}"
+                class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-extrabold tabular-nums cursor-pointer"
+              >
+                <span>${yearSchedules.length} Jadwal</span>
+              </button>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap font-bold text-slate-800">
+              ${khutbahAktif ? escapeHtml(m.kafalah_khutbah || 'Aktif') : '<span class="text-slate-400 font-normal">Khutbah nonaktif</span>'}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <span class="text-[#007c7a] font-extrabold hover:underline">Sunting &amp; Atur Program</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function openMasjidKhutbahDetailModal(masjidId) {
@@ -6916,6 +6878,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       document.getElementById('drawer-masjid-dpc-badge').textContent = m.wilayah_dpc;
       document.getElementById('drawer-masjid-nama').textContent = m.nama_masjid;
       document.getElementById('drawer-masjid-alamat').textContent = m.alamat;
+      document.getElementById('drawer-masjid-nama-input').value = m.nama_masjid || '';
+      document.getElementById('drawer-masjid-alamat-input').value = m.alamat || '';
       document.getElementById('drawer-masjid-kafalah').value = m.kafalah_khutbah || '';
       document.getElementById('drawer-masjid-gmaps').value = m.gmaps || '';
 
@@ -6986,13 +6950,65 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const idx = masjidBinaanList.findIndex(m => m.id === masjidId);
       if (idx === -1) return;
 
+      const current = masjidBinaanList[idx];
+      const namaInput = document.getElementById('drawer-masjid-nama-input');
+      const alamatInput = document.getElementById('drawer-masjid-alamat-input');
       const kafalah = document.getElementById('drawer-masjid-kafalah').value.trim();
       const gmaps = document.getElementById('drawer-masjid-gmaps').value.trim();
+
+      let nama = namaInput.value.trim();
+      let alamat = alamatInput.value.trim();
+
+      if (!nama) {
+        showToast('Nama Masjid tidak boleh kosong.', 'error');
+        namaInput.value = current.nama_masjid || '';
+        nama = current.nama_masjid;
+      }
+      if (!alamat) {
+        showToast('Alamat Masjid tidak boleh kosong.', 'error');
+        alamatInput.value = current.alamat || '';
+        alamat = current.alamat;
+      }
+
+      const normNew = String(nama || '').trim().toLowerCase();
+      const duplicate = masjidBinaanList.some(m => m.id !== masjidId && String(m.nama_masjid || '').trim().toLowerCase() === normNew);
+      if (duplicate) {
+        showToast(`Nama "${nama}" sudah dipakai masjid binaan lain.`, 'error');
+        namaInput.value = current.nama_masjid || '';
+        nama = current.nama_masjid;
+      }
+
+      const oldNama = current.nama_masjid;
+      const oldAlamat = current.alamat || '';
+      const namaChanged = nama !== oldNama;
+      const alamatChanged = alamat !== oldAlamat;
+
       masjidBinaanList[idx] = {
-        ...masjidBinaanList[idx],
+        ...current,
+        nama_masjid: nama,
+        alamat,
         kafalah_khutbah: kafalah,
         gmaps
       };
+
+      // Sinkronkan perubahan nama/alamat ke jadwal Khutbah Jumat & Taklim yang terhubung
+      if (namaChanged || alamatChanged) {
+        const oldNorm = String(oldNama || '').trim().toLowerCase();
+        khutbahJumatList = khutbahJumatList.map(k => {
+          const linked = String(k.masjid_id || '').trim() === masjidId ||
+            (!String(k.masjid_id || '').trim() && String(k.nama_masjid || '').trim().toLowerCase() === oldNorm);
+          if (!linked) return k;
+          const next = { ...k, masjid_id: masjidId, nama_masjid: nama };
+          if (alamatChanged && (!k.alamat || k.alamat === oldAlamat)) next.alamat = alamat;
+          return next;
+        });
+        taklimList = taklimList.map(t =>
+          String(t.masjid_id || '').trim() === masjidId ? { ...t, nama_masjid: nama } : t
+        );
+      }
+
+      document.getElementById('drawer-masjid-nama').textContent = nama;
+      document.getElementById('drawer-masjid-alamat').textContent = alamat;
 
       const gmapsLink = document.getElementById('drawer-masjid-gmaps-link');
       if (gmaps) {
@@ -7004,6 +7020,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       await persistAndDualSync();
       refreshAllViews();
+      if (namaChanged || alamatChanged) {
+        showToast('Data masjid diperbarui. Jadwal Khutbah & Taklim terkait ikut disesuaikan.', 'success');
+      }
     }
 
     function confirmDeleteMasjidFromDrawer() {
@@ -10090,8 +10109,79 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
     }
 
+    function updateTaklimPemateriHint() {
+      const inputEl = document.getElementById('taklim-pemateri');
+      const hintEl = document.getElementById('taklim-pemateri-hint');
+      if (!inputEl || !hintEl) return;
+
+      const val = inputEl.value.trim();
+      const defaultText = 'Pilih dari Master — Direktori Kader, atau ketik nama lain secara manual.';
+      if (!val) {
+        hintEl.className = 'text-[11px] text-slate-500 mt-1';
+        hintEl.textContent = defaultText;
+        return;
+      }
+
+      const matched = kaderMasterList.find(
+        k => String(k.nama_lengkap || '').trim().toLowerCase() === val.toLowerCase()
+      );
+      if (matched) {
+        hintEl.className = 'text-[11px] text-emerald-700 font-semibold mt-1';
+        hintEl.textContent = `✓ Terdaftar di Master (${matched.id_kader || '-'} • ${matched.dpc || matched.dpd || '-'}).`;
+      } else {
+        hintEl.className = 'text-[11px] text-slate-500 mt-1';
+        hintEl.textContent = 'Nama di luar Master — akan disimpan sesuai yang Anda tulis.';
+      }
+    }
+
+    function handleTaklimPemateriAutocomplete() {
+      const inputEl = document.getElementById('taklim-pemateri');
+      const boxEl = document.getElementById('taklim-pemateri-suggest');
+      if (!inputEl || !boxEl) return;
+
+      updateTaklimPemateriHint();
+
+      const q = inputEl.value.trim().toLowerCase();
+      if (q.length < 2) {
+        boxEl.classList.add('hidden');
+        return;
+      }
+
+      if (kaderMasterList.length === 0) {
+        boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-[11px] text-slate-500 italic">Direktori Kader di laman Master belum terisi. Silakan ketik nama pemateri secara manual.</div>`;
+        boxEl.classList.remove('hidden');
+        return;
+      }
+
+      const matches = kaderMasterList.filter(k =>
+        (k.nama_lengkap || '').toLowerCase().includes(q) ||
+        (k.id_kader || '').toLowerCase().includes(q)
+      ).slice(0, 10);
+
+      if (matches.length === 0) {
+        boxEl.innerHTML = `<div class="px-3.5 py-2.5 text-[11px] text-slate-500 italic">Tidak ada di Master — nama yang Anda ketik tetap bisa dipakai.</div>`;
+      } else {
+        boxEl.innerHTML = matches.map(k => `
+          <button type="button" onclick="selectTaklimPemateriSuggestion(decodeURIComponent('${encodeURIComponent(k.nama_lengkap)}'))" class="w-full text-left px-3.5 py-2 hover:bg-sky-50 transition-colors cursor-pointer">
+            <span class="text-xs font-extrabold text-sky-900 block">${escapeHtml(k.nama_lengkap)}</span>
+            <span class="text-[10px] text-slate-500">${escapeHtml(k.id_kader || '-')} • ${escapeHtml(k.marhalah || '-')} • ${escapeHtml(k.dpc || k.dpd || '-')}</span>
+          </button>
+        `).join('');
+      }
+      boxEl.classList.remove('hidden');
+    }
+
+    function selectTaklimPemateriSuggestion(namaKader) {
+      const inputEl = document.getElementById('taklim-pemateri');
+      const boxEl = document.getElementById('taklim-pemateri-suggest');
+      if (inputEl) inputEl.value = namaKader;
+      if (boxEl) boxEl.classList.add('hidden');
+      updateTaklimPemateriHint();
+    }
+
     function openTaklimFormModal(editId = null) {
       document.getElementById('form-taklim').reset();
+      document.getElementById('taklim-pemateri-suggest')?.classList.add('hidden');
       const sel = document.getElementById('taklim-masjid-select');
       if (sel) {
         sel.innerHTML = masjidBinaanList.length > 0
@@ -10123,6 +10213,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       }
 
       handleTaklimStatusFormChange();
+      updateTaklimPemateriHint();
       document.getElementById('modal-taklim-form').classList.remove('hidden');
     }
 
@@ -10511,6 +10602,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const kBox = document.getElementById('khutbah-khatib-suggest');
       if (kInput && kBox && !kInput.contains(event.target) && !kBox.contains(event.target)) {
         kBox.classList.add('hidden');
+      }
+
+      const tpInput = document.getElementById('taklim-pemateri');
+      const tpBox = document.getElementById('taklim-pemateri-suggest');
+      if (tpInput && tpBox && !tpInput.contains(event.target) && !tpBox.contains(event.target)) {
+        tpBox.classList.add('hidden');
       }
 
       const krInput = document.getElementById('khatib-new-name');
