@@ -677,6 +677,10 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
+                <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold backdrop-blur-xs">
+                  <span>Tahun</span>
+                  <select id="dash-global-year-select" onchange="setDashboardYear(this.value)" aria-label="Pilih Tahun Konteks Dashboard" class="bg-white text-[#007c7a] rounded-lg px-2 py-1 text-xs font-extrabold focus:outline-none cursor-pointer"></select>
+                </label>
                 <button type="button" onclick="navigateTo('gsd')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#007c7a] text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
                   + Input Data GSD
                 </button>
@@ -685,6 +689,8 @@
                 </button>
               </div>
             </div>
+
+            <div id="dash-year-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 text-xs font-semibold"></div>
 
             <!-- 6 Kartu KPI Solid Warna-Warni sesuai Mockup -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1935,6 +1941,11 @@
           <div>
             <label for="sahabat-alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat <span class="text-slate-400 font-normal">(Opsional)</span></label>
             <input type="text" id="sahabat-alamat" placeholder="Alamat domisili sahabat dakwah" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <div>
+            <label for="sahabat-tahun-mulai" class="block text-xs font-bold text-slate-700 mb-1">Tahun Bergabung <span class="text-slate-400 font-normal">(opsional)</span></label>
+            <input type="number" id="sahabat-tahun-mulai" min="1990" max="2100" placeholder="Contoh: 2026" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
@@ -3627,10 +3638,207 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     }
 
     // =========================================================================
+    // 4B. KONTEKS TAHUN TERPUSAT + STANDARISASI "TAHUN TERCATAT"
+    // -------------------------------------------------------------------------
+    // 1) Peristiwa / waktu kejadian  : tahun diturunkan otomatis dari tanggal
+    //    (Khutbah Jumat -> tahun, Taklim -> tahun_mulai/tahun_selesai, Log DPC -> tahun).
+    // 2) Keanggotaan / capaian       : tahun_mulai (Sahabat, Mitra, Taklim) dibedakan dari
+    //    Tahun Evaluasi Capaian (= dashboardYear). Eksisting = tahun_mulai <= tahun evaluasi,
+    //    capaian baru = tahun_mulai === tahun evaluasi.
+    // 3) Kondisi / status terkini    : tahun_pendataan + riwayat perubahan (riwayat_status DPC,
+    //    riwayat_program Masjid) + snapshot_tahunan (Kader, Masjid, DPC). Hanya snapshot
+    //    tahun berjalan yang ditulis ulang, snapshot tahun lalu tetap beku.
+    // =========================================================================
+    const SNAPSHOT_TAHUNAN_KEY = 'sidak_pasangkayu_snapshot_tahunan_v1';
+    let dashboardYear = new Date().getFullYear();
+    let snapshotTahunan = {};
+
+    function yearFromDate(raw) {
+      const clean = normalizeIsoDateOnly(raw);
+      return clean ? Number(clean.slice(0, 4)) : null;
+    }
+
+    function toYearOrNull(v) {
+      const n = parseInt(v, 10);
+      return n >= 1990 && n <= 2100 ? n : null;
+    }
+
+    // Mencatat perubahan kondisi ke log; pencatatan pertama hanya menjadi baseline.
+    function trackPerubahan(rec, sigField, current, logKey, year, iso) {
+      const memoKey = sigField + '_tercatat';
+      if (rec[memoKey] === undefined) { rec[memoKey] = current; return; }
+      if (rec[memoKey] !== current) {
+        rec[logKey] = [{ tanggal: iso, tahun: year, dari: rec[memoKey], ke: current }, ...(Array.isArray(rec[logKey]) ? rec[logKey] : [])];
+        rec[memoKey] = current;
+        rec.tahun_pendataan = year;
+      }
+    }
+
+    function buildYearSnapshot() {
+      const marhalah = { tanfidz: 0, takwin2: 0, takwin1: 0, tarif2: 0, tarif1: 0 };
+      kaderMasterList.forEach(k => {
+        const key = classifyKaderMarhalah(k.marhalah);
+        if (Object.prototype.hasOwnProperty.call(marhalah, key)) marhalah[key] += 1;
+      });
+      const programs = {};
+      MASJID_PROGRAMS.forEach(p => {
+        programs[p.key] = masjidBinaanList.filter(m => Boolean(m.programs?.[p.key])).length;
+      });
+      return {
+        captured_at: new Date().toISOString(),
+        kader: { total: kaderMasterList.length, marhalah },
+        masjid: { total: masjidBinaanList.length, programs },
+        dpc: {
+          total: dpcList.length,
+          status: getDpcStatusCounts(),
+          per_dpc: dpcList.map(d => ({ id: d.id, nama: d.nama_dpc, status: d.status }))
+        }
+      };
+    }
+
+    function refreshSnapshotTahunBerjalan() {
+      if (!kaderMasterList.length && !masjidBinaanList.length && !dpcList.length) return;
+      snapshotTahunan[String(new Date().getFullYear())] = buildYearSnapshot();
+    }
+
+    function mergeSnapshotTahunan(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      Object.keys(remote).forEach(y => {
+        const loc = snapshotTahunan[y];
+        if (!loc || String(remote[y]?.captured_at || '') > String(loc.captured_at || '')) snapshotTahunan[y] = remote[y];
+      });
+    }
+
+    // Idempoten: dijalankan setiap kali data disimpan / dimuat / diimpor.
+    function stampTahunTercatat() {
+      const nowYear = new Date().getFullYear();
+      const todayIso = getTodayLocalIso();
+
+      khutbahJumatList.forEach(k => { k.tahun = yearFromDate(k.tanggal); });
+
+      taklimList.forEach(t => {
+        t.tahun_mulai = yearFromDate(t.tanggal_mulai);
+        t.tahun_selesai = t.status === 'Selesai' ? yearFromDate(t.tanggal_selesai) : null;
+      });
+
+      mitraDakwahList.forEach(m => {
+        const y = yearFromDate(m.tanggal_mulai);
+        m.tahun_mulai = y !== null ? y : toYearOrNull(m.tahun_mulai);
+      });
+      sahabatDakwahList.forEach(s => { s.tahun_mulai = toYearOrNull(s.tahun_mulai); });
+
+      dpcList.forEach(d => {
+        ['logs_penjajakan', 'logs_pendampingan'].forEach(key => {
+          (Array.isArray(d[key]) ? d[key] : []).forEach(l => { l.tahun = yearFromDate(l.tanggal); });
+        });
+        trackPerubahan(d, 'status', d.status, 'riwayat_status', nowYear, todayIso);
+        if (!d.tahun_pendataan) d.tahun_pendataan = nowYear;
+      });
+
+      masjidBinaanList.forEach(m => {
+        const sig = MASJID_PROGRAMS.filter(p => m.programs?.[p.key]).map(p => p.key).join(',');
+        trackPerubahan(m, 'programs_sig', sig, 'riwayat_program', nowYear, todayIso);
+        if (!m.tahun_pendataan) m.tahun_pendataan = nowYear;
+      });
+
+      refreshSnapshotTahunBerjalan();
+    }
+
+    function getDashboardYearStats(year) {
+      const isNow = year === new Date().getFullYear();
+      const existing = item => item.tahun_mulai === null || item.tahun_mulai === undefined || item.tahun_mulai <= year;
+      const sahabat = sahabatDakwahList.filter(existing);
+      const mitra = mitraDakwahList.filter(existing);
+      const taklim = taklimList.filter(t =>
+        (t.tahun_mulai === null || t.tahun_mulai === undefined || t.tahun_mulai <= year) &&
+        (!t.tahun_selesai || t.tahun_selesai >= year)
+      );
+      return {
+        year,
+        isNow,
+        snap: isNow ? buildYearSnapshot() : (snapshotTahunan[String(year)] || null),
+        sahabat,
+        mitra,
+        sahabatBaru: sahabat.filter(s => s.tahun_mulai === year).length,
+        mitraBaru: mitra.filter(m => m.tahun_mulai === year).length,
+        khutbah: khutbahJumatList.filter(k => k.tahun === year),
+        taklim,
+        taklimStatus: t => isNow
+          ? getEffectiveTaklimStatus(t).status
+          : (t.tahun_selesai && t.tahun_selesai <= year ? 'Selesai' : 'Aktif')
+      };
+    }
+
+    function getDashboardProgramCount(progKey) {
+      const snap = getDashboardYearStats(dashboardYear).snap;
+      return snap ? (snap.masjid.programs[progKey] || 0) : 0;
+    }
+
+    function getDashboardDpcCounts() {
+      const snap = getDashboardYearStats(dashboardYear).snap;
+      return snap ? snap.dpc.status : { 'Belum Terbentuk': 0, 'Berkembang': 0, 'Mandiri': 0, 'Eksis': 0 };
+    }
+
+    function initDashboardYearSelect() {
+      const sel = document.getElementById('dash-global-year-select');
+      if (!sel) return;
+      const nowYear = new Date().getFullYear();
+      const years = new Set([nowYear - 1, nowYear, dashboardYear]);
+      khutbahJumatList.forEach(k => { if (k.tahun) years.add(k.tahun); });
+      [...taklimList, ...sahabatDakwahList, ...mitraDakwahList].forEach(r => { if (r.tahun_mulai) years.add(r.tahun_mulai); });
+      Object.keys(snapshotTahunan).forEach(y => years.add(Number(y)));
+      const sorted = Array.from(years).filter(y => y > 1990 && y <= nowYear + 1).sort((a, b) => b - a);
+      sel.innerHTML = sorted.map(y => `<option value="${y}">${y}${y === nowYear ? ' (berjalan)' : ''}</option>`).join('');
+      sel.value = String(dashboardYear);
+      updateDashboardYearNotice();
+    }
+
+    function updateDashboardYearNotice() {
+      const box = document.getElementById('dash-year-notice');
+      if (!box) return;
+      const ys = getDashboardYearStats(dashboardYear);
+      const kosong = [...sahabatDakwahList, ...mitraDakwahList].filter(r => !r.tahun_mulai).length;
+      const parts = [];
+      if (!ys.snap) parts.push(`Snapshot kondisi tahun ${dashboardYear} belum tersedia, jadi kartu Kader, Masjid Binaan, dan DPC ditampilkan "–" (jejak tahun lalu tidak ditimpa data terkini).`);
+      if (kosong > 0) parts.push(`${kosong} data Sahabat/Mitra belum punya Tahun Mulai, sehingga dihitung sebagai eksisting dan belum masuk capaian baru.`);
+      if (parts.length === 0) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.innerHTML = `<span>${escapeHtml(parts.join(' '))}</span>` +
+        (kosong > 0 ? ` <button type="button" onclick="isiTahunMulaiKosong()" class="ml-2 underline font-extrabold cursor-pointer">Isi tahun kosong</button>` : '');
+      box.classList.remove('hidden');
+    }
+
+    async function isiTahunMulaiKosong() {
+      const y = toYearOrNull(window.prompt('Isi Tahun Mulai yang masih kosong (Sahabat & Mitra Dakwah) dengan tahun:', String(new Date().getFullYear())));
+      if (!y) return;
+      [...sahabatDakwahList, ...mitraDakwahList].forEach(r => { if (!r.tahun_mulai) r.tahun_mulai = y; });
+      await persistAndDualSync();
+      refreshAllViews();
+      showToast(`Tahun Mulai yang kosong diisi ${y}.`, 'success');
+    }
+
+    function setDashboardYear(value) {
+      dashboardYear = toYearOrNull(value) || new Date().getFullYear();
+      ['dash-khutbah-year-select', 'dash-taklim-year-select'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!Array.from(el.options).some(o => o.value === String(dashboardYear))) {
+          el.add(new Option('Tahun ' + dashboardYear, String(dashboardYear)));
+        }
+        el.value = String(dashboardYear);
+      });
+      updateDashboardYearNotice();
+      updateDashboardCards();
+      renderDashboardGsdLeaderboard();
+      renderDashboardCharts();
+    }
+
+    // =========================================================================
     // 5. PERSISTENSI DATA LOKAL & DUAL-SYNC SUPABASE + GITHUB
     // =========================================================================
     function saveAllDataToLocal() {
       try {
+        stampTahunTercatat();
+        localStorage.setItem(SNAPSHOT_TAHUNAN_KEY, JSON.stringify(snapshotTahunan));
         localStorage.setItem(SIDAK_KEYS.KADER_MASTER, JSON.stringify(kaderMasterList));
         localStorage.setItem(SIDAK_KEYS.PELATIHAN_MAP, JSON.stringify(pelatihanMasterMap));
         localStorage.setItem(SIDAK_KEYS.SAHABAT, JSON.stringify(sahabatDakwahList));
@@ -3744,6 +3952,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         masjidBinaanList = safeParseArray(rawMasjid);
         khutbahJumatList = safeParseArray(rawKhutbah);
         taklimList = safeParseArray(rawTaklim);
+        snapshotTahunan = safeParseObject(localStorage.getItem(SNAPSHOT_TAHUNAN_KEY));
 
         if (rawDpc) {
           const parsedDpc = safeParseArray(rawDpc);
@@ -3853,6 +4062,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         records.push({ id: item.id, tipe_data: 'taklim', payload: item, updated_at: nowIso });
       });
 
+      records.push({ id: 'SNAPSHOT-TAHUNAN', tipe_data: 'snapshot_tahunan', payload: snapshotTahunan, updated_at: nowIso });
+
       return {
         app: 'SIDAK — Sistem Informasi Dakwah (DPD Wahdah Islamiyah Pasangkayu)',
         exported_at: nowIso,
@@ -3882,6 +4093,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const nextDpc = [];
           const nextKhutbah = [];
           const nextTaklim = [];
+          let nextSnapshot = null;
 
           data.forEach(r => {
             if (!r || !r.payload) return;
@@ -3892,6 +4104,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             else if (r.tipe_data === 'dpc') nextDpc.push(p);
             else if (r.tipe_data === 'khutbah_jumat') nextKhutbah.push(p);
             else if (r.tipe_data === 'taklim') nextTaklim.push(p);
+            else if (r.tipe_data === 'snapshot_tahunan') nextSnapshot = p;
           });
 
           sahabatDakwahList = nextSahabat;
@@ -3900,6 +4113,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           dpcList = ensureAll12PasangkayuDpcs(nextDpc.length > 0 ? nextDpc : dpcList);
           khutbahJumatList = nextKhutbah;
           taklimList = nextTaklim;
+          if (nextSnapshot) mergeSnapshotTahunan(nextSnapshot);
         } else {
           dpcList = ensureAll12PasangkayuDpcs(dpcList);
         }
@@ -4231,6 +4445,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     function refreshAllViews() {
       const renderTasks = [
+        () => initDashboardYearSelect(),
         () => updateDashboardCards(),
         () => renderDashboardReminderWidgets(),
         () => renderDashboardGsdLeaderboard(),
@@ -4312,6 +4527,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       const totalDpc = dpcList.length;
       const dpcCounts = getDpcStatusCounts();
+      const ys = getDashboardYearStats(dashboardYear);
+      const dsnap = ys.snap;
+      const dash = fn => (dsnap ? fn(dsnap) : '–');
 
       // Hitung statistik Khutbah Jumat (Total, Bulan Ini, Pekan Ini)
       const todayIso = getTodayLocalIso();
@@ -4345,49 +4563,48 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         if (el) el.textContent = val;
       };
 
-      setElText('kpi-jumlah-kader', kaderCount.toLocaleString('id-ID'));
-      setElText('kpi-kader-tanfidz', marhalahCounts.tanfidz);
-      setElText('kpi-kader-takwin2', marhalahCounts.takwin2);
-      setElText('kpi-kader-takwin1', marhalahCounts.takwin1);
-      setElText('kpi-kader-tarif2', marhalahCounts.tarif2);
-      setElText('kpi-kader-tarif1', marhalahCounts.tarif1);
+      // --- Dashboard: seluruh statistik mengacu pada tahun terpilih (default tahun berjalan) ---
+      setElText('kpi-jumlah-kader', dash(s => s.kader.total.toLocaleString('id-ID')));
+      ['tanfidz', 'takwin2', 'takwin1', 'tarif2', 'tarif1'].forEach(k => setElText('kpi-kader-' + k, dash(s => s.kader.marhalah[k])));
 
-      setElText('kpi-total-gsd', totalGsd.toLocaleString('id-ID'));
-      setElText('kpi-gsd-sahabat', sahabatCount);
-      setElText('kpi-gsd-mitra', mitraCount);
+      setElText('kpi-total-gsd', (ys.sahabat.length + ys.mitra.length).toLocaleString('id-ID'));
+      setElText('kpi-gsd-sahabat', `${ys.sahabat.length} · baru ${ys.sahabatBaru}`);
+      setElText('kpi-gsd-mitra', `${ys.mitra.length} · baru ${ys.mitraBaru}`);
 
-      setElText('kpi-total-masjid', totalMasjid.toLocaleString('id-ID'));
+      setElText('kpi-total-masjid', dash(s => s.masjid.total.toLocaleString('id-ID')));
       MASJID_PROGRAMS.forEach(prog => {
-        const countProg = masjidBinaanList.filter(m => Boolean(m.programs?.[prog.key])).length;
-        setElText(`kpi-masjid-prog-${prog.key}`, countProg);
+        setElText(`kpi-masjid-prog-${prog.key}`, dash(s => s.masjid.programs[prog.key] || 0));
       });
 
-      setElText('kpi-total-dpc', totalDpc);
-      setElText('kpi-dpc-belum', dpcCounts['Belum Terbentuk']);
-      setElText('kpi-dpc-berkembang', dpcCounts['Berkembang']);
-      setElText('kpi-dpc-mandiri', dpcCounts['Mandiri']);
-      setElText('kpi-dpc-eksis', dpcCounts['Eksis']);
+      setElText('kpi-total-dpc', dash(s => s.dpc.total));
+      setElText('kpi-dpc-belum', dash(s => s.dpc.status['Belum Terbentuk']));
+      setElText('kpi-dpc-berkembang', dash(s => s.dpc.status['Berkembang']));
+      setElText('kpi-dpc-mandiri', dash(s => s.dpc.status['Mandiri']));
+      setElText('kpi-dpc-eksis', dash(s => s.dpc.status['Eksis']));
 
-      setElText('kpi-total-khutbah', totalKhutbah);
-      setElText('kpi-khutbah-bulan-ini', khutbahBulanIni);
-      setElText('kpi-khutbah-pekan-ini', khutbahPekanIni);
+      setElText('kpi-total-khutbah', ys.khutbah.length);
+      setElText('kpi-khutbah-bulan-ini', ys.isNow ? khutbahBulanIni : '–');
+      setElText('kpi-khutbah-pekan-ini', ys.isNow ? khutbahPekanIni : '–');
 
-      setElText('kpi-total-taklim', totalTaklim);
-      setElText('kpi-taklim-aktif', taklimAktif);
-      setElText('kpi-taklim-vakum', taklimVakum);
-      setElText('kpi-taklim-selesai', taklimSelesai);
+      const tkCount = { Aktif: 0, Vakum: 0, Selesai: 0 };
+      ys.taklim.forEach(t => { const st = ys.taklimStatus(t); tkCount[st === 'Selesai' || st === 'Vakum' ? st : 'Aktif'] += 1; });
+      setElText('kpi-total-taklim', ys.taklim.length);
+      setElText('kpi-taklim-aktif', tkCount.Aktif);
+      setElText('kpi-taklim-vakum', tkCount.Vakum);
+      setElText('kpi-taklim-selesai', tkCount.Selesai);
 
-      setElText('chart-legend-belum', dpcCounts['Belum Terbentuk']);
-      setElText('chart-legend-berkembang', dpcCounts['Berkembang']);
-      setElText('chart-legend-mandiri', dpcCounts['Mandiri']);
-      setElText('chart-legend-eksis', dpcCounts['Eksis']);
+      setElText('chart-legend-belum', dash(s => s.dpc.status['Belum Terbentuk']));
+      setElText('chart-legend-berkembang', dash(s => s.dpc.status['Berkembang']));
+      setElText('chart-legend-mandiri', dash(s => s.dpc.status['Mandiri']));
+      setElText('chart-legend-eksis', dash(s => s.dpc.status['Eksis']));
 
       // Update Progress Bars Sebaran 6 Program Masjid Binaan pada Dashboard
       const progBarsEl = document.getElementById('dashboard-masjid-program-bars');
       if (progBarsEl) {
         progBarsEl.innerHTML = MASJID_PROGRAMS.map(p => {
-          const activeCount = masjidBinaanList.filter(m => Boolean(m.programs?.[p.key])).length;
-          const pct = totalMasjid > 0 ? Math.round((activeCount / totalMasjid) * 100) : 0;
+          const activeCount = getDashboardProgramCount(p.key);
+          const totalMasjidDash = dsnap ? dsnap.masjid.total : 0;
+          const pct = totalMasjidDash > 0 ? Math.round((activeCount / totalMasjidDash) * 100) : 0;
           return `
             <div class="space-y-1.5">
               <div class="flex items-center justify-between text-xs">
@@ -4633,7 +4850,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (!sel) return;
       const currentYear = new Date().getFullYear();
       const prevVal = sel.value;
-      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1]);
+      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1, dashboardYear]);
       khutbahJumatList.forEach(item => {
         const y = parseInt(String(item.tanggal || '').slice(0, 4), 10);
         if (y > 2000) yearsSet.add(y);
@@ -4808,7 +5025,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
       const currentYear = new Date().getFullYear();
       const prevYear = yearSel.value;
-      const yearsSet = new Set([currentYear]);
+      const yearsSet = new Set([currentYear, dashboardYear]);
       getTaklimPesertaPoints('ALL').forEach(p => { if (p.year > 2000) yearsSet.add(p.year); });
       const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
       yearSel.innerHTML = sortedYears.map(y => `<option value="${y}">Tahun ${y}</option>`).join('');
@@ -4942,7 +5159,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     // --- Klasemen GSD (Sahabat Dakwah & Mitra Dakwah — Top 10 & Selengkapnya) ---
     function getGsdLeaderboardData(category) {
-      const sourceList = category === 'mitra' ? mitraDakwahList : sahabatDakwahList;
+      // Klasemen = capaian baru pada tahun evaluasi (tahun_mulai === tahun terpilih)
+      const sourceList = (category === 'mitra' ? mitraDakwahList : sahabatDakwahList).filter(item => item.tahun_mulai === dashboardYear);
       const counterMap = new Map();
 
       sourceList.forEach(item => {
@@ -4993,7 +5211,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (top10.length === 0) {
         listEl.innerHTML = `
           <div class="py-8 px-4 text-center space-y-1">
-            <p class="text-xs font-extrabold text-slate-700">Belum ada data ${unitLabel} Dakwah (&gt; 0).</p>
+            <p class="text-xs font-extrabold text-slate-700">Belum ada capaian ${unitLabel} Dakwah baru di tahun ${dashboardYear}.</p>
             <p class="text-[11px] text-slate-500">Klasemen otomatis muncul setelah data GSD diinput.</p>
           </div>
         `;
@@ -5123,9 +5341,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (progCanvas) {
         chartMasjidProgram = destroyChartSafely(chartMasjidProgram);
         const labels = MASJID_PROGRAMS.map(p => p.label);
-        const counts = MASJID_PROGRAMS.map(p =>
-          masjidBinaanList.filter(m => Boolean(m.programs?.[p.key])).length
-        );
+        const counts = MASJID_PROGRAMS.map(p => getDashboardProgramCount(p.key));
         const colors = MASJID_PROGRAMS.map(p => p.barColor);
 
         chartMasjidProgram = new Chart(progCanvas, {
@@ -5156,7 +5372,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const statusCanvas = document.getElementById('chart-dpc-status');
       if (statusCanvas) {
         chartDpcStatus = destroyChartSafely(chartDpcStatus);
-        const dpcCountsChart = getDpcStatusCounts();
+        const dpcCountsChart = getDashboardDpcCounts();
         const statusValues = DPC_STATUS_LIST.map(st => dpcCountsChart[st]);
         const hasAny = statusValues.some(v => v > 0);
 
@@ -5692,9 +5908,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         document.getElementById('sahabat-nama').value = item.nama_sahabat;
         document.getElementById('sahabat-wa').value = item.no_wa;
         document.getElementById('sahabat-alamat').value = item.alamat || '';
+        document.getElementById('sahabat-tahun-mulai').value = item.tahun_mulai || '';
       } else {
         document.getElementById('sahabat-edit-id').value = '';
         document.getElementById('modal-sahabat-title').textContent = 'Tambah Sahabat Dakwah';
+        document.getElementById('sahabat-tahun-mulai').value = new Date().getFullYear();
       }
 
       document.getElementById('modal-gsd-sahabat').classList.remove('hidden');
@@ -5722,7 +5940,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         kader_pic: pic,
         nama_sahabat: nama,
         no_wa: wa,
-        alamat
+        alamat,
+        tahun_mulai: toYearOrNull(document.getElementById('sahabat-tahun-mulai').value)
       };
 
       if (editId) {
@@ -6254,7 +6473,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   nama_sahabat: nama,
                   no_wa: rawWa,
                   no_whatsapp_manual: rawWa,
-                  alamat
+                  alamat,
+                  tahun_mulai: toYearOrNull(getCol(row, 'Tahun Bergabung', 'Tahun Mulai'))
                 }
               : {
                   id: 'MDW-' + Date.now().toString(36).toUpperCase() + '-' + idx,
