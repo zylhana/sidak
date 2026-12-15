@@ -416,6 +416,13 @@
     html.dark .gsd-menu button { color: #e2e8f0; }
     html.dark .gsd-menu button:hover { background: #334155; }
     .gsd-kpi-hero { background: linear-gradient(115deg, #0077b6 0%, #009698 52%, #00a878 100%); }
+    .gsd-menu label { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: .5rem; font-size: .75rem; font-weight: 700; color: #334155; cursor: pointer; }
+    .gsd-menu label:hover { background: #f1f5f9; }
+    .gsd-menu .gsd-menu-title { padding: .4rem .7rem .3rem; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+    .gsd-menu hr { border: 0; border-top: 1px solid #e2e8f0; margin: .3rem 0; }
+    html.dark .gsd-menu label { color: #e2e8f0; }
+    html.dark .gsd-menu label:hover { background: #334155; }
+    html.dark .gsd-menu hr { border-top-color: #334155; }
   </style>
 </head>
 <body class="bg-[#f3f7f9] text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-950">
@@ -705,14 +712,13 @@
 
             <div id="dash-year-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 text-xs font-semibold"></div>
 
-            <!-- KPI UTAMA: Gerakan Sahabat Dakwah (GSD) -->
+            <!-- KPI UTAMA: Gerakan Sejuta Dai (GSD) -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               <div class="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 pt-5">
                 <div class="flex items-center gap-3">
                   <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#007c7a] flex items-center justify-center text-xl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
                   <div>
-                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900">KPI Gerakan Sahabat Dakwah (GSD)</h2>
-                    <p id="gsd-kpi-period" class="text-[11px] text-slate-500">Capaian tahun berjalan</p>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900">KPI Gerakan Sejuta Dai (GSD)</h2>
                   </div>
                 </div>
                 <button type="button" onclick="navigateTo('gsd')" class="text-xs font-extrabold text-[#007c7a] hover:underline cursor-pointer">Atur Target &rarr;</button>
@@ -729,36 +735,31 @@
                   <div>
                     <div class="flex items-center justify-between text-xs font-bold mb-1.5"><span>Progres capaian target</span><span id="gsd-kpi-mitra-pct" class="tabular-nums text-sm">0%</span></div>
                     <div class="h-3 rounded-full bg-white/25 overflow-hidden"><div id="gsd-kpi-mitra-bar" class="h-full rounded-full bg-white transition-all duration-500" style="width:0%"></div></div>
-                    <p id="gsd-kpi-mitra-note" class="text-[11px] font-semibold text-white/90 mt-2"></p>
                   </div>
                 </div>
                 <div class="lg:col-span-5 grid grid-cols-2 gap-3">
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[8.5rem]">
-          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Target Mitra Dakwah</span></div>
+          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span>Dai (Kader Baru)</span></div>
           <div>
-            <p id="gsd-kpi-mitra-target" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
-            <p id="gsd-kpi-mitra-target-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
+            <p id="gsd-kpi-dai-num" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
           </div>
         </div>
         <div class="rounded-2xl border border-teal-200 bg-teal-50 p-4 flex flex-col justify-between min-h-[8.5rem]">
           <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>Selisih Mitra</span></div>
           <div>
             <p id="gsd-kpi-mitra-gap" class="text-3xl font-extrabold text-[#007c7a] tabular-nums mt-2 leading-none">0</p>
-            <p id="gsd-kpi-mitra-gap-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
           </div>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[8.5rem]">
           <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Jumlah Sahabat</span></div>
           <div>
             <p id="gsd-kpi-sahabat-num" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
-            <p id="gsd-kpi-sahabat-num-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
           </div>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[8.5rem]">
           <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Target Sahabat</span></div>
           <div>
             <p id="gsd-kpi-sahabat-target" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
-            <p id="gsd-kpi-sahabat-target-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
           </div>
         </div>
                 </div>
@@ -1163,10 +1164,10 @@
               <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                 <div class="space-y-3 min-w-0">
                   <div class="space-y-1">
-                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Gerakan Sahabat Dakwah</p>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Sahabat & Mitra Dakwah (GSD)</h1>
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-sky-100/90">Gerakan Sejuta Dai</p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Sahabat, Mitra Dakwah & Dai (GSD)</h1>
                   </div>
-                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Sahabat</span><strong id="gsd-kpi-sahabat-sub" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Mitra</span><strong id="gsd-kpi-mitra-sub" class="hero-sub-num">0</strong></div></div>
+                  <div class="hero-sub-grid"><div class="hero-sub"><span class="hero-sub-label">Sahabat</span><strong id="gsd-kpi-sahabat-sub" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Mitra</span><strong id="gsd-kpi-mitra-sub" class="hero-sub-num">0</strong></div><div class="hero-sub"><span class="hero-sub-label">Dai</span><strong id="gsd-kpi-dai-sub" class="hero-sub-num">0</strong></div></div>
                 </div>
                 <div class="shrink-0 lg:text-right">
                   <p class="hero-total-label">Total GSD</p>
@@ -1183,10 +1184,10 @@
               <button type="button" onclick="downloadGsdData(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
                   Unduh Excel
                 </button>
-                <button type="button" onclick="openGsdBulkModal(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
+                <button type="button" id="btn-gsd-bulk" onclick="openGsdBulkModal(activeGsdTab)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold transition-colors cursor-pointer">
                   Tambah Massal
                 </button>
-                <button type="button" id="btn-gsd-hero-add" onclick="activeGsdTab === 'mitra' ? openGsdMitraModal() : openGsdSahabatModal()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
+                <button type="button" id="btn-gsd-hero-add" onclick="openGsdAddForActiveTab()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer">
                   + Tambah Sahabat Dakwah
                 </button>
             </div>
@@ -1217,12 +1218,18 @@
             <!-- Kontainer Utama GSD dengan Segmented Control Tab -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start">
-                  <button type="button" id="tab-gsd-sahabat" onclick="switchGsdTab('sahabat')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#007c7a] shadow-2xs transition-all cursor-pointer">
+                <div class="inline-flex max-w-full overflow-x-auto p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start">
+                  <button type="button" id="tab-gsd-sahabat" onclick="switchGsdTab('sahabat')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#007c7a] shadow-2xs transition-all cursor-pointer whitespace-nowrap">
                     Sahabat Dakwah (<span id="badge-count-sahabat">0</span>)
                   </button>
-                  <button type="button" id="tab-gsd-mitra" onclick="switchGsdTab('mitra')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                  <button type="button" id="tab-gsd-mitra" onclick="switchGsdTab('mitra')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap">
                     Mitra Dakwah (<span id="badge-count-mitra">0</span>)
+                  </button>
+                  <button type="button" id="tab-gsd-dai" onclick="switchGsdTab('dai')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap">
+                    Dai (<span id="badge-count-dai">0</span>)
+                  </button>
+                  <button type="button" id="tab-gsd-riwayat" onclick="switchGsdTab('riwayat')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap">
+                    Riwayat (<span id="badge-count-riwayat">0</span>)
                   </button>
                 </div>
               </div>
@@ -1231,10 +1238,14 @@
               <div id="gsd-panel-sahabat">
                 <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                   <div class="relative flex-1 max-w-md">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    <input type="text" id="search-gsd-sahabat" oninput="renderGsdSahabatTable()" placeholder="Cari kader PIC, sahabat dakwah, no. WA, atau alamat..." class="w-full pl-10 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input type="text" id="search-gsd-sahabat" oninput="renderGsdTab('sahabat')" placeholder="Cari kader PIC, sahabat dakwah, no. WA, atau alamat..." class="w-full pl-10 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="filter-gsd-sahabat-year" onchange="renderGsdTab('sahabat')" aria-label="Filter Tahun Sahabat Dakwah" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                      <option value="ALL">Semua Tahun</option>
+                    </select>
+                    <button type="button" onclick="openGsdColMenu(event, 'sahabat')" aria-haspopup="true" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Tampilkan Data</button>
                   </div>
                 </div>
 
@@ -1247,21 +1258,9 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                  <table class="w-full text-left border-collapse">
-                    <thead>
-                      <tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
-                        <th class="py-3.5 pl-3 pr-1 w-10"><span class="sr-only">Aksi</span></th>
-                        <th class="py-3.5 px-2 w-10"><input type="checkbox" id="gsd-sahabat-check-all" onchange="toggleGsdSahabatSelectAll(this.checked)" aria-label="Pilih semua Sahabat Dakwah" class="cursor-pointer accent-teal-600" /></th>
-                        <th class="py-3.5 px-3 w-14">No</th>
-                        <th class="py-3.5 px-4">Nama Kader Pengajak / PIC</th>
-                        <th class="py-3.5 px-4">Nama Sahabat Dakwah</th>
-                        <th class="py-3.5 px-4 whitespace-nowrap">No. WA</th>
-                        <th class="py-3.5 px-4">Alamat</th>
-                      </tr>
-                    </thead>
-                    <tbody id="gsd-sahabat-tbody" class="divide-y divide-slate-100 text-sm">
-                      <!-- Diisi dinamis oleh JS -->
-                    </tbody>
+                  <table class="w-full text-left border-collapse text-sm">
+                    <thead id="gsd-sahabat-thead"></thead>
+                    <tbody id="gsd-sahabat-tbody" class="divide-y divide-slate-100"></tbody>
                   </table>
                 </div>
                 <div id="gsd-sahabat-empty" class="hidden py-12 px-4 text-center space-y-1.5">
@@ -1270,53 +1269,81 @@
                 </div>
               </div>
 
-              <!-- PANEL TAB 2: MITRA DAKWAH -->
               <div id="gsd-panel-mitra" class="hidden">
                 <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-                    <div class="relative flex-1 max-w-md">
-                      <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                      <input type="text" id="search-gsd-mitra" oninput="renderGsdMitraTable()" placeholder="Cari kader PIC, mitra, KB, pembina, atau ketua KB..." class="w-full pl-10 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
-                    </div>
-
-                    <div class="w-full sm:w-44 shrink-0">
-                      <select id="filter-gsd-mitra-year" onchange="renderGsdMitraTable()" aria-label="Filter Tahun Mitra Dakwah" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
-                        <option value="ALL">Semua Tahun</option>
-                      </select>
-                    </div>
+                  <div class="relative flex-1 max-w-md">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input type="text" id="search-gsd-mitra" oninput="renderGsdTab('mitra')" placeholder="Cari kader PIC, mitra, KB, pembina, atau ketua KB..." class="w-full pl-10 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="filter-gsd-mitra-year" onchange="renderGsdTab('mitra')" aria-label="Filter Tahun Mitra Dakwah" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                      <option value="ALL">Semua Tahun</option>
+                    </select>
+                    <button type="button" onclick="openGsdColMenu(event, 'mitra')" aria-haspopup="true" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Tampilkan Data</button>
                   </div>
                 </div>
 
                 <div class="overflow-x-auto">
                   <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                      <tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
-                        <th class="py-3.5 pl-3 pr-1 w-10"><span class="sr-only">Aksi</span></th>
-                        <th class="py-3.5 px-3 w-12">No</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Nama Kader Pengajak / PIC</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Nama Sahabat Dakwah</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">No. WA</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Tanggal Mulai</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Alamat</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Kelompok Belajar (KB)</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Pembina KB</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">No. WA Pembina KB</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Ketua KB</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">No. WA Ketua KB</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Lokasi KB</th>
-                        <th class="py-3.5 px-3 whitespace-nowrap">Waktu KB</th>
-                      </tr>
-                    </thead>
-                    <tbody id="gsd-mitra-tbody" class="divide-y divide-slate-100">
-                      <!-- Diisi dinamis oleh JS -->
-                    </tbody>
+                    <thead id="gsd-mitra-thead"></thead>
+                    <tbody id="gsd-mitra-tbody" class="divide-y divide-slate-100"></tbody>
                   </table>
                 </div>
                 <div id="gsd-mitra-empty" class="hidden py-12 px-4 text-center space-y-1.5">
                   <p class="text-sm font-bold text-slate-700">Belum ada data Mitra Dakwah.</p>
                   <p class="text-xs text-slate-500">Klik tombol "+ Tambah Mitra Dakwah" atau gunakan fitur "Tambah Massal".</p>
+                </div>
+              </div>
+
+              <div id="gsd-panel-dai" class="hidden">
+                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <div class="relative flex-1 max-w-md">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input type="text" id="search-gsd-dai" oninput="renderGsdTab('dai')" placeholder="Cari nama Dai, kader pengajak, KB, atau no. WA..." class="w-full pl-10 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="filter-gsd-dai-year" onchange="renderGsdTab('dai')" aria-label="Filter Tahun Alih Status Dai" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                      <option value="ALL">Semua Tahun</option>
+                    </select>
+                    <button type="button" onclick="openGsdColMenu(event, 'dai')" aria-haspopup="true" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Tampilkan Data</button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead id="gsd-dai-thead"></thead>
+                    <tbody id="gsd-dai-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+                <div id="gsd-dai-empty" class="hidden py-12 px-4 text-center space-y-1.5">
+                  <p class="text-sm font-bold text-slate-700">Belum ada data Dai (Kader Baru).</p>
+                  <p class="text-xs text-slate-500">Alihkan status Mitra Dakwah lewat menu titik tiga, atau klik "+ Tambah Dai" untuk input manual.</p>
+                </div>
+              </div>
+
+              <div id="gsd-panel-riwayat" class="hidden">
+                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <div class="relative flex-1 max-w-md">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                    <input type="text" id="search-gsd-riwayat" oninput="renderGsdTab('riwayat')" placeholder="Cari nama, kader pengajak, KB, atau no. WA..." class="w-full pl-10 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="filter-gsd-riwayat-year" onchange="renderGsdTab('riwayat')" aria-label="Filter Tahun Nonaktif" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                      <option value="ALL">Semua Tahun</option>
+                    </select>
+                    <button type="button" onclick="openGsdColMenu(event, 'riwayat')" aria-haspopup="true" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Tampilkan Data</button>
+                  </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead id="gsd-riwayat-thead"></thead>
+                    <tbody id="gsd-riwayat-tbody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+                <div id="gsd-riwayat-empty" class="hidden py-12 px-4 text-center space-y-1.5">
+                  <p class="text-sm font-bold text-slate-700">Belum ada riwayat.</p>
+                  <p class="text-xs text-slate-500">Mitra Dakwah yang dihapus otomatis tercatat di sini sebagai tidak aktif.</p>
                 </div>
               </div>
             </div>
@@ -2614,7 +2641,7 @@
             </div>
             <pre id="sidak-sql-code" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto leading-relaxed">CREATE TABLE IF NOT EXISTS public.sidak_data_utama (
   id TEXT PRIMARY KEY,
-  tipe_data TEXT NOT NULL CHECK (tipe_data IN ('sahabat_dakwah', 'mitra_dakwah', 'masjid_binaan', 'dpc', 'kader_master', 'khutbah_jumat', 'taklim', 'snapshot_tahunan', 'target_gsd')),
+  tipe_data TEXT NOT NULL CHECK (tipe_data IN ('sahabat_dakwah', 'mitra_dakwah', 'masjid_binaan', 'dpc', 'kader_master', 'khutbah_jumat', 'taklim', 'snapshot_tahunan', 'target_gsd', 'dai', 'riwayat_gsd')),
   payload JSONB NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -2622,7 +2649,12 @@
 ALTER TABLE public.sidak_data_utama ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
-  FOR ALL USING (true) WITH CHECK (true);</pre>
+  FOR ALL USING (true) WITH CHECK (true);
+
+-- Jika tabel SUDAH ada sebelumnya, jalankan ini sekali agar tab Dai &amp; Riwayat GSD ikut tersinkron:
+ALTER TABLE public.sidak_data_utama DROP CONSTRAINT IF EXISTS sidak_data_utama_tipe_data_check;
+ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_check
+  CHECK (tipe_data IN ('sahabat_dakwah', 'mitra_dakwah', 'dai', 'riwayat_gsd', 'masjid_binaan', 'dpc', 'kader_master', 'khutbah_jumat', 'taklim', 'snapshot_tahunan', 'target_gsd'));</pre>
           </div>
         </div>
       </div>
@@ -3266,6 +3298,115 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL GSD-DAI: TAMBAH / EDIT DAI (KADER BARU)                           -->
+  <!-- ======================================================================= -->
+  <div id="modal-gsd-dai" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+      <div onclick="closeGsdDaiModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+      <div class="relative bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
+        <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 id="modal-dai-title" class="text-base sm:text-lg font-extrabold">Tambah Dai (Kader Baru)</h3>
+            <p class="text-xs text-sky-50">Wajib diisi: Nama Dai, No. WA, dan Tahun Alih Status</p>
+          </div>
+          <button type="button" onclick="closeGsdDaiModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
+        </div>
+        <form id="form-gsd-dai" onsubmit="handleSaveDai(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          <input type="hidden" id="dai-edit-id" value="" />
+          <div>
+            <label for="dai-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama Dai <span class="text-rose-500">*</span></label>
+            <input type="text" id="dai-nama" required placeholder="Nama lengkap dai" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="dai-wa" class="block text-xs font-bold text-slate-700 mb-1">No. WA <span class="text-rose-500">*</span></label>
+            <input type="tel" id="dai-wa" required placeholder="Contoh: 081242001122" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 font-mono" />
+          </div>
+          <div>
+            <label for="dai-tahun" class="block text-xs font-bold text-slate-700 mb-1">Tahun Alih Status <span class="text-rose-500">*</span></label>
+            <select id="dai-tahun" required class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"></select>
+            <p class="text-[11px] text-slate-500 mt-1">Menentukan capaian Dai (Kader Baru) pada KPI Dashboard.</p>
+          </div>
+          <div>
+            <label for="dai-pic" class="block text-xs font-bold text-slate-700 mb-1">Kader Pengajak / PIC atau Event <span class="text-slate-400 font-normal">(opsional)</span></label>
+            <input type="text" id="dai-pic" placeholder="Nama kader pengajak atau nama event" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="dai-alamat" class="block text-xs font-bold text-slate-700 mb-1">Alamat <span class="text-slate-400 font-normal">(opsional)</span></label>
+            <input type="text" id="dai-alamat" placeholder="Alamat domisili" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div>
+            <label for="dai-kb" class="block text-xs font-bold text-slate-700 mb-1">Kelompok Belajar (KB) <span class="text-slate-400 font-normal">(opsional)</span></label>
+            <input type="text" id="dai-kb" placeholder="Nama kelompok belajar" class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
+            <button type="button" onclick="closeGsdDaiModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">Batal</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient bg-sky-emerald-gradient-hover text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">Simpan Data</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL GSD-CONVERT: ALIH STATUS MITRA DAKWAH -> DAI (KADER BARU)         -->
+  <!-- ======================================================================= -->
+  <div id="modal-gsd-convert" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+      <div onclick="closeGsdConvertModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+      <div class="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
+        <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">Alih Status ke Dai (Kader Baru)</h3>
+            <p id="gsd-convert-summary" class="text-xs text-sky-50"></p>
+          </div>
+          <button type="button" onclick="closeGsdConvertModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
+        </div>
+        <form onsubmit="executeGsdConvert(event)" class="p-6 space-y-4">
+          <p class="text-xs text-slate-600">Data dipindahkan dari Mitra Dakwah ke tab Dai. Seluruh data (PIC, KB, dan lainnya) dibawa otomatis.</p>
+          <div>
+            <label for="gsd-convert-year" class="block text-xs font-bold text-slate-700 mb-1">Tahun Alih Status <span class="text-rose-500">*</span></label>
+            <select id="gsd-convert-year" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"></select>
+          </div>
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeGsdConvertModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">Batal</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs sm:text-sm font-extrabold cursor-pointer">Alihkan Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL GSD-RESTORE: ALIH STATUS DARI RIWAYAT -> SAHABAT / MITRA DAKWAH   -->
+  <!-- ======================================================================= -->
+  <div id="modal-gsd-restore" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+      <div onclick="closeGsdRestoreModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+      <div class="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
+        <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 id="gsd-restore-title" class="text-base sm:text-lg font-extrabold">Alih Status</h3>
+            <p id="gsd-restore-summary" class="text-xs text-sky-50"></p>
+          </div>
+          <button type="button" onclick="closeGsdRestoreModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
+        </div>
+        <form onsubmit="executeGsdRestore(event)" class="p-6 space-y-4">
+          <p class="text-xs text-slate-600">Data dikeluarkan dari Riwayat dan kembali aktif pada daftar yang dipilih.</p>
+          <div>
+            <label for="gsd-restore-date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Aktif <span class="text-rose-500">*</span></label>
+            <input type="date" id="gsd-restore-date" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <p class="text-[11px] text-slate-500 mt-1">Tahun dari tanggal ini menentukan capaian pada KPI.</p>
+          </div>
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeGsdRestoreModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">Batal</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs sm:text-sm font-extrabold cursor-pointer">Alihkan Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- MODAL 17: KLASEMEN SELENGKAPNYA GSD (SAHABAT DAKWAH & MITRA DAKWAH)     -->
   <!-- ======================================================================= -->
   <div id="modal-gsd-leaderboard" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
@@ -3275,7 +3416,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       <div class="relative bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
         <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold">Klasemen Selengkapnya — Gerakan Sahabat Dakwah (GSD)</h3>
+            <h3 class="text-base sm:text-lg font-extrabold">Klasemen Selengkapnya — Gerakan Sejuta Dai (GSD)</h3>
             <p class="text-xs text-sky-50">Peringkat seluruh kader pengajak dengan capaian lebih dari 0</p>
           </div>
           <button type="button" onclick="closeGsdLeaderboardModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
@@ -3334,6 +3475,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       SESSION: 'sidak_pasangkayu_session_v1',
       SAHABAT: 'sidak_pasangkayu_sahabat_v1',
       MITRA: 'sidak_pasangkayu_mitra_v1',
+      DAI: 'sidak_pasangkayu_dai_v1',
+      RIWAYAT_GSD: 'sidak_pasangkayu_riwayat_gsd_v1',
+      GSD_COLS: 'sidak_pasangkayu_gsd_cols_v1',
       MASJID: 'sidak_pasangkayu_masjid_v1',
       DPC: 'sidak_pasangkayu_dpc_v1',
       KADER_MASTER: 'sidak_pasangkayu_kader_master_v1',
@@ -3604,6 +3748,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     let pelatihanMasterMap = {};
     let sahabatDakwahList = [];
     let mitraDakwahList = [];
+    let daiList = [];
+    let riwayatGsdList = [];
+    let gsdColVisible = {};
+    let gsdConvertMitraId = '';
+    let gsdRestoreId = '';
+    let gsdRestoreTarget = 'mitra';
     let masjidBinaanList = [];
     let dpcList = [];
     let khutbahJumatList = [];
@@ -3861,6 +4011,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         m.tahun_mulai = y !== null ? y : toYearOrNull(m.tahun_mulai);
       });
       sahabatDakwahList.forEach(s => { s.tahun_mulai = toYearOrNull(s.tahun_mulai); });
+      daiList.forEach(d => { d.tahun_alih_status = toYearOrNull(d.tahun_alih_status); });
+      riwayatGsdList.forEach(r => { r.tahun_nonaktif = toYearOrNull(r.tahun_nonaktif) || yearFromDate(r.tanggal_nonaktif); });
 
       dpcList.forEach(d => {
         ['logs_penjajakan', 'logs_pendampingan'].forEach(key => {
@@ -3895,6 +4047,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         sahabat,
         mitra,
         sahabatBaru: sahabat.filter(s => s.tahun_mulai === year).length,
+        daiBaru: daiList.filter(d => d.tahun_alih_status === year).length,
         mitraBaru: mitra.filter(m => m.tahun_mulai === year).length,
         khutbah: khutbahJumatList.filter(k => k.tahun === year),
         taklim,
@@ -3921,6 +4074,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const years = new Set([nowYear - 1, nowYear, dashboardYear]);
       khutbahJumatList.forEach(k => { if (k.tahun) years.add(k.tahun); });
       [...taklimList, ...sahabatDakwahList, ...mitraDakwahList].forEach(r => { if (r.tahun_mulai) years.add(r.tahun_mulai); });
+      daiList.forEach(d => { if (d.tahun_alih_status) years.add(d.tahun_alih_status); });
       Object.keys(snapshotTahunan).forEach(y => years.add(Number(y)));
       const sorted = Array.from(years).filter(y => y > 1990 && y <= nowYear + 1).sort((a, b) => b - a);
       sel.innerHTML = sorted.map(y => `<option value="${y}">${y}${y === nowYear ? ' (berjalan)' : ''}</option>`).join('');
@@ -3979,6 +4133,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         localStorage.setItem(SIDAK_KEYS.PELATIHAN_MAP, JSON.stringify(pelatihanMasterMap));
         localStorage.setItem(SIDAK_KEYS.SAHABAT, JSON.stringify(sahabatDakwahList));
         localStorage.setItem(SIDAK_KEYS.MITRA, JSON.stringify(mitraDakwahList));
+        localStorage.setItem(SIDAK_KEYS.DAI, JSON.stringify(daiList));
+        localStorage.setItem(SIDAK_KEYS.RIWAYAT_GSD, JSON.stringify(riwayatGsdList));
         localStorage.setItem(SIDAK_KEYS.MASJID, JSON.stringify(masjidBinaanList));
         localStorage.setItem(SIDAK_KEYS.DPC, JSON.stringify(dpcList));
         localStorage.setItem(SIDAK_KEYS.KHUTBAH, JSON.stringify(khutbahJumatList));
@@ -4085,6 +4241,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }));
         sahabatDakwahList = safeParseArray(rawSahabat);
         mitraDakwahList = safeParseArray(rawMitra);
+        daiList = safeParseArray(localStorage.getItem(SIDAK_KEYS.DAI));
+        riwayatGsdList = safeParseArray(localStorage.getItem(SIDAK_KEYS.RIWAYAT_GSD));
+        gsdColVisible = safeParseObject(localStorage.getItem(SIDAK_KEYS.GSD_COLS));
         masjidBinaanList = safeParseArray(rawMasjid);
         khutbahJumatList = safeParseArray(rawKhutbah);
         taklimList = safeParseArray(rawTaklim);
@@ -4106,6 +4265,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       kaderMasterList = [];
       sahabatDakwahList = [];
       mitraDakwahList = [];
+      daiList = [];
+      riwayatGsdList = [];
       masjidBinaanList = [];
       dpcList = buildInitial12PasangkayuDpcs();
       khutbahJumatList = [];
@@ -4183,6 +4344,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       mitraDakwahList.forEach(item => {
         records.push({ id: item.id, tipe_data: 'mitra_dakwah', payload: item, updated_at: nowIso });
       });
+      daiList.forEach(item => {
+        records.push({ id: item.id, tipe_data: 'dai', payload: item, updated_at: nowIso });
+      });
+      riwayatGsdList.forEach(item => {
+        records.push({ id: item.id, tipe_data: 'riwayat_gsd', payload: item, updated_at: nowIso });
+      });
       masjidBinaanList.forEach(item => {
         records.push({ id: item.id, tipe_data: 'masjid_binaan', payload: item, updated_at: nowIso });
       });
@@ -4231,6 +4398,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           const nextDpc = [];
           const nextKhutbah = [];
           const nextTaklim = [];
+          const nextDai = [];
+          const nextRiwayat = [];
           let nextSnapshot = null;
 
           data.forEach(r => {
@@ -4242,6 +4411,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             else if (r.tipe_data === 'dpc') nextDpc.push(p);
             else if (r.tipe_data === 'khutbah_jumat') nextKhutbah.push(p);
             else if (r.tipe_data === 'taklim') nextTaklim.push(p);
+            else if (r.tipe_data === 'dai') nextDai.push(p);
+            else if (r.tipe_data === 'riwayat_gsd') nextRiwayat.push(p);
             else if (r.tipe_data === 'snapshot_tahunan') nextSnapshot = p;
             else if (r.tipe_data === 'target_gsd') targetGsd = { ...targetGsd, ...p };
           });
@@ -4252,6 +4423,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           dpcList = ensureAll12PasangkayuDpcs(nextDpc.length > 0 ? nextDpc : dpcList);
           khutbahJumatList = nextKhutbah;
           taklimList = nextTaklim;
+          if (nextDai.length) daiList = nextDai;
+          if (nextRiwayat.length) riwayatGsdList = nextRiwayat;
           if (nextSnapshot) mergeSnapshotTahunan(nextSnapshot);
         } else {
           dpcList = ensureAll12PasangkayuDpcs(dpcList);
@@ -4279,11 +4452,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (sidakSupabaseClient) {
         try {
           const bundle = buildSidakUnifiedBackupPayload();
-          const mainRecords = bundle.records.filter(r => r.tipe_data !== 'snapshot_tahunan' && r.tipe_data !== 'target_gsd');
+          const mainRecords = bundle.records.filter(r => !['snapshot_tahunan', 'target_gsd', 'dai', 'riwayat_gsd'].includes(r.tipe_data));
           if (mainRecords.length > 0) {
             await sidakSupabaseClient
               .from(SIDAK_SUPABASE_TABLE)
               .upsert(mainRecords, { onConflict: 'id' });
+          }
+          // Data Dai & Riwayat GSD disinkronkan terpisah: bila constraint tabel Supabase belum diperbarui
+          // (lihat Skema SQL), kegagalannya tidak menahan sinkronisasi data utama.
+          try {
+            const gsdRows = bundle.records.filter(r => r.tipe_data === 'dai' || r.tipe_data === 'riwayat_gsd');
+            if (gsdRows.length > 0) {
+              const { error: gsdErr } = await sidakSupabaseClient.from(SIDAK_SUPABASE_TABLE).upsert(gsdRows, { onConflict: 'id' });
+              if (gsdErr) console.warn('Sinkronisasi Dai/Riwayat GSD ditunda (perbarui constraint tabel Supabase):', gsdErr.message);
+            }
+          } catch (gsdCatch) {
+            console.warn('Sinkronisasi Dai/Riwayat GSD ditunda:', gsdCatch);
           }
           // Snapshot tahunan disinkronkan terpisah agar kegagalannya tidak menahan sinkronisasi data utama.
           try {
@@ -4406,6 +4590,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const nextKader = [];
         const nextKhutbah = [];
         const nextTaklim = [];
+        const nextDai = [];
+        const nextRiwayat = [];
 
         records.forEach(r => {
           if (!r || !r.payload) return;
@@ -4416,6 +4602,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           else if (r.tipe_data === 'kader_master') nextKader.push(r.payload);
           else if (r.tipe_data === 'khutbah_jumat') nextKhutbah.push(r.payload);
           else if (r.tipe_data === 'taklim') nextTaklim.push(r.payload);
+          else if (r.tipe_data === 'dai') nextDai.push(r.payload);
+          else if (r.tipe_data === 'riwayat_gsd') nextRiwayat.push(r.payload);
         });
 
         if (nextSahabat.length) sahabatDakwahList = nextSahabat;
@@ -4425,6 +4613,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         if (nextKader.length) kaderMasterList = nextKader;
         if (nextKhutbah.length) khutbahJumatList = nextKhutbah;
         if (nextTaklim.length) taklimList = nextTaklim;
+        if (nextDai.length) daiList = nextDai;
+        if (nextRiwayat.length) riwayatGsdList = nextRiwayat;
         const ghTarget = records.find(r => r && r.tipe_data === 'target_gsd');
         if (ghTarget && ghTarget.payload) targetGsd = { ...targetGsd, ...ghTarget.payload };
 
@@ -4606,6 +4796,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         () => renderGsdTargetCard(),
         () => initGsdMitraYearFilterOptions(),
         () => renderGsdMitraTable(),
+        () => renderGsdDaiTable(),
+        () => renderGsdRiwayatTable(),
         () => populateMasjidDpcFilterOptions(),
         () => renderMasjidRecommendations(),
         () => renderMasjidView(),
@@ -4658,7 +4850,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const kaderCount = kaderMasterList.length;
       const sahabatCount = sahabatDakwahList.length;
       const mitraCount = mitraDakwahList.length;
-      const totalGsd = sahabatCount + mitraCount;
+      const daiCount = daiList.length;
+      const totalGsd = sahabatCount + mitraCount + daiCount;
 
       const totalMasjid = masjidBinaanList.length;
 
@@ -4786,6 +4979,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       setElText('gsd-kpi-total-all', totalGsd);
       setElText('gsd-kpi-sahabat-sub', sahabatCount);
       setElText('gsd-kpi-mitra-sub', mitraCount);
+      setElText('gsd-kpi-dai-sub', daiCount);
       setElText('gsd-kpi-sahabat-main', sahabatCount);
       setElText('gsd-kpi-sahabat-pic', uniqueSahabatPics.size);
       setElText('gsd-kpi-mitra-main', mitraCount);
@@ -5934,27 +6128,34 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     // =========================================================================
     // 9. LAMAN GSD (SAHABAT DAKWAH & MITRA DAKWAH + AUTO-FILL PIC + EXCEL)
     // =========================================================================
-    function switchGsdTab(tab) {
-      activeGsdTab = tab;
-      const btnS = document.getElementById('tab-gsd-sahabat');
-      const btnM = document.getElementById('tab-gsd-mitra');
-      const panelS = document.getElementById('gsd-panel-sahabat');
-      const panelM = document.getElementById('gsd-panel-mitra');
-      const heroAddBtn = document.getElementById('btn-gsd-hero-add');
+    const GSD_TABS = ['sahabat', 'mitra', 'dai', 'riwayat'];
+    const GSD_TAB_ACTIVE_CLS = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#007c7a] shadow-2xs transition-all cursor-pointer whitespace-nowrap';
+    const GSD_TAB_IDLE_CLS = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap';
 
-      if (tab === 'mitra') {
-        btnM.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#007c7a] shadow-2xs transition-all cursor-pointer';
-        btnS.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
-        panelS.classList.add('hidden');
-        panelM.classList.remove('hidden');
-        if (heroAddBtn) heroAddBtn.textContent = '+ Tambah Mitra Dakwah';
-      } else {
-        btnS.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#007c7a] shadow-2xs transition-all cursor-pointer';
-        btnM.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
-        panelM.classList.add('hidden');
-        panelS.classList.remove('hidden');
-        if (heroAddBtn) heroAddBtn.textContent = '+ Tambah Sahabat Dakwah';
+    function switchGsdTab(tab) {
+      if (!GSD_TABS.includes(tab)) tab = 'sahabat';
+      activeGsdTab = tab;
+      GSD_TABS.forEach(t => {
+        const btn = document.getElementById('tab-gsd-' + t);
+        const panel = document.getElementById('gsd-panel-' + t);
+        if (btn) btn.className = t === tab ? GSD_TAB_ACTIVE_CLS : GSD_TAB_IDLE_CLS;
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+      });
+      const addLabels = { sahabat: '+ Tambah Sahabat Dakwah', mitra: '+ Tambah Mitra Dakwah', dai: '+ Tambah Dai' };
+      const addBtn = document.getElementById('btn-gsd-hero-add');
+      if (addBtn) {
+        addBtn.classList.toggle('hidden', tab === 'riwayat');
+        if (addLabels[tab]) addBtn.textContent = addLabels[tab];
       }
+      const bulkBtn = document.getElementById('btn-gsd-bulk');
+      if (bulkBtn) bulkBtn.classList.toggle('hidden', tab === 'dai' || tab === 'riwayat');
+      closeGsdColMenu();
+    }
+
+    function openGsdAddForActiveTab() {
+      if (activeGsdTab === 'mitra') openGsdMitraModal();
+      else if (activeGsdTab === 'dai') openGsdDaiModal();
+      else if (activeGsdTab === 'sahabat') openGsdSahabatModal();
     }
 
     function handlePicAutocomplete(targetType) {
@@ -6004,47 +6205,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function renderGsdSahabatTable() {
       const badgeEl = document.getElementById('badge-count-sahabat');
       if (badgeEl) badgeEl.textContent = sahabatDakwahList.length;
-      const tbody = document.getElementById('gsd-sahabat-tbody');
-      const emptyEl = document.getElementById('gsd-sahabat-empty');
-      if (!tbody || !emptyEl) return;
-
-      const q = (document.getElementById('search-gsd-sahabat')?.value || '').trim().toLowerCase();
       const validIds = new Set(sahabatDakwahList.map(s => s.id));
       gsdSahabatSelected.forEach(id => { if (!validIds.has(id)) gsdSahabatSelected.delete(id); });
-      const filtered = sahabatDakwahList.filter(item =>
-        !q ||
-        item.kader_pic.toLowerCase().includes(q) ||
-        item.nama_sahabat.toLowerCase().includes(q) ||
-        item.no_wa.toLowerCase().includes(q) ||
-        (item.alamat || '').toLowerCase().includes(q)
-      );
-
+      const filtered = getGsdFiltered('sahabat');
       gsdSahabatVisibleIds = filtered.map(s => s.id);
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        updateGsdSahabatBulkBar();
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      tbody.innerHTML = filtered.map((item, idx) => `
-        <tr class="hover:bg-slate-50/80 transition-colors">
-          <td class="py-2.5 pl-3 pr-1 align-middle">
-            <button type="button" onclick="openGsdRowMenu(event, 'sahabat', '${escapeHtml(item.id)}')" aria-label="Menu aksi" aria-haspopup="menu" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer text-base">${ico('dots')}</button>
-          </td>
-          <td class="py-3.5 px-2"><input type="checkbox" ${gsdSahabatSelected.has(item.id) ? 'checked' : ''} onchange="toggleGsdSahabatSelect('${escapeHtml(item.id)}', this.checked)" aria-label="Pilih ${escapeHtml(item.nama_sahabat)}" class="cursor-pointer accent-teal-600" /></td>
-          <td class="py-3.5 px-3 font-mono text-xs text-slate-500">${idx + 1}</td>
-          <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(item.kader_pic)}</td>
-          <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(item.nama_sahabat)}</td>
-          <td class="py-3.5 px-4 whitespace-nowrap">
-            <a href="https://wa.me/${escapeHtml(normalizeWhatsApp(item.no_wa))}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-slate-700 hover:text-[#007c7a] hover:underline">
-              ${escapeHtml(item.no_wa)}
-            </a>
-          </td>
-          <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(item.alamat || '-')}</td>
-        </tr>
-      `).join('');
+      renderGsdTableGeneric('sahabat', filtered, { selectable: true });
       updateGsdSahabatBulkBar();
     }
 
@@ -6135,97 +6300,28 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function renderGsdMitraTable() {
       const badgeEl = document.getElementById('badge-count-mitra');
       if (badgeEl) badgeEl.textContent = mitraDakwahList.length;
-      const tbody = document.getElementById('gsd-mitra-tbody');
-      const emptyEl = document.getElementById('gsd-mitra-empty');
-      if (!tbody || !emptyEl) return;
-
-      const q = (document.getElementById('search-gsd-mitra')?.value || '').trim().toLowerCase();
-      const yearFilter = document.getElementById('filter-gsd-mitra-year')?.value || 'ALL';
-
-      const filtered = mitraDakwahList.filter(item => {
-        const cleanDate = normalizeIsoDateOnly(item.tanggal_mulai);
-        const itemYear = cleanDate ? cleanDate.slice(0, 4) : '';
-        const matchYear = yearFilter === 'ALL' || (yearFilter === 'NONE' ? !itemYear : itemYear === yearFilter);
-
-        const matchQ = !q ||
-          (item.kader_pic || '').toLowerCase().includes(q) ||
-          (item.event_name || '').toLowerCase().includes(q) ||
-          item.nama_sahabat.toLowerCase().includes(q) ||
-          item.no_wa.toLowerCase().includes(q) ||
-          (item.kelompok_belajar || '').toLowerCase().includes(q) ||
-          (item.pembina_kb || '').toLowerCase().includes(q) ||
-          (item.ketua_kb || '').toLowerCase().includes(q);
-
-        return matchYear && matchQ;
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      tbody.innerHTML = filtered.map((item, idx) => {
-        const isEvent = item.source_type === 'event' || Boolean(item.event_name);
-        const picOrEventHtml = isEvent
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">${ico('target', 'mr-1')}Event: ${escapeHtml(item.event_name || item.kader_pic || '-')}</span>`
-          : `<span class="font-bold text-slate-900">${escapeHtml(item.kader_pic || '-')}</span>`;
-
-        return `
-        <tr class="hover:bg-slate-50/80 transition-colors">
-          <td class="py-2.5 pl-3 pr-1 align-middle">
-            <button type="button" onclick="openGsdRowMenu(event, 'mitra', '${escapeHtml(item.id)}')" aria-label="Menu aksi" aria-haspopup="menu" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer text-base">${ico('dots')}</button>
-          </td>
-          <td class="py-3.5 px-3 font-mono text-slate-500">${idx + 1}</td>
-          <td class="py-3.5 px-3 whitespace-nowrap">${picOrEventHtml}</td>
-          <td class="py-3.5 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(item.nama_sahabat)}</td>
-          <td class="py-3.5 px-3 font-mono text-slate-700 whitespace-nowrap">${escapeHtml(item.no_wa)}</td>
-          <td class="py-3.5 px-3 whitespace-nowrap text-slate-700 font-medium">${item.tanggal_mulai ? escapeHtml(formatTanggalJumatId(item.tanggal_mulai)) : '-'}</td>
-          <td class="py-3.5 px-3 text-slate-600">${escapeHtml(item.alamat || '-')}</td>
-          <td class="py-3.5 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(item.kelompok_belajar || '-')}</td>
-          <td class="py-3.5 px-3 text-slate-800 whitespace-nowrap">${escapeHtml(item.pembina_kb || '-')}</td>
-          <td class="py-3.5 px-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(item.wa_pembina_kb || '-')}</td>
-          <td class="py-3.5 px-3 text-slate-800 whitespace-nowrap">${escapeHtml(item.ketua_kb || '-')}</td>
-          <td class="py-3.5 px-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(item.wa_ketua_kb || '-')}</td>
-          <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.lokasi_kb || '-')}</td>
-          <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.waktu_kb || '-')}</td>
-        </tr>
-      `;
-      }).join('');
+      renderGsdTableGeneric('mitra', getGsdFiltered('mitra'));
     }
 
     function initGsdMitraYearFilterOptions() {
-      const sel = document.getElementById('filter-gsd-mitra-year');
-      if (!sel) return;
-
-      const prevVal = sel.value || 'ALL';
-      const currentYear = new Date().getFullYear();
-      const yearsSet = new Set([currentYear - 1, currentYear, currentYear + 1]);
-      let hasNoDate = false;
-
-      mitraDakwahList.forEach(item => {
-        const cleanDate = normalizeIsoDateOnly(item.tanggal_mulai);
-        const y = parseInt(cleanDate.slice(0, 4), 10);
-        if (y > 2000) yearsSet.add(y);
-        else hasNoDate = true;
+      const nowY = new Date().getFullYear();
+      GSD_TABS.forEach(tab => {
+        const sel = document.getElementById(`filter-gsd-${tab}-year`);
+        if (!sel) return;
+        const prevVal = sel.value || 'ALL';
+        const years = new Set([nowY - 1, nowY, nowY + 1]);
+        let hasNone = false;
+        getGsdList(tab).forEach(item => {
+          const y = getGsdItemYear(tab, item);
+          if (y) years.add(y); else hasNone = true;
+        });
+        const sorted = Array.from(years).sort((a, b) => b - a);
+        let html = '<option value="ALL">Semua Tahun</option>';
+        sorted.forEach(y => { html += `<option value="${y}">Tahun ${y}</option>`; });
+        if (hasNone) html += '<option value="NONE">Tanpa Tahun</option>';
+        sel.innerHTML = html;
+        sel.value = (prevVal === 'ALL' || (prevVal === 'NONE' && hasNone) || sorted.includes(Number(prevVal))) ? prevVal : 'ALL';
       });
-
-      const sortedYears = Array.from(yearsSet).sort((a, b) => b - a);
-      let optionsHtml = `<option value="ALL">Semua Tahun</option>`;
-      sortedYears.forEach(y => {
-        optionsHtml += `<option value="${y}">Tahun ${y}</option>`;
-      });
-      if (hasNoDate) {
-        optionsHtml += `<option value="NONE">Tanpa Tanggal Mulai</option>`;
-      }
-
-      sel.innerHTML = optionsHtml;
-      if (prevVal === 'ALL' || prevVal === 'NONE' || sortedYears.includes(Number(prevVal))) {
-        sel.value = prevVal;
-      } else {
-        sel.value = 'ALL';
-      }
     }
 
     function openGsdMitraModal(editId = null) {
@@ -6337,14 +6433,25 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function openGsdRowMenu(ev, tab, id) {
       ev.stopPropagation();
       closeGsdRowMenu();
+      closeGsdColMenu();
       const r = ev.currentTarget.getBoundingClientRect();
       const safeId = escapeHtml(id);
       const items = [];
       if (tab === 'sahabat') {
         items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); openGsdPromoteModal('${safeId}')">${ico('trending-up')}Naikkan ke Mitra Dakwah</button>`);
       }
-      items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); ${tab === 'mitra' ? 'openGsdMitraModal' : 'openGsdSahabatModal'}('${safeId}')">${ico('pencil')}Ubah data</button>`);
-      items.push(`<button type="button" role="menuitem" class="danger" onclick="closeGsdRowMenu(); confirmDeleteGsdItem('${tab}', '${safeId}')">${ico('trash')}Hapus data</button>`);
+      if (tab === 'mitra') {
+        items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); openGsdConvertModal('${safeId}')">${ico('award')}Alih status ke Dai (Kader Baru)</button>`);
+      }
+      if (tab === 'riwayat') {
+        items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); openGsdRestoreModal('${safeId}', 'mitra')">${ico('trending-up')}Alih status ke Mitra Dakwah</button>`);
+        items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); openGsdRestoreModal('${safeId}', 'sahabat')">${ico('users')}Alih status ke Sahabat Dakwah</button>`);
+        items.push(`<button type="button" role="menuitem" class="danger" onclick="closeGsdRowMenu(); confirmDeleteGsdItem('riwayat', '${safeId}')">${ico('trash')}Hapus permanen</button>`);
+      } else {
+        const editFn = { sahabat: 'openGsdSahabatModal', mitra: 'openGsdMitraModal', dai: 'openGsdDaiModal' }[tab];
+        items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); ${editFn}('${safeId}')">${ico('pencil')}Ubah data</button>`);
+        items.push(`<button type="button" role="menuitem" class="danger" onclick="closeGsdRowMenu(); confirmDeleteGsdItem('${tab}', '${safeId}')">${ico('trash')}${tab === 'mitra' ? 'Hapus (pindah ke Riwayat)' : 'Hapus data'}</button>`);
+      }
       const m = document.createElement('div');
       m.id = 'gsd-row-menu';
       m.className = 'gsd-menu';
@@ -6473,7 +6580,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const info = document.getElementById('gsd-target-realisasi');
       if (info) {
         const ys = getDashboardYearStats(y);
-        info.textContent = `Realisasi tahun ${y}: ${ys.sahabatBaru} Sahabat Dakwah dan ${ys.mitraBaru} Mitra Dakwah (dihitung dari tahun mulai).` + (t ? '' : ' Target tahun ini belum diatur.');
+        info.textContent = `Realisasi tahun ${y}: ${ys.sahabatBaru} Sahabat Dakwah, ${ys.mitraBaru} Mitra Dakwah, dan ${ys.daiBaru} Dai (dihitung dari tahun mulai / tahun alih status).` + (t ? '' : ' Target tahun ini belum diatur.');
       }
     }
 
@@ -6497,12 +6604,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       const tg = getGsdTarget(y);
       const mitra = ys.mitraBaru;
       const sahabat = ys.sahabatBaru;
+      const dai = ys.daiBaru;
       const tM = tg ? tg.mitra : 0;
       const tS = tg ? tg.sahabat : 0;
       const fmt = n => Number(n).toLocaleString('id-ID');
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
 
-      set('gsd-kpi-period', `Capaian tahun ${y}${ys.isNow ? ' (berjalan)' : ''}, dihitung dari tahun mulai`);
       set('gsd-kpi-year-label', `Tahun ${y}`);
       set('gsd-kpi-mitra-num', fmt(mitra));
       set('gsd-kpi-mitra-of', tM > 0 ? `dari target ${fmt(tM)} Mitra Dakwah` : 'target belum diatur');
@@ -6513,36 +6620,42 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (bar) bar.style.width = Math.min(100, pct) + '%';
 
       const gap = tM > 0 ? Math.max(0, tM - mitra) : null;
-      set('gsd-kpi-mitra-note', tM <= 0
-        ? `Target Mitra Dakwah tahun ${y} belum diatur. Isi pada laman GSD.`
-        : gap > 0 ? `Perlu ${fmt(gap)} Mitra Dakwah lagi untuk mencapai target tahun ${y}.`
-        : `Target tahun ${y} tercapai${mitra > tM ? `, melampaui ${fmt(mitra - tM)}` : ''}.`);
-
-      set('gsd-kpi-mitra-target', tM > 0 ? fmt(tM) : '–');
-      set('gsd-kpi-mitra-target-sub', tM > 0 ? `Mitra Dakwah tahun ${y}` : 'Belum diatur');
+      set('gsd-kpi-dai-num', fmt(dai));
       set('gsd-kpi-mitra-gap', gap === null ? '–' : fmt(gap));
-      set('gsd-kpi-mitra-gap-sub', gap === null ? 'Atur target di laman GSD' : gap > 0 ? 'Mitra lagi untuk capai target' : 'Target tercapai');
       set('gsd-kpi-sahabat-num', fmt(sahabat));
-      set('gsd-kpi-sahabat-num-sub', tS > 0 ? `${Math.round((sahabat / tS) * 100)}% dari target` : 'Sahabat Dakwah tahun ini');
       set('gsd-kpi-sahabat-target', tS > 0 ? fmt(tS) : '–');
-      set('gsd-kpi-sahabat-target-sub', tS > 0 ? `Sahabat Dakwah tahun ${y}` : 'Belum diatur');
     }
 
     function confirmDeleteGsdItem(tab, id) {
+      const cfg = {
+        sahabat: { title: 'Hapus Sahabat Dakwah', message: 'Apakah Anda yakin ingin menghapus data ini dari daftar GSD?' },
+        mitra: { title: 'Hapus Mitra Dakwah', message: 'Mitra Dakwah yang dihapus dianggap tidak aktif lagi dan datanya dipindahkan ke tab Riwayat. Lanjutkan?' },
+        dai: { title: 'Hapus Dai', message: 'Apakah Anda yakin ingin menghapus data Dai ini secara permanen?' },
+        riwayat: { title: 'Hapus Permanen', message: 'Data riwayat ini akan dihapus permanen dan tidak bisa dikembalikan. Lanjutkan?' }
+      }[tab];
+      if (!cfg) return;
       openConfirmModal({
-        title: tab === 'sahabat' ? 'Hapus Sahabat Dakwah' : 'Hapus Mitra Dakwah',
-        message: 'Apakah Anda yakin ingin menghapus data ini dari daftar GSD?',
-        confirmText: 'Ya, Hapus',
+        title: cfg.title,
+        message: cfg.message,
+        confirmText: tab === 'mitra' ? 'Ya, Nonaktifkan' : 'Ya, Hapus',
         onConfirm: async () => {
+          let toastMsg = 'Data berhasil dihapus.';
           if (tab === 'sahabat') {
             sahabatDakwahList = sahabatDakwahList.filter(s => s.id !== id);
-          } else {
+          } else if (tab === 'mitra') {
+            const item = mitraDakwahList.find(m => m.id === id);
+            if (item) riwayatGsdList.unshift(buildRiwayatFromMitra(item));
             mitraDakwahList = mitraDakwahList.filter(m => m.id !== id);
+            toastMsg = 'Mitra Dakwah dinonaktifkan dan dipindahkan ke tab Riwayat.';
+          } else if (tab === 'dai') {
+            daiList = daiList.filter(d => d.id !== id);
+          } else if (tab === 'riwayat') {
+            riwayatGsdList = riwayatGsdList.filter(r => r.id !== id);
           }
           await deleteRecordFromSupabase(id);
           await persistAndDualSync();
           refreshAllViews();
-          showToast('Data berhasil dihapus.', 'success');
+          showToast(toastMsg, 'success');
         }
       });
     }
@@ -6891,6 +7004,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         return;
       }
       const wb = XLSX.utils.book_new();
+      const dash = v => (v === undefined || v === null || v === '') ? '-' : v;
       if (tab === 'sahabat') {
         if (sahabatDakwahList.length === 0) {
           showToast('Data Sahabat Dakwah masih kosong.', 'error');
@@ -6905,7 +7019,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Sahabat_Dakwah');
         XLSX.writeFile(wb, 'SIDAK_Sahabat_Dakwah_Pasangkayu.xlsx');
-      } else {
+      } else if (tab === 'mitra') {
         if (mitraDakwahList.length === 0) {
           showToast('Data Mitra Dakwah masih kosong.', 'error');
           return;
@@ -6928,8 +7042,458 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         }));
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Mitra_Dakwah');
         XLSX.writeFile(wb, 'SIDAK_Mitra_Dakwah_Pasangkayu.xlsx');
+      } else if (tab === 'dai') {
+        if (daiList.length === 0) {
+          showToast('Data Dai masih kosong.', 'error');
+          return;
+        }
+        const rows = daiList.map((d, i) => ({
+          'No': i + 1,
+          'Nama Dai': d.nama_dai,
+          'No. WA': d.no_wa,
+          'Alamat': dash(d.alamat),
+          'Tahun Alih Status': dash(d.tahun_alih_status),
+          'Asal Data': d.asal === 'mitra' ? 'Alih status dari Mitra Dakwah' : 'Input manual',
+          'Nama Kader Pengajak / PIC': dash(d.kader_pic),
+          'Nama Event GSD': dash(d.event_name),
+          'Tanggal Mulai Mitra': dash(d.tanggal_mulai_mitra),
+          'Kelompok Belajar (KB)': dash(d.kelompok_belajar),
+          'Pembina KB': dash(d.pembina_kb),
+          'Ketua KB': dash(d.ketua_kb),
+          'Lokasi KB': dash(d.lokasi_kb),
+          'Waktu KB': dash(d.waktu_kb)
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Dai');
+        XLSX.writeFile(wb, 'SIDAK_Dai_Pasangkayu.xlsx');
+      } else {
+        if (riwayatGsdList.length === 0) {
+          showToast('Riwayat masih kosong.', 'error');
+          return;
+        }
+        const rows = riwayatGsdList.map((r, i) => ({
+          'No': i + 1,
+          'Nama': r.nama_sahabat,
+          'No. WA': r.no_wa,
+          'Alamat': dash(r.alamat),
+          'Status Sebelumnya': 'Mitra Dakwah',
+          'Nama Kader Pengajak / PIC': dash(r.kader_pic),
+          'Nama Event GSD': dash(r.event_name),
+          'Tanggal Mulai': dash(r.tanggal_mulai),
+          'Kelompok Belajar (KB)': dash(r.kelompok_belajar),
+          'Tanggal Nonaktif': dash(r.tanggal_nonaktif)
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Riwayat_GSD');
+        XLSX.writeFile(wb, 'SIDAK_Riwayat_GSD_Pasangkayu.xlsx');
       }
       showToast('File Excel berhasil diunduh.', 'success');
+    }
+
+    // =========================================================================
+    // 9B. GSD: TAB DAI (KADER BARU), TAB RIWAYAT, PILIHAN DATA YANG DITAMPILKAN
+    // =========================================================================
+    function gsdPicCell(item) {
+      const isEvent = item.source_type === 'event' || Boolean(item.event_name);
+      return isEvent
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">${ico('target', 'mr-1')}Event: ${escapeHtml(item.event_name || item.kader_pic || '-')}</span>`
+        : `<span class="font-bold text-slate-900">${escapeHtml(item.kader_pic || '-')}</span>`;
+    }
+    const gsdText = v => escapeHtml((v === undefined || v === null || v === '') ? '-' : String(v));
+    const gsdDate = v => v ? escapeHtml(formatTanggalJumatId(v)) : '-';
+    const gsdBadge = (txt, cls) => `<span class="inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-extrabold ${cls}">${escapeHtml(txt)}</span>`;
+
+    // Definisi kolom per tab. def = tampil secara bawaan; pengguna dapat memilih sendiri (disimpan di perangkat).
+    const GSD_COLUMNS = {
+      sahabat: [
+        { key: 'pic', label: 'Nama Kader Pengajak / PIC', def: true, cls: 'px-3', td: i => gsdPicCell(i) },
+        { key: 'nama', label: 'Nama Sahabat Dakwah', def: true, cls: 'px-3 font-medium text-slate-800', td: i => escapeHtml(i.nama_sahabat || '-') },
+        { key: 'wa', label: 'No. WA', def: true, cls: 'px-3 whitespace-nowrap', td: i => `<a href="https://wa.me/${escapeHtml(normalizeWhatsApp(i.no_wa))}" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-slate-700 hover:text-[#007c7a] hover:underline">${escapeHtml(i.no_wa || '-')}</a>` },
+        { key: 'alamat', label: 'Alamat', def: true, cls: 'px-3 text-xs text-slate-600', td: i => gsdText(i.alamat) },
+        { key: 'tahun', label: 'Tahun Mulai', def: false, cls: 'px-3 whitespace-nowrap font-semibold text-slate-700', td: i => gsdText(i.tahun_mulai) }
+      ],
+      mitra: [
+        { key: 'pic', label: 'Nama Kader Pengajak / PIC', def: true, cls: 'px-3 whitespace-nowrap', td: i => gsdPicCell(i) },
+        { key: 'nama', label: 'Nama Sahabat Dakwah', def: true, cls: 'px-3 font-medium text-slate-800 whitespace-nowrap', td: i => escapeHtml(i.nama_sahabat || '-') },
+        { key: 'wa', label: 'No. WA', def: true, cls: 'px-3 font-mono text-slate-700 whitespace-nowrap', td: i => escapeHtml(i.no_wa || '-') },
+        { key: 'tanggal', label: 'Tanggal Mulai', def: true, cls: 'px-3 whitespace-nowrap text-slate-700 font-medium', td: i => gsdDate(i.tanggal_mulai) },
+        { key: 'alamat', label: 'Alamat', def: true, cls: 'px-3 text-slate-600', td: i => gsdText(i.alamat) },
+        { key: 'kb', label: 'Kelompok Belajar (KB)', def: true, cls: 'px-3 font-semibold text-slate-800 whitespace-nowrap', td: i => gsdText(i.kelompok_belajar) },
+        { key: 'pembina', label: 'Pembina KB', def: true, cls: 'px-3 text-slate-800 whitespace-nowrap', td: i => gsdText(i.pembina_kb) },
+        { key: 'wa_pembina', label: 'No. WA Pembina KB', def: true, cls: 'px-3 font-mono text-slate-600 whitespace-nowrap', td: i => gsdText(i.wa_pembina_kb) },
+        { key: 'ketua', label: 'Ketua KB', def: true, cls: 'px-3 text-slate-800 whitespace-nowrap', td: i => gsdText(i.ketua_kb) },
+        { key: 'wa_ketua', label: 'No. WA Ketua KB', def: true, cls: 'px-3 font-mono text-slate-600 whitespace-nowrap', td: i => gsdText(i.wa_ketua_kb) },
+        { key: 'lokasi', label: 'Lokasi KB', def: true, cls: 'px-3 text-slate-700 whitespace-nowrap', td: i => gsdText(i.lokasi_kb) },
+        { key: 'waktu', label: 'Waktu KB', def: true, cls: 'px-3 text-slate-700 whitespace-nowrap', td: i => gsdText(i.waktu_kb) }
+      ],
+      dai: [
+        { key: 'nama', label: 'Nama Dai', def: true, cls: 'px-3 font-bold text-slate-900 whitespace-nowrap', td: i => escapeHtml(i.nama_dai || '-') },
+        { key: 'wa', label: 'No. WA', def: true, cls: 'px-3 font-mono text-slate-700 whitespace-nowrap', td: i => escapeHtml(i.no_wa || '-') },
+        { key: 'tahun', label: 'Tahun Alih Status', def: true, cls: 'px-3 whitespace-nowrap', td: i => i.tahun_alih_status ? gsdBadge(String(i.tahun_alih_status), 'bg-teal-50 text-teal-800 border-teal-200') : '-' },
+        { key: 'asal', label: 'Asal Data', def: true, cls: 'px-3 whitespace-nowrap', td: i => i.asal === 'mitra' ? gsdBadge('Alih status dari Mitra', 'bg-sky-50 text-sky-800 border-sky-200') : gsdBadge('Input manual', 'bg-slate-100 text-slate-700 border-slate-200') },
+        { key: 'pic', label: 'Nama Kader Pengajak / PIC', def: true, cls: 'px-3 whitespace-nowrap', td: i => gsdPicCell(i) },
+        { key: 'alamat', label: 'Alamat', def: true, cls: 'px-3 text-slate-600', td: i => gsdText(i.alamat) },
+        { key: 'kb', label: 'Kelompok Belajar (KB)', def: true, cls: 'px-3 font-semibold text-slate-800 whitespace-nowrap', td: i => gsdText(i.kelompok_belajar) },
+        { key: 'tgl_mitra', label: 'Tanggal Mulai Mitra', def: false, cls: 'px-3 whitespace-nowrap text-slate-700', td: i => gsdDate(i.tanggal_mulai_mitra) },
+        { key: 'pembina', label: 'Pembina KB', def: false, cls: 'px-3 text-slate-800 whitespace-nowrap', td: i => gsdText(i.pembina_kb) },
+        { key: 'ketua', label: 'Ketua KB', def: false, cls: 'px-3 text-slate-800 whitespace-nowrap', td: i => gsdText(i.ketua_kb) },
+        { key: 'lokasi', label: 'Lokasi KB', def: false, cls: 'px-3 text-slate-700 whitespace-nowrap', td: i => gsdText(i.lokasi_kb) },
+        { key: 'waktu', label: 'Waktu KB', def: false, cls: 'px-3 text-slate-700 whitespace-nowrap', td: i => gsdText(i.waktu_kb) }
+      ],
+      riwayat: [
+        { key: 'nama', label: 'Nama', def: true, cls: 'px-3 font-bold text-slate-900 whitespace-nowrap', td: i => escapeHtml(i.nama_sahabat || '-') },
+        { key: 'wa', label: 'No. WA', def: true, cls: 'px-3 font-mono text-slate-700 whitespace-nowrap', td: i => escapeHtml(i.no_wa || '-') },
+        { key: 'status', label: 'Status Sebelumnya', def: true, cls: 'px-3 whitespace-nowrap', td: () => gsdBadge('Mitra Dakwah', 'bg-amber-50 text-amber-800 border-amber-200') },
+        { key: 'nonaktif', label: 'Tanggal Nonaktif', def: true, cls: 'px-3 whitespace-nowrap text-slate-700 font-medium', td: i => gsdDate(i.tanggal_nonaktif) },
+        { key: 'pic', label: 'Nama Kader Pengajak / PIC', def: true, cls: 'px-3 whitespace-nowrap', td: i => gsdPicCell(i) },
+        { key: 'tanggal', label: 'Tanggal Mulai', def: true, cls: 'px-3 whitespace-nowrap text-slate-700', td: i => gsdDate(i.tanggal_mulai) },
+        { key: 'alamat', label: 'Alamat', def: false, cls: 'px-3 text-slate-600', td: i => gsdText(i.alamat) },
+        { key: 'kb', label: 'Kelompok Belajar (KB)', def: false, cls: 'px-3 font-semibold text-slate-800 whitespace-nowrap', td: i => gsdText(i.kelompok_belajar) }
+      ]
+    };
+
+    const GSD_SEARCH_KEYS = {
+      sahabat: ['kader_pic', 'nama_sahabat', 'no_wa', 'alamat'],
+      mitra: ['kader_pic', 'event_name', 'nama_sahabat', 'no_wa', 'alamat', 'kelompok_belajar', 'pembina_kb', 'ketua_kb'],
+      dai: ['kader_pic', 'event_name', 'nama_dai', 'no_wa', 'alamat', 'kelompok_belajar'],
+      riwayat: ['kader_pic', 'event_name', 'nama_sahabat', 'no_wa', 'alamat', 'kelompok_belajar']
+    };
+
+    function getGsdList(tab) {
+      return { sahabat: sahabatDakwahList, mitra: mitraDakwahList, dai: daiList, riwayat: riwayatGsdList }[tab] || [];
+    }
+
+    function getGsdItemYear(tab, item) {
+      if (tab === 'sahabat') return toYearOrNull(item.tahun_mulai);
+      if (tab === 'mitra') return yearFromDate(item.tanggal_mulai) || toYearOrNull(item.tahun_mulai);
+      if (tab === 'dai') return toYearOrNull(item.tahun_alih_status);
+      return toYearOrNull(item.tahun_nonaktif) || yearFromDate(item.tanggal_nonaktif);
+    }
+
+    function getGsdFiltered(tab) {
+      const q = (document.getElementById(`search-gsd-${tab}`)?.value || '').trim().toLowerCase();
+      const yf = document.getElementById(`filter-gsd-${tab}-year`)?.value || 'ALL';
+      const keys = GSD_SEARCH_KEYS[tab];
+      return getGsdList(tab).filter(item => {
+        const iy = getGsdItemYear(tab, item);
+        const okYear = yf === 'ALL' || (yf === 'NONE' ? !iy : String(iy) === yf);
+        if (!okYear) return false;
+        if (!q) return true;
+        return keys.some(k => String(item[k] || '').toLowerCase().includes(q));
+      });
+    }
+
+    // --- Pilihan data (kolom) yang ditampilkan di setiap tab ---
+    function getGsdVisibleCols(tab) {
+      const all = GSD_COLUMNS[tab];
+      const saved = Array.isArray(gsdColVisible[tab]) ? gsdColVisible[tab] : null;
+      const keys = saved || all.filter(c => c.def).map(c => c.key);
+      const vis = all.filter(c => keys.includes(c.key));
+      return vis.length ? vis : all.filter(c => c.def);
+    }
+
+    function saveGsdColPrefs() {
+      try { localStorage.setItem(SIDAK_KEYS.GSD_COLS, JSON.stringify(gsdColVisible)); } catch (_e) { /* abaikan */ }
+    }
+
+    function closeGsdColMenu() {
+      const m = document.getElementById('gsd-col-menu');
+      if (m) m.remove();
+    }
+
+    function openGsdColMenu(ev, tab) {
+      ev.stopPropagation();
+      const same = document.getElementById('gsd-col-menu')?.dataset.tab === tab;
+      closeGsdColMenu();
+      closeGsdRowMenu();
+      if (same) return;
+      const btn = ev.currentTarget;
+      const r = btn.getBoundingClientRect();
+      const visKeys = getGsdVisibleCols(tab).map(c => c.key);
+      const m = document.createElement('div');
+      m.id = 'gsd-col-menu';
+      m.dataset.tab = tab;
+      m.className = 'gsd-menu';
+      m.innerHTML =
+        `<div class="gsd-menu-title">Pilih data yang ditampilkan</div>` +
+        GSD_COLUMNS[tab].map(c => `<label><input type="checkbox" class="accent-teal-600" data-col="${c.key}" ${visKeys.includes(c.key) ? 'checked' : ''} onchange="toggleGsdColumn('${tab}', '${c.key}', this.checked)" />${escapeHtml(c.label)}</label>`).join('') +
+        `<hr /><button type="button" onclick="setGsdColumns('${tab}', 'all')">Tampilkan semua</button><button type="button" onclick="setGsdColumns('${tab}', 'default')">Kembalikan ke bawaan</button>`;
+      document.body.appendChild(m);
+      const left = Math.max(8, Math.min(r.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8));
+      let top = r.bottom + 4;
+      if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
+      m.style.left = left + 'px';
+      m.style.top = top + 'px';
+    }
+
+    function toggleGsdColumn(tab, key, checked) {
+      const cur = getGsdVisibleCols(tab).map(c => c.key);
+      const next = checked ? Array.from(new Set([...cur, key])) : cur.filter(k => k !== key);
+      if (next.length === 0) {
+        showToast('Minimal satu data harus tetap ditampilkan.', 'error');
+        const cb = document.querySelector(`#gsd-col-menu input[data-col="${key}"]`);
+        if (cb) cb.checked = true;
+        return;
+      }
+      gsdColVisible[tab] = GSD_COLUMNS[tab].map(c => c.key).filter(k => next.includes(k));
+      saveGsdColPrefs();
+      renderGsdTab(tab);
+    }
+
+    function setGsdColumns(tab, mode) {
+      gsdColVisible[tab] = mode === 'all'
+        ? GSD_COLUMNS[tab].map(c => c.key)
+        : GSD_COLUMNS[tab].filter(c => c.def).map(c => c.key);
+      saveGsdColPrefs();
+      renderGsdTab(tab);
+      const vis = getGsdVisibleCols(tab).map(c => c.key);
+      document.querySelectorAll('#gsd-col-menu input[data-col]').forEach(cb => { cb.checked = vis.includes(cb.dataset.col); });
+    }
+
+    document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#gsd-col-menu')) closeGsdColMenu(); });
+    window.addEventListener('resize', closeGsdColMenu);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGsdColMenu(); });
+
+    // --- Render tabel generik (dipakai keempat tab) ---
+    function renderGsdTableGeneric(tab, items, opts = {}) {
+      const thead = document.getElementById(`gsd-${tab}-thead`);
+      const tbody = document.getElementById(`gsd-${tab}-tbody`);
+      const emptyEl = document.getElementById(`gsd-${tab}-empty`);
+      if (!thead || !tbody || !emptyEl) return;
+      const cols = getGsdVisibleCols(tab);
+      const selectable = Boolean(opts.selectable);
+
+      thead.innerHTML = `<tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
+        <th class="py-3.5 pl-3 pr-1 w-10"><span class="sr-only">Aksi</span></th>
+        ${selectable ? `<th class="py-3.5 px-2 w-10"><input type="checkbox" id="gsd-sahabat-check-all" onchange="toggleGsdSahabatSelectAll(this.checked)" aria-label="Pilih semua Sahabat Dakwah" class="cursor-pointer accent-teal-600" /></th>` : ''}
+        <th class="py-3.5 px-3 w-12">No</th>
+        ${cols.map(c => `<th class="py-3.5 px-3 whitespace-nowrap">${escapeHtml(c.label)}</th>`).join('')}
+      </tr>`;
+
+      if (items.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = items.map((item, idx) => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-2.5 pl-3 pr-1 align-middle">
+            <button type="button" onclick="openGsdRowMenu(event, '${tab}', '${escapeHtml(item.id)}')" aria-label="Menu aksi" aria-haspopup="menu" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer text-base">${ico('dots')}</button>
+          </td>
+          ${selectable ? `<td class="py-3.5 px-2"><input type="checkbox" ${gsdSahabatSelected.has(item.id) ? 'checked' : ''} onchange="toggleGsdSahabatSelect('${escapeHtml(item.id)}', this.checked)" aria-label="Pilih ${escapeHtml(item.nama_sahabat || '')}" class="cursor-pointer accent-teal-600" /></td>` : ''}
+          <td class="py-3.5 px-3 font-mono text-xs text-slate-500">${idx + 1}</td>
+          ${cols.map(c => `<td class="py-3.5 ${c.cls}">${c.td(item)}</td>`).join('')}
+        </tr>`).join('');
+    }
+
+    function renderGsdTab(tab) {
+      if (tab === 'sahabat') renderGsdSahabatTable();
+      else if (tab === 'mitra') renderGsdMitraTable();
+      else if (tab === 'dai') renderGsdDaiTable();
+      else if (tab === 'riwayat') renderGsdRiwayatTable();
+    }
+
+    function renderGsdDaiTable() {
+      const badgeEl = document.getElementById('badge-count-dai');
+      if (badgeEl) badgeEl.textContent = daiList.length;
+      renderGsdTableGeneric('dai', getGsdFiltered('dai'));
+    }
+
+    function renderGsdRiwayatTable() {
+      const badgeEl = document.getElementById('badge-count-riwayat');
+      if (badgeEl) badgeEl.textContent = riwayatGsdList.length;
+      renderGsdTableGeneric('riwayat', getGsdFiltered('riwayat'));
+    }
+
+    function newGsdId(prefix) {
+      return `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+    }
+
+    function buildGsdYearOptions(minYear) {
+      const nowY = new Date().getFullYear();
+      const lo = Math.min(nowY - 10, minYear || nowY);
+      let html = '';
+      for (let y = nowY + 1; y >= lo; y--) html += `<option value="${y}">${y}${y === nowY ? ' (tahun ini)' : ''}</option>`;
+      return html;
+    }
+
+    // --- Tab Dai (Kader Baru): input manual & ubah data ---
+    function openGsdDaiModal(editId = null) {
+      document.getElementById('form-gsd-dai').reset();
+      const sel = document.getElementById('dai-tahun');
+      const item = editId ? daiList.find(d => d.id === editId) : null;
+      if (editId && !item) return;
+      sel.innerHTML = buildGsdYearOptions(item ? item.tahun_alih_status : null);
+      if (item) {
+        document.getElementById('dai-edit-id').value = item.id;
+        document.getElementById('modal-dai-title').textContent = 'Edit Dai (Kader Baru)';
+        document.getElementById('dai-nama').value = item.nama_dai || '';
+        document.getElementById('dai-wa').value = item.no_wa || '';
+        document.getElementById('dai-pic').value = item.event_name || item.kader_pic || '';
+        document.getElementById('dai-alamat').value = item.alamat || '';
+        document.getElementById('dai-kb').value = item.kelompok_belajar || '';
+        if (item.tahun_alih_status) sel.value = String(item.tahun_alih_status);
+      } else {
+        document.getElementById('dai-edit-id').value = '';
+        document.getElementById('modal-dai-title').textContent = 'Tambah Dai (Kader Baru)';
+        sel.value = String(new Date().getFullYear());
+      }
+      document.getElementById('modal-gsd-dai').classList.remove('hidden');
+    }
+
+    function closeGsdDaiModal() {
+      document.getElementById('modal-gsd-dai').classList.add('hidden');
+    }
+
+    async function handleSaveDai(event) {
+      event.preventDefault();
+      const editId = document.getElementById('dai-edit-id').value;
+      const nama = document.getElementById('dai-nama').value.trim();
+      const wa = document.getElementById('dai-wa').value.trim();
+      const tahun = toYearOrNull(document.getElementById('dai-tahun').value);
+      if (!nama || !wa || !tahun) {
+        showToast('Nama Dai, No. WA, dan Tahun Alih Status wajib diisi.', 'error');
+        return;
+      }
+      const asalInput = document.getElementById('dai-pic').value.trim();
+      const existing = editId ? daiList.find(d => d.id === editId) : null;
+      const isEvent = Boolean(existing && (existing.source_type === 'event' || existing.event_name));
+      const obj = {
+        ...(existing || { asal: 'manual', source_type: 'kader', tanggal_alih: getTodayLocalIso() }),
+        id: editId || newGsdId('DAI'),
+        nama_dai: nama,
+        no_wa: wa,
+        alamat: document.getElementById('dai-alamat').value.trim(),
+        kelompok_belajar: document.getElementById('dai-kb').value.trim(),
+        tahun_alih_status: tahun,
+        kader_pic: isEvent ? (existing.kader_pic || '') : asalInput,
+        event_name: isEvent ? asalInput : ''
+      };
+      if (existing) {
+        const idx = daiList.findIndex(d => d.id === editId);
+        if (idx !== -1) daiList[idx] = obj;
+        showToast('Data Dai diperbarui.', 'success');
+      } else {
+        daiList.unshift(obj);
+        showToast('Dai baru berhasil ditambahkan.', 'success');
+      }
+      await persistAndDualSync();
+      closeGsdDaiModal();
+      refreshAllViews();
+    }
+
+    // --- Alih status Mitra Dakwah -> Dai (Kader Baru) ---
+    function openGsdConvertModal(id) {
+      const item = mitraDakwahList.find(m => m.id === id);
+      if (!item) return;
+      gsdConvertMitraId = id;
+      document.getElementById('gsd-convert-summary').textContent = item.nama_sahabat || '';
+      const sel = document.getElementById('gsd-convert-year');
+      sel.innerHTML = buildGsdYearOptions(toYearOrNull(item.tahun_mulai) || yearFromDate(item.tanggal_mulai));
+      sel.value = String(new Date().getFullYear());
+      document.getElementById('modal-gsd-convert').classList.remove('hidden');
+    }
+
+    function closeGsdConvertModal() {
+      document.getElementById('modal-gsd-convert').classList.add('hidden');
+    }
+
+    async function executeGsdConvert(event) {
+      event.preventDefault();
+      const year = toYearOrNull(document.getElementById('gsd-convert-year').value);
+      if (!year) { showToast('Pilih tahun alih status.', 'error'); return; }
+      const m = mitraDakwahList.find(x => x.id === gsdConvertMitraId);
+      if (!m) { closeGsdConvertModal(); return; }
+      const dai = {
+        id: newGsdId('DAI'),
+        asal: 'mitra',
+        dari_mitra_id: m.id,
+        source_type: m.source_type || 'kader',
+        kader_pic: m.kader_pic || '',
+        event_name: m.event_name || '',
+        nama_dai: m.nama_sahabat,
+        no_wa: m.no_wa,
+        alamat: m.alamat || '',
+        kelompok_belajar: m.kelompok_belajar || '',
+        pembina_kb: m.pembina_kb || '',
+        wa_pembina_kb: m.wa_pembina_kb || '',
+        ketua_kb: m.ketua_kb || '',
+        wa_ketua_kb: m.wa_ketua_kb || '',
+        lokasi_kb: m.lokasi_kb || '',
+        waktu_kb: m.waktu_kb || '',
+        tanggal_mulai_mitra: m.tanggal_mulai || '',
+        tahun_alih_status: year,
+        tanggal_alih: getTodayLocalIso()
+      };
+      daiList.unshift(dai);
+      mitraDakwahList = mitraDakwahList.filter(x => x.id !== m.id);
+      await deleteRecordFromSupabase(m.id);
+      gsdConvertMitraId = '';
+      await persistAndDualSync();
+      closeGsdConvertModal();
+      refreshAllViews();
+      switchGsdTab('dai');
+      showToast(`${dai.nama_dai} kini tercatat sebagai Dai (Kader Baru) tahun ${year}.`, 'success');
+    }
+
+    // --- Riwayat: Mitra Dakwah yang dihapus dianggap tidak aktif ---
+    function buildRiwayatFromMitra(m) {
+      const today = getTodayLocalIso();
+      return {
+        ...m,
+        id: newGsdId('RWY'),
+        id_asal: m.id,
+        status_asal: 'mitra',
+        tanggal_nonaktif: today,
+        tahun_nonaktif: Number(today.slice(0, 4))
+      };
+    }
+
+    function openGsdRestoreModal(id, target) {
+      const item = riwayatGsdList.find(r => r.id === id);
+      if (!item) return;
+      gsdRestoreId = id;
+      gsdRestoreTarget = target === 'sahabat' ? 'sahabat' : 'mitra';
+      document.getElementById('gsd-restore-title').textContent = gsdRestoreTarget === 'mitra' ? 'Alih Status ke Mitra Dakwah' : 'Alih Status ke Sahabat Dakwah';
+      document.getElementById('gsd-restore-summary').textContent = item.nama_sahabat || '';
+      document.getElementById('gsd-restore-date').value = gsdRestoreTarget === 'mitra'
+        ? (normalizeIsoDateOnly(item.tanggal_mulai) || getTodayLocalIso())
+        : getTodayLocalIso();
+      document.getElementById('modal-gsd-restore').classList.remove('hidden');
+    }
+
+    function closeGsdRestoreModal() {
+      document.getElementById('modal-gsd-restore').classList.add('hidden');
+    }
+
+    async function executeGsdRestore(event) {
+      event.preventDefault();
+      const tanggal = document.getElementById('gsd-restore-date').value;
+      if (!tanggal) { showToast('Tanggal mulai aktif wajib diisi.', 'error'); return; }
+      const item = riwayatGsdList.find(r => r.id === gsdRestoreId);
+      if (!item) { closeGsdRestoreModal(); return; }
+      const tahun = yearFromDate(tanggal);
+      if (gsdRestoreTarget === 'mitra') {
+        const { id: _rid, id_asal, status_asal, tanggal_nonaktif, tahun_nonaktif, ...base } = item;
+        mitraDakwahList.unshift({ ...base, id: newGsdId('MDW'), tanggal_mulai: tanggal, tahun_mulai: tahun });
+      } else {
+        sahabatDakwahList.unshift({
+          id: newGsdId('SDW'),
+          kader_pic: item.kader_pic || '',
+          nama_sahabat: item.nama_sahabat,
+          no_wa: item.no_wa,
+          alamat: item.alamat || '',
+          tahun_mulai: tahun
+        });
+      }
+      riwayatGsdList = riwayatGsdList.filter(r => r.id !== item.id);
+      await deleteRecordFromSupabase(item.id);
+      const target = gsdRestoreTarget;
+      gsdRestoreId = '';
+      await persistAndDualSync();
+      closeGsdRestoreModal();
+      refreshAllViews();
+      switchGsdTab(target);
+      showToast(`${item.nama_sahabat} dialihkan kembali menjadi ${target === 'mitra' ? 'Mitra' : 'Sahabat'} Dakwah.`, 'success');
     }
 
     // =========================================================================
