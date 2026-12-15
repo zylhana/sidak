@@ -3481,6 +3481,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
     // State Kalender Pekanan Khutbah Jumat
     let khutbahSelectedYear = new Date().getFullYear();
+
+    // Konteks tahun terpusat Dashboard (dideklarasikan di sini karena initThemeSystem merender grafik saat script dimuat)
+    const SNAPSHOT_TAHUNAN_KEY = 'sidak_pasangkayu_snapshot_tahunan_v1';
+    let dashboardYear = new Date().getFullYear();
+    let snapshotTahunan = {};
     let khutbahSelectedMonth = 'ALL';
     let selectedKhutbahWeeks = [];
     let khutbahBulkParsedRows = [];
@@ -3649,10 +3654,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     //    riwayat_program Masjid) + snapshot_tahunan (Kader, Masjid, DPC). Hanya snapshot
     //    tahun berjalan yang ditulis ulang, snapshot tahun lalu tetap beku.
     // =========================================================================
-    const SNAPSHOT_TAHUNAN_KEY = 'sidak_pasangkayu_snapshot_tahunan_v1';
-    let dashboardYear = new Date().getFullYear();
-    let snapshotTahunan = {};
-
     function yearFromDate(raw) {
       const clean = normalizeIsoDateOnly(raw);
       return clean ? Number(clean.slice(0, 4)) : null;
@@ -4140,10 +4141,20 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (sidakSupabaseClient) {
         try {
           const bundle = buildSidakUnifiedBackupPayload();
-          if (bundle.records.length > 0) {
+          const mainRecords = bundle.records.filter(r => r.tipe_data !== 'snapshot_tahunan');
+          if (mainRecords.length > 0) {
             await sidakSupabaseClient
               .from(SIDAK_SUPABASE_TABLE)
-              .upsert(bundle.records, { onConflict: 'id' });
+              .upsert(mainRecords, { onConflict: 'id' });
+          }
+          // Snapshot tahunan disinkronkan terpisah agar kegagalannya tidak menahan sinkronisasi data utama.
+          try {
+            const snapRows = bundle.records.filter(r => r.tipe_data === 'snapshot_tahunan');
+            if (snapRows.length > 0) {
+              await sidakSupabaseClient.from(SIDAK_SUPABASE_TABLE).upsert(snapRows, { onConflict: 'id' });
+            }
+          } catch (snapErr) {
+            console.warn('Sinkronisasi snapshot tahunan ditunda:', snapErr);
           }
         } catch (err) {
           console.warn('Sinkronisasi Supabase SIDAK tertunda:', err);
