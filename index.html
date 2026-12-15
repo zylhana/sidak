@@ -403,6 +403,19 @@
       background-color: #ffffff !important;
       color: #0c4a6e !important;
     }
+  
+    /* ---- Ikon garis 1 warna (mengikuti warna teks) ---- */
+    .ico { width: 1.1em; height: 1.1em; display: inline-block; vertical-align: -0.17em; flex: none; }
+    /* ---- Menu aksi baris GSD (titik 3) ---- */
+    .gsd-menu { position: fixed; z-index: 70; min-width: 13.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: .75rem; box-shadow: 0 12px 32px rgba(15,23,42,.16); padding: .35rem; }
+    .gsd-menu button { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; padding: .55rem .7rem; border-radius: .5rem; font-size: .75rem; font-weight: 700; color: #334155; cursor: pointer; }
+    .gsd-menu button:hover { background: #f1f5f9; }
+    .gsd-menu button.danger { color: #e11d48; }
+    .gsd-menu button.danger:hover { background: #fff1f2; }
+    html.dark .gsd-menu { background: #1e293b; border-color: #334155; }
+    html.dark .gsd-menu button { color: #e2e8f0; }
+    html.dark .gsd-menu button:hover { background: #334155; }
+    .gsd-kpi-hero { background: linear-gradient(115deg, #0077b6 0%, #009698 52%, #00a878 100%); }
   </style>
 </head>
 <body class="bg-[#f3f7f9] text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-950">
@@ -422,7 +435,7 @@
       title="Ganti Mode Tampilan (Terang / Gelap)"
       class="theme-toggle-btn fixed top-4 right-4 z-20 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-white border border-white/25 text-xs font-extrabold shadow-lg transition-all cursor-pointer"
     >
-      <span class="theme-toggle-icon text-sm leading-none">🌙</span>
+      <span class="theme-toggle-icon text-sm leading-none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
       <span class="theme-toggle-label">Mode Gelap</span>
     </button>
 
@@ -642,7 +655,7 @@
               aria-label="Ganti Mode Tampilan"
               class="theme-toggle-btn inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-extrabold transition-all cursor-pointer"
             >
-              <span class="theme-toggle-icon text-sm leading-none">🌙</span>
+              <span class="theme-toggle-icon text-sm leading-none"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
             </button>
 
             <!-- Tombol Keluar -->
@@ -692,11 +705,71 @@
 
             <div id="dash-year-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 text-xs font-semibold"></div>
 
-            <!-- 6 Kartu KPI Solid Warna-Warni sesuai Mockup -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- KPI UTAMA: Gerakan Sahabat Dakwah (GSD) -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-5 sm:px-6 pt-5">
+                <div class="flex items-center gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-teal-50 text-[#007c7a] flex items-center justify-center text-xl"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                  <div>
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900">KPI Gerakan Sahabat Dakwah (GSD)</h2>
+                    <p id="gsd-kpi-period" class="text-[11px] text-slate-500">Capaian tahun berjalan</p>
+                  </div>
+                </div>
+                <button type="button" onclick="navigateTo('gsd')" class="text-xs font-extrabold text-[#007c7a] hover:underline cursor-pointer">Atur Target &rarr;</button>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 p-5 sm:p-6">
+                <div class="lg:col-span-7 gsd-kpi-hero rounded-2xl p-5 sm:p-6 text-white flex flex-col justify-between gap-6">
+                  <div>
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-white/85">Jumlah Mitra Dakwah <span id="gsd-kpi-year-label"></span></p>
+                    <div class="flex items-end flex-wrap gap-x-3 gap-y-1 mt-3">
+                      <span id="gsd-kpi-mitra-num" class="text-6xl sm:text-7xl font-extrabold tabular-nums leading-none">0</span>
+                      <span id="gsd-kpi-mitra-of" class="text-sm font-semibold text-white/90 pb-1.5"></span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between text-xs font-bold mb-1.5"><span>Progres capaian target</span><span id="gsd-kpi-mitra-pct" class="tabular-nums text-sm">0%</span></div>
+                    <div class="h-3 rounded-full bg-white/25 overflow-hidden"><div id="gsd-kpi-mitra-bar" class="h-full rounded-full bg-white transition-all duration-500" style="width:0%"></div></div>
+                    <p id="gsd-kpi-mitra-note" class="text-[11px] font-semibold text-white/90 mt-2"></p>
+                  </div>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[8.5rem]">
+          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Target Mitra Dakwah</span></div>
+          <div>
+            <p id="gsd-kpi-mitra-target" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
+            <p id="gsd-kpi-mitra-target-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-teal-200 bg-teal-50 p-4 flex flex-col justify-between min-h-[8.5rem]">
+          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg><span>Selisih Mitra</span></div>
+          <div>
+            <p id="gsd-kpi-mitra-gap" class="text-3xl font-extrabold text-[#007c7a] tabular-nums mt-2 leading-none">0</p>
+            <p id="gsd-kpi-mitra-gap-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[8.5rem]">
+          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Jumlah Sahabat</span></div>
+          <div>
+            <p id="gsd-kpi-sahabat-num" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
+            <p id="gsd-kpi-sahabat-num-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between min-h-[8.5rem]">
+          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Target Sahabat</span></div>
+          <div>
+            <p id="gsd-kpi-sahabat-target" class="text-3xl font-extrabold text-slate-900 tabular-nums mt-2 leading-none">0</p>
+            <p id="gsd-kpi-sahabat-target-sub" class="text-[11px] font-semibold text-slate-500 mt-1.5"></p>
+          </div>
+        </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5 Kartu KPI Pendukung -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
 
               <!-- Card 1 (Biru): JUMLAH KADER -->
-              <div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs">
+              <div class="kpi-card kpi-card-blue rounded-2xl p-5 shadow-xs md:col-span-2 lg:col-span-2">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-sky-100">Jumlah Kader</p>
                   <p id="kpi-jumlah-kader" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -710,20 +783,8 @@
                 </div>
               </div>
 
-              <!-- Card 2 (Teal): TOTAL GSD -->
-              <div class="kpi-card kpi-card-teal rounded-2xl p-5 shadow-xs">
-                <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Total GSD</p>
-                  <p id="kpi-total-gsd" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Sahabat <strong id="kpi-gsd-sahabat" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                  <span class="kpi-pill-glass px-2.5 py-1 rounded-lg text-[11px] font-semibold">Mitra <strong id="kpi-gsd-mitra" class="font-extrabold ml-0.5 tabular-nums">0</strong></span>
-                </div>
-              </div>
-
               <!-- Card 3 (Indigo): TOTAL MASJID BINAAN -->
-              <div class="kpi-card kpi-card-indigo rounded-2xl p-5 shadow-xs">
+              <div class="kpi-card kpi-card-indigo rounded-2xl p-5 shadow-xs lg:col-span-2">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200">Total Masjid Binaan</p>
                   <p id="kpi-total-masjid" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -739,7 +800,7 @@
               </div>
 
               <!-- Card 4 (Oranye/Amber): TOTAL DPC -->
-              <div class="kpi-card kpi-card-amber rounded-2xl p-5 shadow-xs">
+              <div class="kpi-card kpi-card-amber rounded-2xl p-5 shadow-xs lg:col-span-2">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-100">Total DPC</p>
                   <p id="kpi-total-dpc" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">12</p>
@@ -753,7 +814,7 @@
               </div>
 
               <!-- Card 5 (Hijau): TOTAL KHUTBAH -->
-              <div class="kpi-card kpi-card-green rounded-2xl p-5 shadow-xs">
+              <div class="kpi-card kpi-card-green rounded-2xl p-5 shadow-xs lg:col-span-3">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">Total Khutbah</p>
                   <p id="kpi-total-khutbah" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -765,7 +826,7 @@
               </div>
 
               <!-- Card 6 (Crimson): TOTAL TAKLIM -->
-              <div class="kpi-card kpi-card-crimson rounded-2xl p-5 shadow-xs">
+              <div class="kpi-card kpi-card-crimson rounded-2xl p-5 shadow-xs lg:col-span-3">
                 <div>
                   <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-100">Total Taklim</p>
                   <p id="kpi-total-taklim" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
@@ -1130,6 +1191,29 @@
                 </button>
             </div>
 
+            <!-- Target Tahunan GSD -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
+              <div class="flex flex-col lg:flex-row lg:items-end gap-4">
+                <div class="lg:w-56 shrink-0">
+                  <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><span class="text-[#007c7a]"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Target Tahunan GSD</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Target dipakai pada KPI di Dashboard.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 flex-1 items-end">
+                  <label class="block text-[11px] font-bold text-slate-600">Tahun
+                    <select id="gsd-target-year" onchange="loadGsdTargetInputs()" class="mt-1 w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"></select>
+                  </label>
+                  <label class="block text-[11px] font-bold text-slate-600">Target Sahabat Dakwah
+                    <input type="number" min="0" step="1" id="gsd-target-sahabat" placeholder="0" class="mt-1 w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </label>
+                  <label class="block text-[11px] font-bold text-slate-600">Target Mitra Dakwah
+                    <input type="number" min="0" step="1" id="gsd-target-mitra" placeholder="0" class="mt-1 w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                  </label>
+                  <button type="button" onclick="saveGsdTarget()" class="px-4 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs cursor-pointer">Simpan Target</button>
+                </div>
+              </div>
+              <p id="gsd-target-realisasi" class="text-[11px] text-slate-500 mt-3"></p>
+            </div>
+
             <!-- Kontainer Utama GSD dengan Segmented Control Tab -->
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
               <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -1154,16 +1238,25 @@
                   </div>
                 </div>
 
+                <div id="gsd-sahabat-bulkbar" class="hidden px-4 sm:px-5 py-2.5 bg-emerald-50 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-emerald-900"><span id="gsd-sahabat-selected-count">0</span> Sahabat Dakwah dipilih</span>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearGsdSahabatSelection()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold cursor-pointer">Batal pilih</button>
+                    <button type="button" onclick="openGsdPromoteModal(null)" class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient text-white font-extrabold cursor-pointer">Naikkan ke Mitra Dakwah</button>
+                  </div>
+                </div>
+
                 <div class="overflow-x-auto">
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
-                        <th class="py-3.5 px-4 w-14">No</th>
+                        <th class="py-3.5 pl-3 pr-1 w-10"><span class="sr-only">Aksi</span></th>
+                        <th class="py-3.5 px-2 w-10"><input type="checkbox" id="gsd-sahabat-check-all" onchange="toggleGsdSahabatSelectAll(this.checked)" aria-label="Pilih semua Sahabat Dakwah" class="cursor-pointer accent-teal-600" /></th>
+                        <th class="py-3.5 px-3 w-14">No</th>
                         <th class="py-3.5 px-4">Nama Kader Pengajak / PIC</th>
                         <th class="py-3.5 px-4">Nama Sahabat Dakwah</th>
                         <th class="py-3.5 px-4 whitespace-nowrap">No. WA</th>
                         <th class="py-3.5 px-4">Alamat</th>
-                        <th class="py-3.5 px-4 text-right whitespace-nowrap">Aksi</th>
                       </tr>
                     </thead>
                     <tbody id="gsd-sahabat-tbody" class="divide-y divide-slate-100 text-sm">
@@ -1200,6 +1293,7 @@
                   <table class="w-full text-left border-collapse text-xs">
                     <thead>
                       <tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
+                        <th class="py-3.5 pl-3 pr-1 w-10"><span class="sr-only">Aksi</span></th>
                         <th class="py-3.5 px-3 w-12">No</th>
                         <th class="py-3.5 px-3 whitespace-nowrap">Nama Kader Pengajak / PIC</th>
                         <th class="py-3.5 px-3 whitespace-nowrap">Nama Sahabat Dakwah</th>
@@ -1213,7 +1307,6 @@
                         <th class="py-3.5 px-3 whitespace-nowrap">No. WA Ketua KB</th>
                         <th class="py-3.5 px-3 whitespace-nowrap">Lokasi KB</th>
                         <th class="py-3.5 px-3 whitespace-nowrap">Waktu KB</th>
-                        <th class="py-3.5 px-3 text-right whitespace-nowrap">Aksi</th>
                       </tr>
                     </thead>
                     <tbody id="gsd-mitra-tbody" class="divide-y divide-slate-100">
@@ -1256,42 +1349,42 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               <div class="kpi-card kpi-card-single kpi-card-blue rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🕌 Khutbah Jumat</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-8a8 8 0 0 1 16 0v8"/><path d="M12 5V2.5"/><path d="M2 21h20"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>Khutbah Jumat</p>
                   <p id="masjid-kpi-khutbah" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
                   <p id="masjid-kpi-khutbah-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
               <div class="kpi-card kpi-card-single kpi-card-green rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">📖 Taklim Rutin</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Taklim Rutin</p>
                   <p id="masjid-kpi-taklim" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
                   <p id="masjid-kpi-taklim-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
               <div class="kpi-card kpi-card-single kpi-card-teal rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🌱 Tarbiyah</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>Tarbiyah</p>
                   <p id="masjid-kpi-tarbiyah" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
                   <p id="masjid-kpi-tarbiyah-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
               <div class="kpi-card kpi-card-single kpi-card-amber rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🔤 Dirosa</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>Dirosa</p>
                   <p id="masjid-kpi-dirosa" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
                   <p id="masjid-kpi-dirosa-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
               <div class="kpi-card kpi-card-single kpi-card-indigo rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🎙️ Tahsin</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>Tahsin</p>
                   <p id="masjid-kpi-tahsin" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
                   <p id="masjid-kpi-tahsin-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
               </div>
               <div class="kpi-card kpi-card-single kpi-card-crimson rounded-2xl p-5 shadow-xs">
                 <div>
-                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90">🎓 TPA / Tahfidz</p>
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-white/90"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>TPA / Tahfidz</p>
                   <p id="masjid-kpi-tpa" class="text-4xl font-extrabold tracking-tight mt-1 tabular-nums">0</p>
                   <p id="masjid-kpi-tpa-pct" class="text-[11px] font-semibold text-white/80 mt-1">0% dari total masjid binaan</p>
                 </div>
@@ -1311,7 +1404,7 @@
                 <div class="space-y-0.5">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white shadow-2xs">
-                      🕌 Rekomendasi Otomatis
+                      <svg class="ico mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Rekomendasi Otomatis
                     </span>
                     <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
                       Masjid dari Jadwal Khutbah Jumat (<span id="masjid-rec-count" class="text-emerald-700 tabular-nums">0</span> Masjid)
@@ -1375,12 +1468,12 @@
               <!-- Legenda 6 Pill Warna Program -->
               <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[11px]">
                 <span class="font-bold text-slate-500">Indikator 6 Program:</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold">🕌 Khutbah Jumat</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold">📖 Taklim Rutin</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 font-bold">🌱 Tarbiyah</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">🔤 Dirosa</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold">🎙️ Tahsin</span>
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-bold">🎓 TPA/Tahfidz</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-8a8 8 0 0 1 16 0v8"/><path d="M12 5V2.5"/><path d="M2 21h20"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>Khutbah Jumat</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>Taklim Rutin</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 font-bold"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>Tarbiyah</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg>Dirosa</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>Tahsin</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-bold"><svg class="ico mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>TPA/Tahfidz</span>
               </div>
             </div>
 
@@ -2084,6 +2177,37 @@
   <!-- ======================================================================= -->
   <!-- MODAL 3: TAMBAH MASSAL GSD VIA EXCEL (.XLSX)                            -->
   <!-- ======================================================================= -->
+  <div id="modal-gsd-promote" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+      <div onclick="closeGsdPromoteModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+      <div class="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-sky-200 overflow-hidden z-10">
+        <div class="bg-sky-emerald-gradient px-6 py-4 text-white flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">Naikkan ke Mitra Dakwah</h3>
+            <p id="gsd-promote-summary" class="text-xs text-sky-50"></p>
+          </div>
+          <button type="button" onclick="closeGsdPromoteModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 cursor-pointer">&times;</button>
+        </div>
+        <form onsubmit="executeGsdPromote(event)" class="p-6 space-y-4">
+          <p class="text-xs text-slate-600">Data dipindahkan dari daftar Sahabat Dakwah ke Mitra Dakwah. Nama PIC, nama, No. WA, dan alamat dibawa otomatis.</p>
+          <div>
+            <label for="gsd-promote-date" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Mulai Menjadi Mitra <span class="text-rose-500">*</span></label>
+            <input type="date" id="gsd-promote-date" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <p class="text-[11px] text-slate-500 mt-1">Tahun dari tanggal ini menentukan capaian Mitra Dakwah pada KPI.</p>
+          </div>
+          <div>
+            <label for="gsd-promote-kb" class="block text-xs font-bold text-slate-700 mb-1">Kelompok Belajar (KB) <span class="text-slate-400 font-medium">(opsional)</span></label>
+            <input type="text" id="gsd-promote-kb" placeholder="Nama KB, dapat dilengkapi nanti" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" onclick="closeGsdPromoteModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">Batal</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs sm:text-sm font-extrabold cursor-pointer">Naikkan Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-gsd-bulk" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
     <div class="min-h-screen px-4 py-6 flex items-center justify-center">
       <div onclick="closeGsdBulkModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
@@ -2490,7 +2614,7 @@
             </div>
             <pre id="sidak-sql-code" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto leading-relaxed">CREATE TABLE IF NOT EXISTS public.sidak_data_utama (
   id TEXT PRIMARY KEY,
-  tipe_data TEXT NOT NULL CHECK (tipe_data IN ('sahabat_dakwah', 'mitra_dakwah', 'masjid_binaan', 'dpc', 'kader_master', 'khutbah_jumat', 'taklim')),
+  tipe_data TEXT NOT NULL CHECK (tipe_data IN ('sahabat_dakwah', 'mitra_dakwah', 'masjid_binaan', 'dpc', 'kader_master', 'khutbah_jumat', 'taklim', 'snapshot_tahunan', 'target_gsd')),
   payload JSONB NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -3215,6 +3339,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       KADER_MASTER: 'sidak_pasangkayu_kader_master_v1',
       KHUTBAH: 'sidak_pasangkayu_khutbah_v1',
       TAKLIM: 'sidak_pasangkayu_taklim_v1',
+      TARGET: 'sidak_pasangkayu_target_gsd_v1',
       SB_URL: 'sidak_pasangkayu_sb_url',
       SB_KEY: 'sidak_pasangkayu_sb_key',
       GH_TOKEN: 'sidak_pasangkayu_gh_token',
@@ -3254,48 +3379,53 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       'dki 3': 'Diklat Khatib dan Imam 3'
     };
 
+    const SIDAK_ICON_PATHS = {"mosque": "<path d=\"M4 21v-8a8 8 0 0 1 16 0v8\"/><path d=\"M12 5V2.5\"/><path d=\"M2 21h20\"/><path d=\"M10 21v-4a2 2 0 0 1 4 0v4\"/>", "book": "<path d=\"M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z\"/><path d=\"M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z\"/>", "sprout": "<path d=\"M7 20h10\"/><path d=\"M10 20c5.5-2.5.8-6.4 3-10\"/><path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\"/><path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\"/>", "type": "<path d=\"M4 7V5h16v2\"/><path d=\"M12 5v14\"/><path d=\"M9 19h6\"/>", "mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><path d=\"M12 19v3\"/>", "cap": "<path d=\"M22 10 12 5 2 10l10 5 10-5z\"/><path d=\"M6 12v5c3 3 9 3 12 0v-5\"/>", "moon": "<path d=\"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>", "award": "<circle cx=\"12\" cy=\"8\" r=\"6\"/><path d=\"M15.477 12.89 17 22l-5-3-5 3 1.523-9.11\"/>", "dots": "<circle cx=\"12\" cy=\"5\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"19\" r=\"1.2\"/>", "trending-up": "<path d=\"m22 7-8.5 8.5-5-5L2 17\"/><path d=\"M16 7h6v6\"/>", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "flag": "<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><path d=\"M4 22v-7\"/>", "pencil": "<path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/>", "trash": "<path d=\"M3 6h18\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>"};
+    function ico(name, extra = '') {
+      return `<svg class="ico${extra ? ' ' + extra : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIDAK_ICON_PATHS[name] || ''}</svg>`;
+    }
+
     const SIDAK_SUPABASE_TABLE = 'sidak_data_utama';
 
     const MASJID_PROGRAMS = [
       {
         key: 'khutbah_jumat',
         label: 'Khutbah Jumat',
-        icon: '🕌',
+        icon: 'mosque',
         activeClass: 'bg-sky-100 text-sky-900 border-sky-300',
         barColor: '#009688'
       },
       {
         key: 'taklim_rutin',
         label: 'Taklim Rutin',
-        icon: '📖',
+        icon: 'book',
         activeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
         barColor: '#0ea5e9'
       },
       {
         key: 'tarbiyah',
         label: 'Tarbiyah',
-        icon: '🌱',
+        icon: 'sprout',
         activeClass: 'bg-teal-100 text-teal-900 border-teal-300',
         barColor: '#6366f1'
       },
       {
         key: 'dirosa',
         label: 'Dirosa',
-        icon: '🔤',
+        icon: 'type',
         activeClass: 'bg-amber-100 text-amber-900 border-amber-300',
         barColor: '#8b5cf6'
       },
       {
         key: 'tahsin',
         label: 'Tahsin',
-        icon: '🎙️',
+        icon: 'mic',
         activeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300',
         barColor: '#10b981'
       },
       {
         key: 'tpa_tahfidz',
         label: 'TPA/Tahfidz',
-        icon: '🎓',
+        icon: 'cap',
         activeClass: 'bg-rose-100 text-rose-900 border-rose-300',
         barColor: '#f59e0b'
       }
@@ -3486,6 +3616,10 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     const SNAPSHOT_TAHUNAN_KEY = 'sidak_pasangkayu_snapshot_tahunan_v1';
     let dashboardYear = new Date().getFullYear();
     let snapshotTahunan = {};
+    let targetGsd = {};
+    let gsdSahabatSelected = new Set();
+    let gsdSahabatVisibleIds = [];
+    let gsdPromoteIds = [];
     let khutbahSelectedMonth = 'ALL';
     let selectedKhutbahWeeks = [];
     let khutbahBulkParsedRows = [];
@@ -3527,7 +3661,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
     function updateThemeToggleButtons() {
       const dark = isDarkModeActive();
       document.querySelectorAll('.theme-toggle-icon').forEach(el => {
-        el.textContent = dark ? '☀️' : '🌙';
+        el.innerHTML = ico(dark ? 'sun' : 'moon');
       });
       document.querySelectorAll('.theme-toggle-label').forEach(el => {
         el.textContent = dark ? 'Light Mode' : 'Dark Mode';
@@ -3840,6 +3974,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       try {
         stampTahunTercatat();
         localStorage.setItem(SNAPSHOT_TAHUNAN_KEY, JSON.stringify(snapshotTahunan));
+        localStorage.setItem(SIDAK_KEYS.TARGET, JSON.stringify(targetGsd));
         localStorage.setItem(SIDAK_KEYS.KADER_MASTER, JSON.stringify(kaderMasterList));
         localStorage.setItem(SIDAK_KEYS.PELATIHAN_MAP, JSON.stringify(pelatihanMasterMap));
         localStorage.setItem(SIDAK_KEYS.SAHABAT, JSON.stringify(sahabatDakwahList));
@@ -3954,6 +4089,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         khutbahJumatList = safeParseArray(rawKhutbah);
         taklimList = safeParseArray(rawTaklim);
         snapshotTahunan = safeParseObject(localStorage.getItem(SNAPSHOT_TAHUNAN_KEY));
+        targetGsd = safeParseObject(localStorage.getItem(SIDAK_KEYS.TARGET));
 
         if (rawDpc) {
           const parsedDpc = safeParseArray(rawDpc);
@@ -4064,6 +4200,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       });
 
       records.push({ id: 'SNAPSHOT-TAHUNAN', tipe_data: 'snapshot_tahunan', payload: snapshotTahunan, updated_at: nowIso });
+      records.push({ id: 'TARGET-GSD', tipe_data: 'target_gsd', payload: targetGsd, updated_at: nowIso });
 
       return {
         app: 'SIDAK — Sistem Informasi Dakwah (DPD Wahdah Islamiyah Pasangkayu)',
@@ -4106,6 +4243,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             else if (r.tipe_data === 'khutbah_jumat') nextKhutbah.push(p);
             else if (r.tipe_data === 'taklim') nextTaklim.push(p);
             else if (r.tipe_data === 'snapshot_tahunan') nextSnapshot = p;
+            else if (r.tipe_data === 'target_gsd') targetGsd = { ...targetGsd, ...p };
           });
 
           sahabatDakwahList = nextSahabat;
@@ -4141,7 +4279,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (sidakSupabaseClient) {
         try {
           const bundle = buildSidakUnifiedBackupPayload();
-          const mainRecords = bundle.records.filter(r => r.tipe_data !== 'snapshot_tahunan');
+          const mainRecords = bundle.records.filter(r => r.tipe_data !== 'snapshot_tahunan' && r.tipe_data !== 'target_gsd');
           if (mainRecords.length > 0) {
             await sidakSupabaseClient
               .from(SIDAK_SUPABASE_TABLE)
@@ -4149,7 +4287,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           }
           // Snapshot tahunan disinkronkan terpisah agar kegagalannya tidak menahan sinkronisasi data utama.
           try {
-            const snapRows = bundle.records.filter(r => r.tipe_data === 'snapshot_tahunan');
+            const snapRows = bundle.records.filter(r => r.tipe_data === 'snapshot_tahunan' || r.tipe_data === 'target_gsd');
             if (snapRows.length > 0) {
               await sidakSupabaseClient.from(SIDAK_SUPABASE_TABLE).upsert(snapRows, { onConflict: 'id' });
             }
@@ -4287,6 +4425,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         if (nextKader.length) kaderMasterList = nextKader;
         if (nextKhutbah.length) khutbahJumatList = nextKhutbah;
         if (nextTaklim.length) taklimList = nextTaklim;
+        const ghTarget = records.find(r => r && r.tipe_data === 'target_gsd');
+        if (ghTarget && ghTarget.payload) targetGsd = { ...targetGsd, ...ghTarget.payload };
 
         saveAllDataToLocal();
         refreshAllViews();
@@ -4463,6 +4603,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         () => { if (currentPage === 'dashboard') renderDashboardCharts(); },
         () => renderMasterKaderTable(),
         () => renderGsdSahabatTable(),
+        () => renderGsdTargetCard(),
         () => initGsdMitraYearFilterOptions(),
         () => renderGsdMitraTable(),
         () => populateMasjidDpcFilterOptions(),
@@ -4578,9 +4719,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       setElText('kpi-jumlah-kader', dash(s => s.kader.total.toLocaleString('id-ID')));
       ['tanfidz', 'takwin2', 'takwin1', 'tarif2', 'tarif1'].forEach(k => setElText('kpi-kader-' + k, dash(s => s.kader.marhalah[k])));
 
-      setElText('kpi-total-gsd', (ys.sahabat.length + ys.mitra.length).toLocaleString('id-ID'));
-      setElText('kpi-gsd-sahabat', `${ys.sahabat.length} · baru ${ys.sahabatBaru}`);
-      setElText('kpi-gsd-mitra', `${ys.mitra.length} · baru ${ys.mitraBaru}`);
+      updateGsdKpi(ys);
 
       setElText('kpi-total-masjid', dash(s => s.masjid.total.toLocaleString('id-ID')));
       MASJID_PROGRAMS.forEach(prog => {
@@ -5870,6 +6009,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       if (!tbody || !emptyEl) return;
 
       const q = (document.getElementById('search-gsd-sahabat')?.value || '').trim().toLowerCase();
+      const validIds = new Set(sahabatDakwahList.map(s => s.id));
+      gsdSahabatSelected.forEach(id => { if (!validIds.has(id)) gsdSahabatSelected.delete(id); });
       const filtered = sahabatDakwahList.filter(item =>
         !q ||
         item.kader_pic.toLowerCase().includes(q) ||
@@ -5878,16 +6019,22 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         (item.alamat || '').toLowerCase().includes(q)
       );
 
+      gsdSahabatVisibleIds = filtered.map(s => s.id);
       if (filtered.length === 0) {
         tbody.innerHTML = '';
         emptyEl.classList.remove('hidden');
+        updateGsdSahabatBulkBar();
         return;
       }
 
       emptyEl.classList.add('hidden');
       tbody.innerHTML = filtered.map((item, idx) => `
         <tr class="hover:bg-slate-50/80 transition-colors">
-          <td class="py-3.5 px-4 font-mono text-xs text-slate-500">${idx + 1}</td>
+          <td class="py-2.5 pl-3 pr-1 align-middle">
+            <button type="button" onclick="openGsdRowMenu(event, 'sahabat', '${escapeHtml(item.id)}')" aria-label="Menu aksi" aria-haspopup="menu" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer text-base">${ico('dots')}</button>
+          </td>
+          <td class="py-3.5 px-2"><input type="checkbox" ${gsdSahabatSelected.has(item.id) ? 'checked' : ''} onchange="toggleGsdSahabatSelect('${escapeHtml(item.id)}', this.checked)" aria-label="Pilih ${escapeHtml(item.nama_sahabat)}" class="cursor-pointer accent-teal-600" /></td>
+          <td class="py-3.5 px-3 font-mono text-xs text-slate-500">${idx + 1}</td>
           <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(item.kader_pic)}</td>
           <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(item.nama_sahabat)}</td>
           <td class="py-3.5 px-4 whitespace-nowrap">
@@ -5896,14 +6043,9 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             </a>
           </td>
           <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(item.alamat || '-')}</td>
-          <td class="py-3.5 px-4 text-right whitespace-nowrap">
-            <div class="inline-flex items-center gap-2.5 text-xs font-bold">
-              <button type="button" onclick="openGsdSahabatModal('${escapeHtml(item.id)}')" class="text-[#007c7a] hover:underline cursor-pointer">Ubah</button>
-              <button type="button" onclick="confirmDeleteGsdItem('sahabat', '${escapeHtml(item.id)}')" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
-            </div>
-          </td>
         </tr>
       `).join('');
+      updateGsdSahabatBulkBar();
     }
 
     function openGsdSahabatModal(editId = null) {
@@ -6027,11 +6169,14 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       tbody.innerHTML = filtered.map((item, idx) => {
         const isEvent = item.source_type === 'event' || Boolean(item.event_name);
         const picOrEventHtml = isEvent
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">🎯 Event: ${escapeHtml(item.event_name || item.kader_pic || '-')}</span>`
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">${ico('target', 'mr-1')}Event: ${escapeHtml(item.event_name || item.kader_pic || '-')}</span>`
           : `<span class="font-bold text-slate-900">${escapeHtml(item.kader_pic || '-')}</span>`;
 
         return `
         <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-2.5 pl-3 pr-1 align-middle">
+            <button type="button" onclick="openGsdRowMenu(event, 'mitra', '${escapeHtml(item.id)}')" aria-label="Menu aksi" aria-haspopup="menu" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer text-base">${ico('dots')}</button>
+          </td>
           <td class="py-3.5 px-3 font-mono text-slate-500">${idx + 1}</td>
           <td class="py-3.5 px-3 whitespace-nowrap">${picOrEventHtml}</td>
           <td class="py-3.5 px-3 font-medium text-slate-800 whitespace-nowrap">${escapeHtml(item.nama_sahabat)}</td>
@@ -6045,12 +6190,6 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <td class="py-3.5 px-3 font-mono text-slate-600 whitespace-nowrap">${escapeHtml(item.wa_ketua_kb || '-')}</td>
           <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.lokasi_kb || '-')}</td>
           <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.waktu_kb || '-')}</td>
-          <td class="py-3.5 px-3 text-right whitespace-nowrap">
-            <div class="inline-flex items-center gap-2 font-bold">
-              <button type="button" onclick="openGsdMitraModal('${escapeHtml(item.id)}')" class="text-[#007c7a] hover:underline cursor-pointer">Ubah</button>
-              <button type="button" onclick="confirmDeleteGsdItem('mitra', '${escapeHtml(item.id)}')" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
-            </div>
-          </td>
         </tr>
       `;
       }).join('');
@@ -6186,6 +6325,207 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       await persistAndDualSync();
       closeGsdMitraModal();
       refreshAllViews();
+    }
+
+
+    // --- Menu aksi baris (titik 3) ---
+    function closeGsdRowMenu() {
+      const m = document.getElementById('gsd-row-menu');
+      if (m) m.remove();
+    }
+
+    function openGsdRowMenu(ev, tab, id) {
+      ev.stopPropagation();
+      closeGsdRowMenu();
+      const r = ev.currentTarget.getBoundingClientRect();
+      const safeId = escapeHtml(id);
+      const items = [];
+      if (tab === 'sahabat') {
+        items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); openGsdPromoteModal('${safeId}')">${ico('trending-up')}Naikkan ke Mitra Dakwah</button>`);
+      }
+      items.push(`<button type="button" role="menuitem" onclick="closeGsdRowMenu(); ${tab === 'mitra' ? 'openGsdMitraModal' : 'openGsdSahabatModal'}('${safeId}')">${ico('pencil')}Ubah data</button>`);
+      items.push(`<button type="button" role="menuitem" class="danger" onclick="closeGsdRowMenu(); confirmDeleteGsdItem('${tab}', '${safeId}')">${ico('trash')}Hapus data</button>`);
+      const m = document.createElement('div');
+      m.id = 'gsd-row-menu';
+      m.className = 'gsd-menu';
+      m.setAttribute('role', 'menu');
+      m.innerHTML = items.join('');
+      document.body.appendChild(m);
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8));
+      let top = r.bottom + 4;
+      if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
+      m.style.left = left + 'px';
+      m.style.top = top + 'px';
+    }
+    document.addEventListener('click', closeGsdRowMenu);
+    window.addEventListener('scroll', closeGsdRowMenu, true);
+    window.addEventListener('resize', closeGsdRowMenu);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGsdRowMenu(); });
+
+    // --- Pilih banyak Sahabat Dakwah (untuk naik status massal) ---
+    function updateGsdSahabatBulkBar() {
+      const bar = document.getElementById('gsd-sahabat-bulkbar');
+      const cnt = document.getElementById('gsd-sahabat-selected-count');
+      const all = document.getElementById('gsd-sahabat-check-all');
+      const n = gsdSahabatSelected.size;
+      if (cnt) cnt.textContent = n;
+      if (bar) bar.classList.toggle('hidden', n === 0);
+      if (all) {
+        const vis = gsdSahabatVisibleIds;
+        const selVis = vis.filter(id => gsdSahabatSelected.has(id)).length;
+        all.checked = vis.length > 0 && selVis === vis.length;
+        all.indeterminate = selVis > 0 && selVis < vis.length;
+      }
+    }
+
+    function toggleGsdSahabatSelect(id, checked) {
+      if (checked) gsdSahabatSelected.add(id); else gsdSahabatSelected.delete(id);
+      updateGsdSahabatBulkBar();
+    }
+
+    function toggleGsdSahabatSelectAll(checked) {
+      gsdSahabatVisibleIds.forEach(id => { if (checked) gsdSahabatSelected.add(id); else gsdSahabatSelected.delete(id); });
+      renderGsdSahabatTable();
+    }
+
+    function clearGsdSahabatSelection() {
+      gsdSahabatSelected.clear();
+      renderGsdSahabatTable();
+    }
+
+    // --- Naik status: Sahabat Dakwah -> Mitra Dakwah (individu & massal) ---
+    function openGsdPromoteModal(singleId) {
+      const ids = (singleId ? [singleId] : Array.from(gsdSahabatSelected)).filter(id => sahabatDakwahList.some(s => s.id === id));
+      if (ids.length === 0) { showToast('Pilih minimal satu Sahabat Dakwah.', 'error'); return; }
+      gsdPromoteIds = ids;
+      const first = sahabatDakwahList.find(s => s.id === ids[0]);
+      document.getElementById('gsd-promote-summary').textContent = ids.length === 1 ? first.nama_sahabat : `${ids.length} Sahabat Dakwah terpilih`;
+      document.getElementById('gsd-promote-date').value = getTodayLocalIso();
+      document.getElementById('gsd-promote-kb').value = '';
+      document.getElementById('modal-gsd-promote').classList.remove('hidden');
+    }
+
+    function closeGsdPromoteModal() {
+      document.getElementById('modal-gsd-promote').classList.add('hidden');
+    }
+
+    async function executeGsdPromote(event) {
+      event.preventDefault();
+      const tanggal = document.getElementById('gsd-promote-date').value;
+      const kb = document.getElementById('gsd-promote-kb').value.trim();
+      if (!tanggal) { showToast('Tanggal mulai wajib diisi.', 'error'); return; }
+      const idSet = new Set(gsdPromoteIds);
+      const moved = sahabatDakwahList.filter(s => idSet.has(s.id));
+      if (moved.length === 0) { closeGsdPromoteModal(); return; }
+      const stamp = Date.now().toString(36).toUpperCase();
+      const newMitra = moved.map((s, i) => ({
+        id: `MDW-${stamp}-${i}`,
+        source_type: 'kader',
+        kader_pic: s.kader_pic,
+        event_name: '',
+        nama_sahabat: s.nama_sahabat,
+        no_wa: s.no_wa,
+        tanggal_mulai: tanggal,
+        alamat: s.alamat || '',
+        kelompok_belajar: kb,
+        pembina_kb: '', wa_pembina_kb: '', ketua_kb: '', wa_ketua_kb: '', lokasi_kb: '', waktu_kb: '',
+        dari_sahabat_id: s.id,
+        tahun_sahabat_mulai: s.tahun_mulai || null
+      }));
+      sahabatDakwahList = sahabatDakwahList.filter(s => !idSet.has(s.id));
+      mitraDakwahList = [...newMitra, ...mitraDakwahList];
+      for (const s of moved) await deleteRecordFromSupabase(s.id);
+      gsdSahabatSelected.clear();
+      gsdPromoteIds = [];
+      await persistAndDualSync();
+      closeGsdPromoteModal();
+      refreshAllViews();
+      switchGsdTab('mitra');
+      showToast(`${moved.length} Sahabat Dakwah berhasil dinaikkan menjadi Mitra Dakwah.`, 'success');
+    }
+
+    // --- Target tahunan GSD ---
+    function getGsdTarget(year) {
+      const t = targetGsd[String(year)];
+      if (!t) return null;
+      return { sahabat: Number(t.sahabat) || 0, mitra: Number(t.mitra) || 0 };
+    }
+
+    function renderGsdTargetCard() {
+      const sel = document.getElementById('gsd-target-year');
+      if (!sel) return;
+      const nowY = new Date().getFullYear();
+      const years = new Set([nowY - 1, nowY, nowY + 1, nowY + 2, dashboardYear]);
+      Object.keys(targetGsd).forEach(y => { if (toYearOrNull(y)) years.add(Number(y)); });
+      const prev = sel.value || String(dashboardYear);
+      sel.innerHTML = Array.from(years).sort((a, b) => b - a).map(y => `<option value="${y}">${y}${y === nowY ? ' (berjalan)' : ''}</option>`).join('');
+      sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : String(dashboardYear);
+      loadGsdTargetInputs();
+    }
+
+    function loadGsdTargetInputs() {
+      const y = Number(document.getElementById('gsd-target-year')?.value) || dashboardYear;
+      const t = getGsdTarget(y);
+      const s = document.getElementById('gsd-target-sahabat');
+      const m = document.getElementById('gsd-target-mitra');
+      if (s) s.value = t ? t.sahabat : '';
+      if (m) m.value = t ? t.mitra : '';
+      const info = document.getElementById('gsd-target-realisasi');
+      if (info) {
+        const ys = getDashboardYearStats(y);
+        info.textContent = `Realisasi tahun ${y}: ${ys.sahabatBaru} Sahabat Dakwah dan ${ys.mitraBaru} Mitra Dakwah (dihitung dari tahun mulai).` + (t ? '' : ' Target tahun ini belum diatur.');
+      }
+    }
+
+    async function saveGsdTarget() {
+      const y = Number(document.getElementById('gsd-target-year')?.value);
+      const sahabat = parseInt(document.getElementById('gsd-target-sahabat').value, 10);
+      const mitra = parseInt(document.getElementById('gsd-target-mitra').value, 10);
+      if (!y || isNaN(sahabat) || isNaN(mitra) || sahabat < 0 || mitra < 0) {
+        showToast('Isi Target Sahabat Dakwah dan Target Mitra Dakwah dengan angka 0 atau lebih.', 'error');
+        return;
+      }
+      targetGsd[String(y)] = { sahabat, mitra };
+      await persistAndDualSync();
+      refreshAllViews();
+      showToast(`Target GSD tahun ${y} disimpan.`, 'success');
+    }
+
+    // --- KPI GSD pada Dashboard ---
+    function updateGsdKpi(ys) {
+      const y = ys.year;
+      const tg = getGsdTarget(y);
+      const mitra = ys.mitraBaru;
+      const sahabat = ys.sahabatBaru;
+      const tM = tg ? tg.mitra : 0;
+      const tS = tg ? tg.sahabat : 0;
+      const fmt = n => Number(n).toLocaleString('id-ID');
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+      set('gsd-kpi-period', `Capaian tahun ${y}${ys.isNow ? ' (berjalan)' : ''}, dihitung dari tahun mulai`);
+      set('gsd-kpi-year-label', `Tahun ${y}`);
+      set('gsd-kpi-mitra-num', fmt(mitra));
+      set('gsd-kpi-mitra-of', tM > 0 ? `dari target ${fmt(tM)} Mitra Dakwah` : 'target belum diatur');
+
+      const pct = tM > 0 ? Math.round((mitra / tM) * 100) : 0;
+      set('gsd-kpi-mitra-pct', tM > 0 ? `${pct}%` : '–');
+      const bar = document.getElementById('gsd-kpi-mitra-bar');
+      if (bar) bar.style.width = Math.min(100, pct) + '%';
+
+      const gap = tM > 0 ? Math.max(0, tM - mitra) : null;
+      set('gsd-kpi-mitra-note', tM <= 0
+        ? `Target Mitra Dakwah tahun ${y} belum diatur. Isi pada laman GSD.`
+        : gap > 0 ? `Perlu ${fmt(gap)} Mitra Dakwah lagi untuk mencapai target tahun ${y}.`
+        : `Target tahun ${y} tercapai${mitra > tM ? `, melampaui ${fmt(mitra - tM)}` : ''}.`);
+
+      set('gsd-kpi-mitra-target', tM > 0 ? fmt(tM) : '–');
+      set('gsd-kpi-mitra-target-sub', tM > 0 ? `Mitra Dakwah tahun ${y}` : 'Belum diatur');
+      set('gsd-kpi-mitra-gap', gap === null ? '–' : fmt(gap));
+      set('gsd-kpi-mitra-gap-sub', gap === null ? 'Atur target di laman GSD' : gap > 0 ? 'Mitra lagi untuk capai target' : 'Target tercapai');
+      set('gsd-kpi-sahabat-num', fmt(sahabat));
+      set('gsd-kpi-sahabat-num-sub', tS > 0 ? `${Math.round((sahabat / tS) * 100)}% dari target` : 'Sahabat Dakwah tahun ini');
+      set('gsd-kpi-sahabat-target', tS > 0 ? fmt(tS) : '–');
+      set('gsd-kpi-sahabat-target-sub', tS > 0 ? `Sahabat Dakwah tahun ${y}` : 'Belum diatur');
     }
 
     function confirmDeleteGsdItem(tab, id) {
@@ -6366,8 +6706,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           masterBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Event GSD</span>`;
         } else if (picValue.trim()) {
           masterBadge = r.isInMaster
-            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">✓ Master</span>`
-            : `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold" title="Nama pengajak belum terdaftar di laman Master (tetap bisa diimpor)">⚠ Belum di Master</span>`;
+            ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">${ico('check', 'mr-0.5')}Master</span>`
+            : `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold" title="Nama pengajak belum terdaftar di laman Master (tetap bisa diimpor)">${ico('alert', 'mr-0.5')}Belum di Master</span>`;
         }
 
         const waBadge = r.wa_from_pic
@@ -6627,7 +6967,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       return MASJID_PROGRAMS.map(p => {
         const active = Boolean(programsObj?.[p.key]);
         if (active) {
-          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${p.activeClass}">${p.icon} ${escapeHtml(p.label)}</span>`;
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${p.activeClass}">${ico(p.icon, 'mr-1')}${escapeHtml(p.label)}</span>`;
         }
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-50 text-slate-400 border border-slate-200">${escapeHtml(p.label)}</span>`;
       }).join(' ');
@@ -6948,7 +7288,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                 ${escapeHtml(rec.wilayah_dpc)}
               </span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200 tabular-nums">
-                🕌 ${rec.count}x Jadwal Khutbah
+                ${ico('mosque', 'mr-1')}${rec.count}x Jadwal Khutbah
               </span>
             </div>
 
@@ -7141,7 +7481,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
             isOn ? 'bg-gradient-to-r from-sky-50 to-emerald-50 border-emerald-400 shadow-2xs' : 'bg-white border-slate-200 hover:bg-slate-50'
           }">
             <div class="flex items-center gap-2.5">
-              <span class="text-lg">${p.icon}</span>
+              <span class="text-lg ${isOn ? 'text-[#007c7a]' : 'text-slate-400'}">${ico(p.icon)}</span>
               <div>
                 <span class="text-xs sm:text-sm font-extrabold text-slate-900 block">${escapeHtml(p.label)}</span>
                 <span class="text-[11px] font-semibold ${isOn ? 'text-emerald-700' : 'text-slate-400'}">
@@ -7359,7 +7699,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-extrabold shrink-0 ${
             item.done ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-white'
           }">
-            ${item.done ? '✓' : '•'}
+            ${item.done ? ico('check') : '•'}
           </span>
           <div class="min-w-0">
             <span class="font-extrabold block leading-none truncate">${escapeHtml(item.label)}</span>
@@ -7547,7 +7887,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
         const readyMandiriBanner = (nextReq && nextReq.ok)
           ? `<div class="px-3 py-2 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] font-extrabold">
-              🎉 Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi seluruh syarat dan siap naik status ke ${escapeHtml(nextStatus)}!
+              ${ico('check-circle', 'mr-1')}Rekomendasi: "${escapeHtml(dpc.nama_dpc)}" telah memenuhi seluruh syarat dan siap naik status ke ${escapeHtml(nextStatus)}!
              </div>`
           : '';
 
@@ -7581,8 +7921,8 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-sky-200/70">
             <span class="text-[10px] font-semibold ${nextReq.ok ? 'text-emerald-700' : 'text-amber-700'}">
               ${nextReq.ok
-                ? `✓ Seluruh syarat terpenuhi (${nextReq.done}/${nextReq.total}).`
-                : `⚠ Terpenuhi ${nextReq.done}/${nextReq.total} syarat untuk naik ke ${escapeHtml(nextStatus)}.`}
+                ? `${ico('check', 'mr-1')}Seluruh syarat terpenuhi (${nextReq.done}/${nextReq.total}).`
+                : `${ico('alert', 'mr-1')}Terpenuhi ${nextReq.done}/${nextReq.total} syarat untuk naik ke ${escapeHtml(nextStatus)}.`}
             </span>
             <button
               type="button"
@@ -7620,7 +7960,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   <h3 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">${escapeHtml(dpc.nama_dpc)}</h3>
                   ${statusBadge}
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 tabular-nums">
-                    🕌 ${evalData.autoMetrics.totalMasjid} Masjid
+                    ${ico('mosque', 'mr-1')}${evalData.autoMetrics.totalMasjid} Masjid
                   </span>
                 </div>
 
@@ -7645,7 +7985,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
                   >
                     Simpan
                   </button>
-                  ${hasKetua ? `<span class="text-[10px] font-extrabold text-emerald-700">✓</span>` : ''}
+                  ${hasKetua ? `<span class="text-[10px] font-extrabold text-emerald-700">${ico('check')}</span>` : ''}
                 </div>
 
                 <!-- Mini-Bar 6 Program Masjid DPC -->
@@ -8118,7 +8458,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         const isRegisteredBinaan = existingMasjidNames.has(String(item.nama_masjid || '').trim().toLowerCase());
         const recTag = !isRegisteredBinaan
           ? `<button type="button" onclick="navigateTo('masjid')" title="Klik untuk melihat rekomendasi di laman Masjid Binaan" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 mt-1 ml-1 cursor-pointer">
-              💡 Rekomendasi Binaan
+              ${ico('lightbulb', 'mr-1')}Rekomendasi Binaan
              </button>`
           : '';
 
@@ -8199,12 +8539,12 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
         document.getElementById('khutbah-gmaps').value = matched.gmaps || '';
         if (hintEl) {
           hintEl.className = 'text-[11px] font-bold text-emerald-700 mt-1';
-          hintEl.textContent = `✓ Terdaftar pada Masjid Binaan (${matched.wilayah_dpc}). Alamat & GMaps terisi otomatis.`;
+          hintEl.textContent = `Terdaftar pada Masjid Binaan (${matched.wilayah_dpc}). Alamat & GMaps terisi otomatis.`;
         }
       } else if (namaVal) {
         if (hintEl) {
           hintEl.className = 'text-[11px] font-bold text-sky-700 mt-1';
-          hintEl.textContent = '💡 Masjid belum masuk Masjid Binaan — akan muncul sebagai rekomendasi pada laman Masjid Binaan.';
+          hintEl.textContent = 'Masjid belum masuk Masjid Binaan — akan muncul sebagai rekomendasi pada laman Masjid Binaan.';
         }
       } else if (hintEl) {
         hintEl.className = 'text-[11px] text-slate-500 mt-1';
@@ -8781,11 +9121,11 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
 
         let qualBadgeHtml = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Tidak Berkualifikasi</span>`;
         if (qInfo.code === 'DKI 3') {
-          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">🏅 Berkualifikasi DKI 3</span>`;
+          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">${ico('award', 'mr-1')}Berkualifikasi DKI 3</span>`;
         } else if (qInfo.code === 'DKI 2') {
-          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300">🎖️ Berkualifikasi DKI 2</span>`;
+          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-300">${ico('award', 'mr-1')}Berkualifikasi DKI 2</span>`;
         } else if (qInfo.code === 'DKI 1') {
-          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-900 border border-teal-300">📜 Berkualifikasi DKI 1</span>`;
+          qualBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-900 border border-teal-300">${ico('award', 'mr-1')}Berkualifikasi DKI 1</span>`;
         }
 
         const qualSourceNote = qInfo.matchedTraining
@@ -10358,7 +10698,7 @@ CREATE POLICY "Akses SIDAK Pasangkayu" ON public.sidak_data_utama
       );
       if (matched) {
         hintEl.className = 'text-[11px] text-emerald-700 font-semibold mt-1';
-        hintEl.textContent = `✓ Terdaftar di Master (${matched.id_kader || '-'} • ${matched.dpc || matched.dpd || '-'}).`;
+        hintEl.textContent = `Terdaftar di Master (${matched.id_kader || '-'} • ${matched.dpc || matched.dpd || '-'}).`;
       } else {
         hintEl.className = 'text-[11px] text-slate-500 mt-1';
         hintEl.textContent = 'Nama di luar Master — akan disimpan sesuai yang Anda tulis.';
