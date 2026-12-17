@@ -8715,6 +8715,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="evalPickRppka()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-extrabold cursor-pointer">Ganti RPPKA</button>
+            <button type="button" onclick="evalConfirmDeleteRppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer">Hapus RPPKA</button>
             <button type="button" onclick="evalDownloadLppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold cursor-pointer">Unduh LPPKA</button>
             <button type="button" onclick="evalPrintLppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs cursor-pointer">Cetak LPPKA</button>
           </div>
@@ -8739,8 +8740,9 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const { rows, total } = evalLppkaRows(evalYear, dept);
       const th = 'py-3 px-3 whitespace-nowrap';
       const body = rows.map(r => {
-        if (r.type === 'prog') return `<tr class="bg-slate-50"><td class="py-2 px-3 font-mono font-bold text-slate-600">${escapeHtml(r.no)}</td><td colspan="12" class="py-2 px-3 font-extrabold text-slate-800">${escapeHtml(r.nama)}</td></tr>`;
+        if (r.type === 'prog') return `<tr class="bg-slate-50"><td class="print:hidden"></td><td class="py-2 px-3 font-mono font-bold text-slate-600">${escapeHtml(r.no)}</td><td colspan="12" class="py-2 px-3 font-extrabold text-slate-800">${escapeHtml(r.nama)}</td></tr>`;
         return `<tr class="hover:bg-slate-50/80 border-t border-slate-100 align-top">
+          <td class="py-2 px-2 text-center print:hidden"><button type="button" onclick="evalToggleKegMenu(event, '${dept}', '${escapeHtml(r.kode)}')" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-base cursor-pointer" aria-label="Aksi ${escapeHtml(r.kode)}" aria-haspopup="menu" title="Aksi">&#9776;</button></td>
           <td class="py-2.5 px-3 font-mono text-slate-500">${escapeHtml(r.no)}</td>
           <td class="py-2.5 px-3 font-bold text-slate-900 min-w-[14rem]"><span class="block font-mono text-[10px] text-slate-400">${escapeHtml(r.kode)}</span>${escapeHtml(r.kegiatan)}</td>
           <td class="py-2.5 px-3 text-slate-700 min-w-[10rem]">${escapeHtml(r.output || '-')}</td>
@@ -8760,14 +8762,14 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
         <thead>
           <tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
-            <th rowspan="2" class="${th}">No</th><th rowspan="2" class="${th}">Kegiatan</th><th rowspan="2" class="${th}">Output</th><th rowspan="2" class="${th}">Outcome</th>
+            <th rowspan="2" class="${th} text-center print:hidden">Aksi</th><th rowspan="2" class="${th}">No</th><th rowspan="2" class="${th}">Kegiatan</th><th rowspan="2" class="${th}">Output</th><th rowspan="2" class="${th}">Outcome</th>
             <th colspan="2" class="${th} text-center">Indikator</th><th rowspan="2" class="${th}">Tempat</th><th rowspan="2" class="${th}">Waktu</th>
             <th colspan="2" class="${th} text-center">Penerimaan (Rp)</th><th colspan="2" class="${th} text-center">Belanja (Rp)</th><th rowspan="2" class="${th}">Keterangan</th><th rowspan="2" class="${th}">Evaluasi</th>
           </tr>
           <tr class="bg-table-header-gradient text-[10px] font-bold uppercase tracking-wider"><th class="${th}">Target</th><th class="${th}">Realisasi</th><th class="${th} text-right">Target</th><th class="${th} text-right">Realisasi</th><th class="${th} text-right">Perencanaan</th><th class="${th} text-right">Realisasi</th></tr>
         </thead>
         <tbody>${body}
-          <tr class="border-t-2 border-slate-300 bg-slate-50 font-extrabold"><td colspan="8" class="py-3 px-3 text-right">JUMLAH</td>
+          <tr class="border-t-2 border-slate-300 bg-slate-50 font-extrabold"><td class="print:hidden"></td><td colspan="8" class="py-3 px-3 text-right">JUMLAH</td>
             <td class="py-3 px-3 text-right tabular-nums">${evalNum(total.pen_t)}</td><td class="py-3 px-3 text-right tabular-nums">${evalNum(total.pen_r)}</td>
             <td class="py-3 px-3 text-right tabular-nums">${evalNum(total.bel_p)}</td><td class="py-3 px-3 text-right tabular-nums">${evalNum(total.bel_r)}</td><td colspan="2"></td></tr>
         </tbody></table></div>`;
@@ -9214,6 +9216,152 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           showToast('Isian evaluasi dihapus.', 'success');
         }
       });
+    }
+
+    // ---------- Hapus RPPKA & menu aksi kegiatan ----------
+    function evalDoubleConfirm(title, first, second, run) {
+      openConfirmModal({ title, message: first, confirmText: 'Lanjutkan', onConfirm: () => {
+        openConfirmModal({ title: 'Verifikasi kedua', message: second, confirmText: 'Ya, Hapus Permanen', onConfirm: run });
+      } });
+    }
+
+    async function evalRemoveDoc(doc) {
+      evalRppkaList = evalRppkaList.filter(r => r.id !== doc.id);
+      await deleteRecordFromSupabase(doc.id);
+    }
+
+    function evalConfirmDeleteRppka(dept) {
+      const doc = evalDoc(evalYear, dept);
+      if (!isSidakAdmin() || !doc) return;
+      evalDoubleConfirm('Hapus RPPKA',
+        `Hapus RPPKA ${doc.tahun} departemen ${evalGetDept(dept).pendek} (${doc.kegiatan.length} kegiatan)? LPPKA-nya ikut hilang.`,
+        'RPPKA akan dihapus permanen. Isian evaluasi tetap tersimpan dan terhubung lagi bila RPPKA dengan kode kegiatan yang sama diunggah ulang.',
+        async () => {
+          await evalRemoveDoc(doc);
+          await persistAndDualSync();
+          renderEvaluasiAll();
+          showToast('RPPKA dihapus.', 'success');
+        });
+    }
+
+    function evalConfirmDeleteKeg(dept, kode) {
+      const k = evalFindKeg(evalYear, dept, kode);
+      if (!isSidakAdmin() || !k) return;
+      const year = evalYear;
+      const n = evalIsianFor(year, dept, kode).length;
+      evalDoubleConfirm('Hapus Kegiatan',
+        `Hapus kegiatan ${kode} · ${k.kegiatan} dari RPPKA dan LPPKA ${year}?`,
+        `Kegiatan akan dihapus permanen.${n ? ` ${n} isian evaluasinya tetap tersimpan, tetapi tidak lagi terhubung ke kegiatan.` : ''}`,
+        async () => {
+          const doc = evalDoc(year, dept);
+          if (!doc) return;
+          doc.kegiatan = doc.kegiatan.filter(x => x.kode !== kode);
+          if (!doc.kegiatan.length) await evalRemoveDoc(doc);
+          await persistAndDualSync();
+          renderEvaluasiAll();
+          showToast('Kegiatan dihapus.', 'success');
+        });
+    }
+
+    function evalCloseKegMenu() {
+      const m = document.getElementById('eval-keg-menu');
+      if (m) m.remove();
+    }
+
+    function evalToggleKegMenu(ev, dept, kode) {
+      ev.stopPropagation();
+      const old = document.getElementById('eval-keg-menu');
+      const same = old && old.dataset.kode === kode;
+      evalCloseKegMenu();
+      if (same) return;
+      const m = document.createElement('div');
+      m.id = 'eval-keg-menu';
+      m.dataset.kode = kode;
+      m.setAttribute('role', 'menu');
+      m.className = 'fixed z-[60] w-36 py-1 bg-white rounded-xl border border-slate-200 shadow-lg print:hidden';
+      [['Detail', () => evalOpenKegDetail(dept, kode), 'text-slate-700'],
+       ['Edit', () => evalOpenKegEdit(dept, kode), 'text-slate-700'],
+       ['Hapus', () => evalConfirmDeleteKeg(dept, kode), 'text-rose-700']].forEach(([label, fn, color]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.setAttribute('role', 'menuitem');
+        b.className = `block w-full text-left px-3 py-2 text-xs font-extrabold hover:bg-slate-50 cursor-pointer ${color}`;
+        b.onclick = () => { evalCloseKegMenu(); fn(); };
+        m.appendChild(b);
+      });
+      document.body.appendChild(m);
+      const r = ev.currentTarget.getBoundingClientRect();
+      m.style.left = `${Math.max(8, r.left)}px`;
+      m.style.top = `${r.bottom + m.offsetHeight + 8 > window.innerHeight ? r.top - m.offsetHeight - 4 : r.bottom + 4}px`;
+    }
+
+    document.addEventListener('click', e => { if (!e.target.closest('#eval-keg-menu')) evalCloseKegMenu(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { evalCloseKegMenu(); evalCloseAksiModal(); } });
+    window.addEventListener('scroll', evalCloseKegMenu, true);
+    window.addEventListener('resize', evalCloseKegMenu);
+
+    function evalCloseAksiModal() {
+      const m = document.getElementById('eval-aksi-modal');
+      if (m) m.remove();
+    }
+
+    function evalShowAksiModal(title, html) {
+      evalCloseAksiModal();
+      const m = document.createElement('div');
+      m.id = 'eval-aksi-modal';
+      m.className = 'fixed inset-0 z-[70] flex items-center justify-center p-3 bg-slate-900/60 print:hidden';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.innerHTML = `<div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${title}</h3>
+          <button type="button" onclick="evalCloseAksiModal()" class="text-slate-500 text-xl leading-none cursor-pointer" aria-label="Tutup">&times;</button>
+        </div><div class="p-5">${html}</div></div>`;
+      document.body.appendChild(m);
+    }
+
+    const EVAL_KEG_FIELDS = [['kegiatan', 'Kegiatan'], ['tujuan', 'Tujuan'], ['sasaran', 'Sasaran'], ['indikator', 'Indikator'],
+      ['tempat', 'Tempat'], ['waktu', 'Waktu'], ['frek', 'Frekuensi (kali)', 'number'], ['target_per', 'Target per pelaksanaan', 'number'],
+      ['satuan', 'Satuan'], ['penerimaan', 'Penerimaan (Rp)', 'number'], ['belanja', 'Belanja (Rp)', 'number']];
+
+    function evalOpenKegDetail(dept, kode) {
+      const k = evalFindKeg(evalYear, dept, kode);
+      const r = evalLppkaRows(evalYear, dept).rows.find(x => x.kode === kode);
+      if (!k || !r) return;
+      const list = [['Program', k.program], ...EVAL_KEG_FIELDS.map(([f, l]) => [l, f === 'penerimaan' || f === 'belanja' ? evalRp(k[f]) : k[f]]),
+        ['Output', r.output], ['Outcome', r.outcome], ['Realisasi', r.realisasi], ['Waktu realisasi', r.waktu], ['Tempat realisasi', r.tempat],
+        ['Penerimaan realisasi', evalRp(r.pen_r)], ['Belanja realisasi', evalRp(r.bel_r)], ['Keterangan', r.ket]];
+      evalShowAksiModal(`Detail ${escapeHtml(kode)}`, `<dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">${list.map(([l, v]) =>
+        `<div><dt class="text-[11px] font-bold text-slate-500">${l}</dt><dd class="text-xs text-slate-900 mt-0.5">${escapeHtml(String(v === 0 ? 0 : v || '-'))}</dd></div>`).join('')}</dl>`);
+    }
+
+    function evalOpenKegEdit(dept, kode) {
+      const k = evalFindKeg(evalYear, dept, kode);
+      if (!isSidakAdmin() || !k) return;
+      const inputs = EVAL_KEG_FIELDS.map(([f, l, t]) => `<label class="block text-[11px] font-bold text-slate-600">${l}
+        <input name="${f}" type="${t || 'text'}" ${t ? 'min="0" step="any"' : ''} ${f === 'kegiatan' ? 'required' : ''} value="${escapeHtml(String(k[f] ?? ''))}" class="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" /></label>`).join('');
+      evalShowAksiModal(`Edit ${escapeHtml(kode)}`, `<form onsubmit="evalSaveKegEdit(event, ${evalYear}, '${dept}', '${escapeHtml(kode)}')">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${inputs}</div>
+        <div class="flex justify-end gap-2 mt-5">
+          <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Simpan Perubahan</button>
+        </div></form>`);
+    }
+
+    async function evalSaveKegEdit(ev, year, dept, kode) {
+      ev.preventDefault();
+      const k = evalFindKeg(year, dept, kode);
+      if (!k) return;
+      const data = new FormData(ev.target);
+      EVAL_KEG_FIELDS.forEach(([f, , t]) => {
+        const v = String(data.get(f) || '').trim();
+        k[f] = t ? (v === '' ? null : Math.max(0, Number(v) || 0)) : v;
+      });
+      evalCloseAksiModal();
+      await persistAndDualSync();
+      renderEvaluasiAll();
+      showToast('Kegiatan diperbarui.', 'success');
     }
 
     // ---------- Lembar Evaluasi ----------
