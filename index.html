@@ -7955,45 +7955,91 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       return best;
     }
 
-    function evalParseRppkaRows(rows, deptKey) {
+    // Hanya baris ber-No format 1.1, 1.2, dst yang dibaca sebagai kegiatan. Bila sel No di-merge
+    // (atau ada sel kolom tabel yang di-merge mulai baris itu), seluruh baris dalam blok merge ikut dibaca
+    // dan isinya digabung. Baris lain (nomor kolom "(1) (2)", tanda tangan, dsb.) diabaikan.
+    function evalParseRppkaRows(rows, deptKey, merges) {
       const dept = evalGetDept(deptKey);
       const warnings = [];
+      const mg = Array.isArray(merges) ? merges : [];
       const head = evalDetectHeader(rows);
       if (!head) return { kegiatan: [], warnings: ['Baris judul kolom (NO, KEGIATAN, INDIKATOR, dst.) tidak ditemukan pada berkas.'], format: 'rppka' };
       const M = head.map;
-      const cell = (row, key) => (M[key] === undefined ? '' : (row[M[key]] === undefined || row[M[key]] === null ? '' : row[M[key]]));
+      const KEYS = ['kegiatan', 'tujuan', 'sasaran', 'indikator', 'tempat', 'waktu', 'penerimaan', 'belanja'];
+      const cols = KEYS.map(k => M[k]).filter(c => c !== undefined);
+      const colMin = cols.length ? Math.min(...cols) : 0;
+      const colMax = cols.length ? Math.max(...cols) : 0;
+      const isKegNo = raw => {
+        if (typeof raw === 'number') return isFinite(raw) && !Number.isInteger(raw);
+        return /^\d+[.,]\d+\.?$/.test(evalCleanText(raw));
+      };
+      const isOtherNo = raw => evalCleanText(raw) !== '';
+      const noOf = r => (M.no !== undefined && rows[r] ? rows[r][M.no] : '');
       const out = [];
-      let progNo = '', progNama = '', seq = 0;
+      let progNo = '', progNama = '', seq = 0, ignored = 0;
       const sudah = new Set();
       for (let r = head.row + 1; r < rows.length; r++) {
         const row = rows[r] || [];
         const noRaw = M.no !== undefined ? row[M.no] : '';
         const noStr = evalCleanText(noRaw);
-        const nama = evalCleanText(cell(row, 'kegiatan'));
-        if (!noStr && !nama) continue;
-        if (/^(jumlah|total)\b/i.test(noStr) || /^(jumlah|total)\b/i.test(nama)) continue;
-        const isProg = /^\d+$/.test(noStr) && !evalCleanText(cell(row, 'indikator')) && !evalCleanText(cell(row, 'waktu')) && !evalToNumber(cell(row, 'belanja'));
-        if (isProg) { progNo = noStr; progNama = nama; seq = 0; continue; }
-        const isKeg = /^\d+[.,]\d+$/.test(noStr) || (nama && (evalCleanText(cell(row, 'indikator')) || evalToNumber(cell(row, 'belanja')) || evalCleanText(cell(row, 'waktu'))));
-        if (!isKeg || !nama) continue;
+        // judul program: No bilangan bulat (1, 2, ...) dengan teks pada kolom kegiatan
+        if (/^\d+$/.test(noStr) || (typeof noRaw === 'number' && Number.isInteger(noRaw))) {
+          const nm = evalCleanText(row[M.kegiatan]);
+          const hasData = KEYS.slice(3).some(k => M[k] !== undefined && evalCleanText(row[M[k]]) !== '');
+          if (nm && !hasData) { progNo = String(noStr || noRaw); progNama = nm; seq = 0; continue; }
+        }
+        if (!isKegNo(noRaw)) {
+          const cells = row.map(c => evalCleanText(c)).filter(Boolean);
+          const noise = cells.length === 0 || cells.every(c => /^\(\d+\)$/.test(c)) || /^(jumlah|total)\b/i.test(noStr) || /^(jumlah|total)\b/i.test(evalCleanText(row[M.kegiatan]));
+          if (!noise) ignored++;
+          continue;
+        }
+
+        // batas blok: sebelum baris berikutnya yang memiliki No apa pun
+        let limit = rows.length;
+        for (let q = r + 1; q < rows.length; q++) { if (isOtherNo(noOf(q))) { limit = q; break; } }
+        let endR = r;
+        mg.forEach(m => {
+          if (m.r1 !== r || m.r2 <= r) return;
+          const noMerge = M.no !== undefined && m.c1 <= M.no && M.no <= m.c2;
+          const inTable = m.c1 >= colMin && m.c1 <= colMax;
+          if (noMerge || inTable) endR = Math.max(endR, m.r2);
+        });
+        endR = Math.max(r, Math.min(endR, limit - 1));
+        const block = rows.slice(r, endR + 1);
+        const txt = key => {
+          if (M[key] === undefined) return '';
+          const parts = [];
+          block.forEach(rw => { const t = evalCleanText(rw ? rw[M[key]] : ''); if (t && parts[parts.length - 1] !== t) parts.push(t); });
+          return parts.join(' ');
+        };
+        const num = key => (M[key] === undefined ? 0 : block.reduce((a, rw) => a + evalToNumber(rw ? rw[M[key]] : 0), 0));
+
+        const nama = txt('kegiatan');
+        if (!nama) { ignored++; r = endR; continue; }
         seq += 1;
-        let noKeg = /^\d+[.,]\d+$/.test(noStr) && typeof noRaw !== 'number' ? noStr.replace(',', '.') : `${progNo || '0'}.${seq}`;
-        if (typeof noRaw === 'number') noKeg = `${progNo || '0'}.${seq}`;
-        if (sudah.has(noKeg)) { noKeg = `${progNo || '0'}.${seq}`; }
+        let noKeg;
+        if (typeof noRaw === 'number') {
+          noKeg = progNo && Math.floor(noRaw) === Number(progNo) ? `${progNo}.${seq}` : String(noRaw);
+        } else {
+          noKeg = noStr.replace(',', '.').replace(/\.$/, '');
+        }
+        if (sudah.has(noKeg)) noKeg = `${progNo || '0'}.${seq}`;
         sudah.add(noKeg);
-        const ind = evalCleanText(cell(row, 'indikator'));
+        const ind = txt('indikator');
         const p = evalParseIndikator(ind);
-        const waktu = evalCleanText(cell(row, 'waktu'));
         out.push({
-          kode: `${dept.prefix}-${noKeg}`, no_prog: progNo, program: progNama, no_keg: noKeg, kegiatan: nama,
-          tujuan: evalCleanText(cell(row, 'tujuan')), sasaran: evalCleanText(cell(row, 'sasaran')),
+          kode: `${dept.prefix}-${noKeg}`, no_prog: progNo || noKeg.split('.')[0], program: progNama, no_keg: noKeg, kegiatan: nama,
+          tujuan: txt('tujuan'), sasaran: txt('sasaran'),
           indikator: ind, frek: p.freq, target_per: p.target, satuan: p.satuan,
-          tempat: evalCleanText(cell(row, 'tempat')), waktu,
-          penerimaan: evalToNumber(cell(row, 'penerimaan')), belanja: evalToNumber(cell(row, 'belanja')),
+          tempat: txt('tempat'), waktu: txt('waktu'),
+          penerimaan: num('penerimaan'), belanja: num('belanja'),
           output: '', outcome_tanda: ''
         });
+        r = endR;
       }
-      if (out.length === 0) warnings.push('Tidak ada baris kegiatan yang terbaca. Pastikan nomor kegiatan berformat 1.1, 1.2, dst.');
+      if (out.length === 0) warnings.push('Tidak ada baris kegiatan yang terbaca. Kegiatan harus memiliki nomor berformat 1.1, 1.2, dst.');
+      else if (ignored > 0) warnings.push(`${ignored} baris tanpa nomor kegiatan (mis. nomor kolom atau tanda tangan) diabaikan.`);
       const scan = rows.slice(0, 10).map(r => (r || []).join(' ')).join(' ');
       const lain = EVAL_DEPTS.filter(d => d.key !== deptKey && d.cari.test(scan));
       if (lain.length && !dept.cari.test(scan)) warnings.push(`Judul berkas menyebut departemen ${lain[0].pendek}, bukan ${dept.pendek}. Pastikan berkas yang dipilih sudah benar.`);
@@ -8817,7 +8863,13 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     }
 
     function evalParseWorkbook(wb, dept) {
-      const toRows = ws => XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+      const toRows = ws => XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true, blankrows: true });
+      const getMerges = ws => {
+        try {
+          const off = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0;
+          return (ws['!merges'] || []).map(m => ({ r1: m.s.r - off, c1: m.s.c, r2: m.e.r - off, c2: m.e.c }));
+        } catch (_e) { return []; }
+      };
       const names = wb.SheetNames || [];
       const mp = names.find(n => /master proker/i.test(n));
       if (mp) {
@@ -8827,7 +8879,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       let best = null;
       for (const n of names) {
         if (/petunjuk|catatan|ringkasan|lembar|isian|lppka|master/i.test(n)) continue;
-        const r = evalParseRppkaRows(toRows(wb.Sheets[n]), dept);
+        const r = evalParseRppkaRows(toRows(wb.Sheets[n]), dept, getMerges(wb.Sheets[n]));
         if (r.kegiatan.length && (!best || r.kegiatan.length > best.kegiatan.length)) best = r;
       }
       return best || { kegiatan: [], warnings: ['Tabel RPPKA tidak ditemukan. Pastikan ada baris judul kolom NO, KEGIATAN, INDIKATOR, WAKTU, dan BELANJA.'], format: 'rppka' };
