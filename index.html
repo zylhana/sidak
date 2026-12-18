@@ -8742,7 +8742,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const body = rows.map(r => {
         if (r.type === 'prog') return `<tr class="bg-slate-50"><td class="print:hidden"></td><td class="py-2 px-3 font-mono font-bold text-slate-600">${escapeHtml(r.no)}</td><td colspan="12" class="py-2 px-3 font-extrabold text-slate-800">${escapeHtml(r.nama)}</td></tr>`;
         return `<tr class="hover:bg-slate-50/80 border-t border-slate-100 align-top">
-          <td class="py-2 px-2 text-center print:hidden"><button type="button" onclick="evalToggleKegMenu(event, '${dept}', '${escapeHtml(r.kode)}')" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-base cursor-pointer" aria-label="Aksi ${escapeHtml(r.kode)}" aria-haspopup="menu" title="Aksi">&#9776;</button></td>
+          <td class="py-2 px-2 print:hidden"><div class="flex items-center gap-1.5 whitespace-nowrap"><button type="button" onclick="evalToggleKegMenu(event, '${dept}', '${escapeHtml(r.kode)}')" class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-base cursor-pointer" aria-label="Aksi ${escapeHtml(r.kode)}" aria-haspopup="menu" title="Aksi">&#9776;</button><button type="button" onclick="evalOpenKegiatan('${escapeHtml(r.kode)}')" class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient hover:opacity-90 text-white text-[11px] font-extrabold cursor-pointer">Evaluasi (${r.n_isian})</button></div></td>
           <td class="py-2.5 px-3 font-mono text-slate-500">${escapeHtml(r.no)}</td>
           <td class="py-2.5 px-3 font-bold text-slate-900 min-w-[14rem]"><span class="block font-mono text-[10px] text-slate-400">${escapeHtml(r.kode)}</span>${escapeHtml(r.kegiatan)}</td>
           <td class="py-2.5 px-3 text-slate-700 min-w-[10rem]">${escapeHtml(r.output || '-')}</td>
@@ -8756,7 +8756,6 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           <td class="py-2.5 px-3 text-right tabular-nums">${evalNum(r.bel_p)}</td>
           <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${evalNum(r.bel_r)}</td>
           <td class="py-2.5 px-3 min-w-[11rem]"><span class="inline-block px-2 py-0.5 rounded-lg border text-[11px] font-bold ${evalKetClass(r.ket)}">${escapeHtml(r.ket)}</span></td>
-          <td class="py-2.5 px-3 whitespace-nowrap"><button type="button" onclick="evalOpenKegiatan('${escapeHtml(r.kode)}')" class="px-3 py-1.5 rounded-lg bg-sky-emerald-gradient hover:opacity-90 text-white text-[11px] font-extrabold cursor-pointer">Evaluasi (${r.n_isian})</button></td>
         </tr>`;
       }).join('');
       return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
@@ -8764,14 +8763,14 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           <tr class="bg-table-header-gradient text-[11px] font-bold uppercase tracking-wider">
             <th rowspan="2" class="${th} text-center print:hidden">Aksi</th><th rowspan="2" class="${th}">No</th><th rowspan="2" class="${th}">Kegiatan</th><th rowspan="2" class="${th}">Output</th><th rowspan="2" class="${th}">Outcome</th>
             <th colspan="2" class="${th} text-center">Indikator</th><th rowspan="2" class="${th}">Tempat</th><th rowspan="2" class="${th}">Waktu</th>
-            <th colspan="2" class="${th} text-center">Penerimaan (Rp)</th><th colspan="2" class="${th} text-center">Belanja (Rp)</th><th rowspan="2" class="${th}">Keterangan</th><th rowspan="2" class="${th}">Evaluasi</th>
+            <th colspan="2" class="${th} text-center">Penerimaan (Rp)</th><th colspan="2" class="${th} text-center">Belanja (Rp)</th><th rowspan="2" class="${th}">Keterangan</th>
           </tr>
           <tr class="bg-table-header-gradient text-[10px] font-bold uppercase tracking-wider"><th class="${th}">Target</th><th class="${th}">Realisasi</th><th class="${th} text-right">Target</th><th class="${th} text-right">Realisasi</th><th class="${th} text-right">Perencanaan</th><th class="${th} text-right">Realisasi</th></tr>
         </thead>
         <tbody>${body}
           <tr class="border-t-2 border-slate-300 bg-slate-50 font-extrabold"><td class="print:hidden"></td><td colspan="8" class="py-3 px-3 text-right">JUMLAH</td>
             <td class="py-3 px-3 text-right tabular-nums">${evalNum(total.pen_t)}</td><td class="py-3 px-3 text-right tabular-nums">${evalNum(total.pen_r)}</td>
-            <td class="py-3 px-3 text-right tabular-nums">${evalNum(total.bel_p)}</td><td class="py-3 px-3 text-right tabular-nums">${evalNum(total.bel_r)}</td><td colspan="2"></td></tr>
+            <td class="py-3 px-3 text-right tabular-nums">${evalNum(total.bel_p)}</td><td class="py-3 px-3 text-right tabular-nums">${evalNum(total.bel_r)}</td><td colspan="1"></td></tr>
         </tbody></table></div>`;
     }
 
