@@ -8180,7 +8180,18 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     }
     function evalIsianMonth(i) {
       const d = evalIsianDate(i);
-      return d ? Number(d.slice(5, 7)) : 0;
+      if (!d) return 0;
+      // Di luar tahun program (masa kelonggaran): dihitung Januari atau Desember.
+      const y = Number(d.slice(0, 4)), t = Number(i.tahun);
+      if (t && y < t) return 1;
+      if (t && y > t) return 12;
+      return Number(d.slice(5, 7));
+    }
+    function evalDateLabel(i) {
+      const d = evalIsianDate(i);
+      const label = evalFmtDmy(d);
+      if (!d || Number(d.slice(0, 4)) === Number(i.tahun)) return label;
+      return `${label} (dihitung ${EVAL_BULAN[evalIsianMonth(i) - 1]} ${i.tahun})`;
     }
     function evalSortIsian(rows) {
       return [...rows].sort((a, b) => (evalIsianDate(a) || '').localeCompare(evalIsianDate(b) || '') || String(a.dibuat || '').localeCompare(String(b.dibuat || '')));
@@ -8292,7 +8303,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
             const ms = Array.from(new Set(terl.map(r => Number(r.bulan)).filter(Boolean))).sort((a, b) => a - b);
             waktu = ms.length <= 6 ? `${ms.map(m => EVAL_BULAN[m - 1]).join(', ')} ${year}` : `${st.count} kali: ${EVAL_BULAN[ms[0] - 1]} s.d. ${EVAL_BULAN[ms[ms.length - 1] - 1]} ${year}`;
           } else {
-            const ds = terl.map(r => evalFmtDmy(evalIsianDate(r))).filter(Boolean);
+            const ds = terl.map(r => evalDateLabel(r)).filter(Boolean);
             waktu = st.count <= 6 ? ds.join('; ') : `${st.count} kali: ${ds[0]} s.d. ${ds[ds.length - 1]}`;
           }
         }
@@ -8787,7 +8798,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         const k = kegs.find(x => x.kode === r.kode);
         const pc = k ? evalPctCapaian(r, k) : null;
         const nilai = k ? evalNilai(r, k) : null;
-        const periode = r.bulan ? `${EVAL_BULAN[r.bulan - 1]} ${r.tahun}${r.jumlah ? ` (${r.jumlah}×)` : ''}` : evalFmtDmy(r.tanggal);
+        const periode = r.bulan ? `${EVAL_BULAN[r.bulan - 1]} ${r.tahun}${r.jumlah ? ` (${r.jumlah}×)` : ''}` : evalDateLabel(r);
         const stCls = evalIsTerlaksana(r.status) ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
         return `<tr class="hover:bg-slate-50/80 border-t border-slate-100">
           <td class="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(ke[r.id] || '-')}</td>
@@ -9010,7 +9021,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const trs = rows.map(r => {
         const pc = evalPctCapaian(r, k);
         const nilai = evalNilai(r, k);
-        const periode = r.bulan ? `${EVAL_BULAN[r.bulan - 1]}${r.jumlah ? ` (${r.jumlah}×)` : ''}` : evalFmtDmy(r.tanggal);
+        const periode = r.bulan ? `${EVAL_BULAN[r.bulan - 1]}${r.jumlah ? ` (${r.jumlah}×)` : ''}` : evalDateLabel(r);
         return `<tr class="border-t border-slate-100">
           <td class="px-2.5 py-2 font-mono text-slate-500 whitespace-nowrap">${escapeHtml(ke[r.id] || '-')}</td>
           <td class="px-2.5 py-2 whitespace-nowrap">${escapeHtml(periode)}</td>
@@ -9094,6 +9105,10 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         const today = getTodayLocalIso();
         EVAL_F('ev-tanggal').value = today.startsWith(String(year)) ? today : `${year}-01-01`;
       }
+      const tglInput = EVAL_F('ev-tanggal');
+      tglInput.min = `${year - 1}-12-01`;
+      tglInput.max = `${year + 1}-01-31`;
+      tglInput.onchange = evalFormUpdateInfo;
       evalFormOnKegChange(Boolean(r));
       EVAL_F('modal-eval-isian').classList.remove('hidden');
     }
@@ -9161,6 +9176,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       parts.push(k.target_per ? `Target per pelaksanaan: ${evalNum(k.target_per)} ${k.satuan || ''}` : 'Target per pelaksanaan belum diatur di RPPKA');
       parts.push(`% capaian: ${pc === null ? '–' : evalPct(pc)}`);
       parts.push(`Nilai: ${n === null ? '–' : n + ' (' + evalPredikat(n) + ')'}`);
+      if (rec.tanggal && Number(rec.tanggal.slice(0, 4)) !== rec.tahun) parts.push(`Dihitung sebagai ${EVAL_BULAN[evalIsianMonth(rec) - 1]} ${rec.tahun}`);
       EVAL_F('ev-info').textContent = parts.join(' · ');
     }
 
@@ -9181,7 +9197,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       } else {
         const t = normalizeIsoDateOnly(rec.tanggal);
         if (!t) { showToast('Tanggal pelaksanaan wajib diisi.', 'error'); return; }
-        if (Number(t.slice(0, 4)) !== ctx.year) { showToast(`Tanggal harus berada pada tahun ${ctx.year}.`, 'error'); return; }
+        if (t < `${ctx.year - 1}-12-01` || t > `${ctx.year + 1}-01-31`) { showToast(`Tanggal harus antara 1 Desember ${ctx.year - 1} dan 31 Januari ${ctx.year + 1}.`, 'error'); return; }
         rec.tanggal = t;
       }
       if (evalIsGagal(rec.status) && !rec.kendala) {
@@ -9402,7 +9418,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const pc = r ? evalPctCapaian(r, k) : null;
       const nilai = r ? evalNilai(r, k) : null;
       const perPel = k.frek ? k.belanja / k.frek : 0;
-      const periode = r ? (monthly ? `${EVAL_BULAN[r.bulan - 1]} ${year}` : evalFmtDmy(r.tanggal)) : '';
+      const periode = r ? (monthly ? `${EVAL_BULAN[r.bulan - 1]} ${year}` : evalDateLabel(r)) : '';
       const targetTxt = k.target_per ? `${evalNum(k.target_per)} ${k.satuan || ''}${monthly ? ' per pelaksanaan' : ''}`.trim() : '';
       const sections = [
         { judul: 'A. RENCANA (otomatis dari RPPKA)', rows: [
@@ -9591,7 +9607,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         const k = evalFindKeg(evalYear, dept, r.kode) || {};
         const pc = evalPctCapaian(r, k);
         const n = evalNilai(r, k);
-        aoa.push([i + 1, r.kode, k.kegiatan || r.kegiatan_nama || '', d.nama, ke[r.id] || '-', r.bulan ? `${EVAL_BULAN[r.bulan - 1]} ${r.tahun}` : evalFmtDmy(r.tanggal), r.jumlah || 1, r.status, r.tempat || '', r.pj || '',
+        aoa.push([i + 1, r.kode, k.kegiatan || r.kegiatan_nama || '', d.nama, ke[r.id] || '-', r.bulan ? `${EVAL_BULAN[r.bulan - 1]} ${r.tahun}` : evalDateLabel(r), r.jumlah || 1, r.status, r.tempat || '', r.pj || '',
           r.capaian === '' ? '' : r.capaian, k.target_per || '', k.satuan || '', pc === null ? '' : Math.round(pc * 100) / 100, r.output || '', r.outcome || '', r.penerimaan || 0, r.belanja || 0,
           r.dok_hadir || '', r.dok_foto || '', r.dok_notulen || '', r.dok_keuangan || '', r.link_dok || '', r.kendala || '', r.solusi || '', n === null ? '' : n, evalPredikat(n)]);
       });
