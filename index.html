@@ -8240,12 +8240,13 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         }
       });
       const nilai = terl.map(r => evalNilai(r, k)).filter(n => n !== null);
+      const dn = evalDanaTotals(k);
       const kendala = [];
       rows.forEach(r => { const x = evalCleanText(r.kendala); if (x && !kendala.includes(x)) kendala.push(x); });
       return {
         count, gagalN, avg: sumW > 0 ? sumC / sumW : null,
-        pen: rows.reduce((a, r) => a + (Number(r.penerimaan) || 0), 0),
-        bel: rows.reduce((a, r) => a + (Number(r.belanja) || 0), 0),
+        pen: dn.hasMasuk ? dn.pen : rows.reduce((a, r) => a + (Number(r.penerimaan) || 0), 0),
+        bel: dn.hasKeluar ? dn.bel : rows.reduce((a, r) => a + (Number(r.belanja) || 0), 0),
         nilai, kendala, terl
       };
     }
@@ -8763,9 +8764,9 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           <td class="py-2.5 px-3 text-slate-700 min-w-[8rem]">${escapeHtml(r.tempat || '-')}</td>
           <td class="py-2.5 px-3 text-slate-700 min-w-[8rem]">${escapeHtml(r.waktu || '-')}</td>
           <td class="py-2.5 px-3 text-right tabular-nums">${evalNum(r.pen_t)}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${evalNum(r.pen_r)}</td>
+          <td class="py-2.5 px-3 text-right">${evalDanaBtn(dept, r.kode, r.pen_r)}</td>
           <td class="py-2.5 px-3 text-right tabular-nums">${evalNum(r.bel_p)}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums font-semibold">${evalNum(r.bel_r)}</td>
+          <td class="py-2.5 px-3 text-right">${evalDanaBtn(dept, r.kode, r.bel_r)}</td>
           <td class="py-2.5 px-3 min-w-[11rem]"><span class="inline-block px-2 py-0.5 rounded-lg border text-[11px] font-bold ${evalKetClass(r.ket)}">${escapeHtml(r.ket)}</span></td>
         </tr>`;
       }).join('');
@@ -8970,6 +8971,8 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         o.kode = kode; seen.add(kode);
         return o;
       });
+      const old = evalDoc(p.year, p.dept);
+      if (old) clean.forEach(o => { const ok = old.kegiatan.find(x => x.kode === o.kode); if (ok && ok.dana) o.dana = ok.dana; });
       const id = `RPPKA-${p.year}-${p.dept}`;
       const doc = { id, tahun: p.year, dept: p.dept, nama_file: p.nama_file, diunggah: new Date().toISOString(), kegiatan: clean };
       const idx = evalRppkaList.findIndex(r => r.id === id);
@@ -9250,7 +9253,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       if (!isSidakAdmin() || !doc) return;
       evalDoubleConfirm('Hapus RPPKA',
         `Hapus RPPKA ${doc.tahun} departemen ${evalGetDept(dept).pendek} (${doc.kegiatan.length} kegiatan)? LPPKA-nya ikut hilang.`,
-        'RPPKA akan dihapus permanen. Isian evaluasi tetap tersimpan dan terhubung lagi bila RPPKA dengan kode kegiatan yang sama diunggah ulang.',
+        'RPPKA akan dihapus permanen beserta laporan dananya. Isian evaluasi tetap tersimpan dan terhubung lagi bila RPPKA dengan kode kegiatan yang sama diunggah ulang.',
         async () => {
           await evalRemoveDoc(doc);
           await persistAndDualSync();
@@ -9266,7 +9269,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const n = evalIsianFor(year, dept, kode).length;
       evalDoubleConfirm('Hapus Kegiatan',
         `Hapus kegiatan ${kode} · ${k.kegiatan} dari RPPKA dan LPPKA ${year}?`,
-        `Kegiatan akan dihapus permanen.${n ? ` ${n} isian evaluasinya tetap tersimpan, tetapi tidak lagi terhubung ke kegiatan.` : ''}`,
+        `Kegiatan akan dihapus permanen${k.dana ? ' beserta laporan dananya' : ''}.${n ? ` ${n} isian evaluasinya tetap tersimpan, tetapi tidak lagi terhubung ke kegiatan.` : ''}`,
         async () => {
           const doc = evalDoc(year, dept);
           if (!doc) return;
@@ -9321,14 +9324,14 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       if (m) m.remove();
     }
 
-    function evalShowAksiModal(title, html) {
+    function evalShowAksiModal(title, html, wide) {
       evalCloseAksiModal();
       const m = document.createElement('div');
       m.id = 'eval-aksi-modal';
       m.className = 'fixed inset-0 z-[70] flex items-center justify-center p-3 bg-slate-900/60 print:hidden';
       m.setAttribute('role', 'dialog');
       m.setAttribute('aria-modal', 'true');
-      m.innerHTML = `<div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      m.innerHTML = `<div class="bg-white rounded-2xl shadow-xl w-full ${wide ? 'max-w-4xl' : 'max-w-2xl'} max-h-[90vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
           <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${title}</h3>
           <button type="button" onclick="evalCloseAksiModal()" class="text-slate-500 text-xl leading-none cursor-pointer" aria-label="Tutup">&times;</button>
@@ -9377,6 +9380,101 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       await persistAndDualSync();
       renderEvaluasiAll();
       showToast('Kegiatan diperbarui.', 'success');
+    }
+
+    // ---------- Laporan Penggunaan Dana ----------
+    const EVAL_SUMBER_DANA = ['Kas DPD', 'Infak Kader dan Simpatisan', 'Sponsorship', 'Lainnya'];
+    const EVAL_JENIS_KELUAR = ['ATK dan Administrasi', 'Konsumsi', 'Perlengkapan', 'Honorarium', 'Akomodasi dan Transportasi', 'Hadiah', 'Lainnya'];
+    let evalDanaCtx = null;
+
+    function evalDanaTotals(k) {
+      const d = (k && k.dana) || {}, masuk = d.masuk || [], keluar = d.keluar || [];
+      const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
+      return {
+        hasMasuk: masuk.length > 0, hasKeluar: keluar.length > 0,
+        pen: sum(masuk.filter(x => x.sumber !== 'Kas DPD'), x => Number(x.jumlah) || 0),
+        kas: sum(masuk.filter(x => x.sumber === 'Kas DPD'), x => Number(x.jumlah) || 0),
+        bel: sum(keluar, x => (Number(x.volume) || 0) * (Number(x.harga) || 0))
+      };
+    }
+
+    function evalDanaBtn(dept, kode, n) {
+      return `<button type="button" onclick="evalOpenDana('${dept}','${escapeHtml(kode)}')" class="tabular-nums font-semibold underline decoration-dotted underline-offset-2 text-sky-800 hover:text-sky-600 cursor-pointer" title="Lihat laporan penggunaan dana">${evalNum(n)}</button>`;
+    }
+
+    function evalOpenDana(dept, kode) {
+      const k = evalFindKeg(evalYear, dept, kode);
+      if (!k) return;
+      const d = k.dana || {};
+      evalDanaCtx = { dept, kode, year: evalYear, draft: { masuk: (d.masuk || []).map(x => ({ ...x })), keluar: (d.keluar || []).map(x => ({ ...x })) } };
+      evalShowAksiModal(`Laporan Penggunaan Dana · ${escapeHtml(kode)}`, '<div id="eval-dana-body"></div>', true);
+      evalDanaRender();
+    }
+
+    function evalDanaRender() {
+      const c = evalDanaCtx;
+      const k = evalFindKeg(c.year, c.dept, c.kode);
+      const dr = c.draft, ro = !isSidakAdmin(), dis = ro ? 'disabled' : '';
+      const inp = 'w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:bg-slate-50';
+      const sel = (opts, val, sec, i, f) => `<select ${dis} onchange="evalDanaSet('${sec}',${i},'${f}',this.value)" class="${inp}">${opts.map(o => `<option ${o === val ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+      const num = (val, sec, i, f) => `<input ${dis} type="number" min="0" step="any" value="${val ?? ''}" oninput="evalDanaSet('${sec}',${i},'${f}',this.value)" class="${inp} text-right" aria-label="${f}" />`;
+      const txt = (val, sec, i, f) => `<input ${dis} type="text" value="${escapeHtml(String(val ?? ''))}" oninput="evalDanaSet('${sec}',${i},'${f}',this.value)" class="${inp}" aria-label="${f}" />`;
+      const del = (sec, i) => ro ? '' : `<button type="button" onclick="evalDanaDel('${sec}',${i})" class="text-rose-600 text-lg leading-none cursor-pointer" aria-label="Hapus baris">&times;</button>`;
+      const th = 'px-1 py-1.5 text-left text-[11px] font-bold text-slate-600 whitespace-nowrap';
+      const add = (sec, label) => ro ? '' : `<button type="button" onclick="evalDanaAdd('${sec}')" class="mt-2 px-3 py-1.5 rounded-lg border border-sky-200 text-sky-800 text-xs font-extrabold cursor-pointer">+ ${label}</button>`;
+      const isi = evalIsianFor(c.year, c.dept, c.kode);
+      const isiPen = isi.reduce((a, r) => a + (Number(r.penerimaan) || 0), 0), isiBel = isi.reduce((a, r) => a + (Number(r.belanja) || 0), 0);
+      const fb = (empty, n) => empty && n > 0 ? `<p class="mt-2 text-[11px] text-amber-700">Belum ada rincian. Realisasi saat ini memakai total isian evaluasi (${evalRp(n)}) dan diganti setelah rincian disimpan.</p>` : '';
+      const masuk = dr.masuk.map((x, i) => `<tr><td class="p-1 min-w-[13rem]">${sel(EVAL_SUMBER_DANA, x.sumber, 'masuk', i, 'sumber')}</td><td class="p-1 min-w-[9rem]">${num(x.jumlah, 'masuk', i, 'jumlah')}</td><td class="p-1 text-center">${del('masuk', i)}</td></tr>`).join('');
+      const keluar = dr.keluar.map((x, i) => `<tr><td class="p-1 min-w-[10rem]">${sel(EVAL_JENIS_KELUAR, x.jenis, 'keluar', i, 'jenis')}</td><td class="p-1 min-w-[10rem]">${txt(x.uraian, 'keluar', i, 'uraian')}</td><td class="p-1 w-20">${num(x.volume, 'keluar', i, 'volume')}</td><td class="p-1 w-24">${txt(x.satuan, 'keluar', i, 'satuan')}</td><td class="p-1 min-w-[7rem]">${num(x.harga, 'keluar', i, 'harga')}</td><td class="p-1 text-right text-xs font-semibold tabular-nums whitespace-nowrap" id="dana-j-${i}"></td><td class="p-1 text-center">${del('keluar', i)}</td></tr>`).join('');
+      document.getElementById('eval-dana-body').innerHTML = `
+        <p class="text-xs text-slate-600 mb-4">${escapeHtml(k.kegiatan)} · rencana penerimaan ${evalRp(k.penerimaan)}, belanja ${evalRp(k.belanja)}</p>
+        <h4 class="text-sm font-extrabold text-emerald-800 mb-2">Pemasukan</h4>
+        <div class="overflow-x-auto"><table class="w-full"><thead><tr><th class="${th}">Sumber dana</th><th class="${th}">Jumlah (Rp)</th><th></th></tr></thead><tbody>${masuk || '<tr><td colspan="3" class="p-2 text-xs text-slate-500">Belum ada pemasukan.</td></tr>'}</tbody></table></div>
+        ${add('masuk', 'Tambah sumber dana')}${fb(!dr.masuk.length, isiPen)}
+        <p class="mt-2 text-xs text-slate-700">Masuk realisasi penerimaan: <b id="dana-t-pen"></b> <span class="text-slate-500">(Kas DPD <span id="dana-t-kas"></span> tidak dihitung)</span></p>
+        <h4 class="text-sm font-extrabold text-rose-800 mt-6 mb-2">Pengeluaran</h4>
+        <div class="overflow-x-auto"><table class="w-full"><thead><tr><th class="${th}">Jenis</th><th class="${th}">Uraian/Item</th><th class="${th}">Volume</th><th class="${th}">Satuan</th><th class="${th}">Harga satuan (Rp)</th><th class="${th} text-right">Jumlah</th><th></th></tr></thead><tbody>${keluar || '<tr><td colspan="7" class="p-2 text-xs text-slate-500">Belum ada pengeluaran.</td></tr>'}</tbody></table></div>
+        ${add('keluar', 'Tambah pengeluaran')}${fb(!dr.keluar.length, isiBel)}
+        <p class="mt-2 text-xs text-slate-700">Total pengeluaran (realisasi belanja): <b id="dana-t-bel"></b></p>
+        <div class="flex justify-end gap-2 mt-6">
+          <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">${ro ? 'Tutup' : 'Batal'}</button>
+          ${ro ? '' : '<button type="button" onclick="evalSaveDana()" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Simpan</button>'}
+        </div>`;
+      evalDanaRefresh();
+    }
+
+    function evalDanaRefresh() {
+      const dr = evalDanaCtx.draft, t = evalDanaTotals({ dana: dr });
+      const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      set('dana-t-pen', evalRp(t.pen)); set('dana-t-kas', evalRp(t.kas)); set('dana-t-bel', evalRp(t.bel));
+      dr.keluar.forEach((x, i) => set(`dana-j-${i}`, evalRp((Number(x.volume) || 0) * (Number(x.harga) || 0))));
+    }
+
+    function evalDanaSet(sec, i, f, v) {
+      const row = evalDanaCtx.draft[sec][i];
+      row[f] = ['jumlah', 'volume', 'harga'].includes(f) ? (v === '' ? '' : Number(v)) : v;
+      evalDanaRefresh();
+    }
+    function evalDanaAdd(sec) {
+      evalDanaCtx.draft[sec].push(sec === 'masuk' ? { sumber: EVAL_SUMBER_DANA[0], jumlah: '' } : { jenis: EVAL_JENIS_KELUAR[0], uraian: '', volume: 1, satuan: '', harga: '' });
+      evalDanaRender();
+    }
+    function evalDanaDel(sec, i) { evalDanaCtx.draft[sec].splice(i, 1); evalDanaRender(); }
+
+    async function evalSaveDana() {
+      const c = evalDanaCtx;
+      const k = c && evalFindKeg(c.year, c.dept, c.kode);
+      if (!k || !isSidakAdmin()) return;
+      const masuk = c.draft.masuk.filter(x => Number(x.jumlah) > 0).map(x => ({ sumber: x.sumber, jumlah: Number(x.jumlah) }));
+      const keluar = c.draft.keluar.filter(x => String(x.uraian || '').trim() || (Number(x.volume) || 0) * (Number(x.harga) || 0) > 0)
+        .map(x => ({ jenis: x.jenis, uraian: String(x.uraian || '').trim(), volume: Number(x.volume) || 0, satuan: String(x.satuan || '').trim(), harga: Number(x.harga) || 0 }));
+      if (masuk.length || keluar.length) k.dana = { masuk, keluar }; else delete k.dana;
+      evalDanaCtx = null;
+      evalCloseAksiModal();
+      await persistAndDualSync();
+      renderEvaluasiAll();
+      showToast('Laporan dana disimpan.', 'success');
     }
 
     // ---------- Lembar Evaluasi ----------
