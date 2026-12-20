@@ -7952,6 +7952,26 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         // baris sub-judul tepat di bawah (mis. PENERIMAAN > TARGET)
         if (map.kegiatan !== undefined && hits >= 3 && (!best || hits > best.hits)) best = { row: r, map, hits };
       }
+      // Judul bertingkat: "Anggaran" di baris atas, "Penerimaan" dan "Belanja" di baris bawahnya.
+      if (best && best.map.penerimaan === undefined) {
+        for (let r2 = best.row + 1; r2 <= best.row + 2 && r2 < rows.length; r2++) {
+          const noCell = best.map.no !== undefined ? evalCleanText((rows[r2] || [])[best.map.no]) : '';
+          if (/^\d+[.,]\d+/.test(noCell)) break;
+          const sub = {};
+          (rows[r2] || []).forEach((cell, c) => {
+            const t = evalCleanText(cell);
+            if (!t || t.length >= 60) return;
+            if (sub.penerimaan === undefined && /penerimaan|pemasukan|pendapatan/i.test(t)) sub.penerimaan = c;
+            else if (sub.belanja === undefined && /belanja|biaya|pengeluaran/i.test(t)) sub.belanja = c;
+          });
+          if (sub.penerimaan !== undefined) {
+            best.map.penerimaan = sub.penerimaan;
+            if (sub.belanja !== undefined) best.map.belanja = sub.belanja;
+            best.subRow = r2;
+            break;
+          }
+        }
+      }
       return best;
     }
 
@@ -7979,6 +7999,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       let progNo = '', progNama = '', seq = 0, ignored = 0;
       const sudah = new Set();
       for (let r = head.row + 1; r < rows.length; r++) {
+        if (r === head.subRow) continue;
         const row = rows[r] || [];
         const noRaw = M.no !== undefined ? row[M.no] : '';
         const noStr = evalCleanText(noRaw);
