@@ -3084,7 +3084,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           <div>
             <label for="taklim-tanggal-mulai" class="block text-xs font-bold text-slate-700 mb-1">Awal Taklim Berjalan <span class="text-rose-500">*</span></label>
             <input type="date" id="taklim-tanggal-mulai" required class="w-full px-3.5 py-2.5 bg-sky-50/50 border border-sky-200 rounded-xl text-sm font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-            <p class="text-[11px] text-slate-500 mt-1">Persentase keaktifan dihitung mulai dari awal taklim berjalan hingga hari ini atau tanggal selesai.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Persentase keaktifan dihitung mulai dari awal taklim berjalan hingga hari ini atau tanggal selesai. Pekan berjalan dihitung sejak hari pelaksanaannya, dan taklim lain dengan masjid, hari, dan pukul yang sama diabaikan pada pekan yang sudah terisi.</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
@@ -13306,6 +13306,17 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       return iso ? `${hari}, ${formatTanggalJumatId(iso)}` : '';
     }
 
+    // Taklim lain pada masjid, hari, pukul, dan frekuensi yang sama (jadwal rutin yang sama)
+    function getTaklimJadwalKey(t) {
+      const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return [t.masjid_id || norm(t.nama_masjid), norm(t.hari), norm(t.pukul), isTaklimBulanan(t) ? 'b' : 'p'].join('|');
+    }
+
+    function getTaklimSiblings(taklimObj) {
+      const key = getTaklimJadwalKey(taklimObj);
+      return taklimList.filter(t => t.id !== taklimObj.id && getTaklimJadwalKey(t) === key);
+    }
+
     function calculateTaklimActivityStats(taklimObj, periodStartOverride = '', periodEndOverride = '') {
       const todayIso = getTodayLocalIso();
       const startBase = taklimObj.tanggal_mulai || todayIso;
@@ -13332,8 +13343,18 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
             rangeLabel: formatTaklimMeetingLabel(w.weekKey, taklimObj.hari) || w.rangeLabel
           }));
       const attendedSet = getTaklimAttendedSet(taklimObj);
-      const attendedInPeriod = weeks.filter(w => attendedSet.has(w.weekKey)).length;
-      const totalWeeks = weeks.length;
+      // Pekan berjalan baru muncul (dan dihitung) pada hari pelaksanaannya
+      if (!bulanan) {
+        const pending = w => { const d = getTaklimMeetingDateIso(w.weekKey, taklimObj.hari); return d !== '' && d > todayIso && !attendedSet.has(w.weekKey); };
+        for (let i = weeks.length - 1; i >= 0 && pending(weeks[i]); i--) weeks.pop();
+      }
+      // Pekan yang sudah terisi pada taklim lain (jadwal & masjid sama) diabaikan, bukan pembagi
+      const siblingSets = getTaklimSiblings(taklimObj).map(getTaklimAttendedSet);
+      weeks.forEach(w => { w.ignored = !attendedSet.has(w.weekKey) && siblingSets.some(set => set.has(w.weekKey)); });
+      const counted = weeks.filter(w => !w.ignored);
+      const ignoredCount = weeks.length - counted.length;
+      const attendedInPeriod = counted.filter(w => attendedSet.has(w.weekKey)).length;
+      const totalWeeks = counted.length;
       const percentage = totalWeeks > 0 ? Math.round((attendedInPeriod / totalWeeks) * 100) : 0;
 
       const pengganti = taklimObj.pengganti_weeks || {};
@@ -13349,6 +13370,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
 
       return {
         weeks,
+        ignoredCount,
         attendedInPeriod,
         totalWeeks,
         percentage,
@@ -13731,6 +13753,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       document.getElementById('keaktifan-score-pct').textContent = `${stats.percentage}%`;
       document.getElementById('keaktifan-score-detail').textContent =
         `${stats.attendedInPeriod} dari ${stats.totalWeeks} ${stats.unit} kalender terlaksana`
+        + (stats.ignoredCount > 0 ? ` • ${stats.ignoredCount} ${stats.unit} diabaikan (sudah terisi pada taklim lain)` : '')
         + (stats.penggantiInPeriod > 0 ? ` • ${stats.penggantiInPeriod} ${stats.unit} diisi pemateri pengganti` : '')
         + (stats.pesertaFilled > 0 ? ` • Rata-rata peserta ${stats.pesertaAvg} orang (${stats.pesertaFilled} ${stats.unit} terisi)` : '');
 
@@ -13804,7 +13827,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           <div class="rounded-xl border transition-all ${
             checked
               ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-bold'
-              : 'bg-white border-slate-200 text-slate-700 hover:bg-sky-50/50'
+              : w.ignored ? 'bg-slate-50 border-dashed border-slate-300 text-slate-500' : 'bg-white border-slate-200 text-slate-700 hover:bg-sky-50/50'
           }">
             <label class="flex items-center justify-between gap-2 p-3 cursor-pointer">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -13817,13 +13840,14 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
                 <div class="min-w-0">
                   <span class="text-xs font-extrabold block">${unitCap} ${w.weekNumber}</span>
                   <span class="text-[11px] opacity-80 block truncate">${escapeHtml(w.rangeLabel)}</span>
+                  ${w.ignored ? '<span class="text-[10px] font-semibold block">Sudah terisi pada taklim lain dengan jadwal dan masjid yang sama</span>' : ''}
                   ${penggantiBadge}${pesertaBadge}
                 </div>
               </div>
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
                 checked ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'
               }">
-                ${checked ? 'Terlaksana' : 'Belum'}
+                ${checked ? 'Terlaksana' : (w.ignored ? 'Diabaikan' : 'Belum')}
               </span>
             </label>
             ${extraControls}
@@ -13923,6 +13947,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
 
       stats.weeks.forEach(w => {
         if (checkedState) {
+          if (w.ignored) return;
           set.add(w.weekKey);
         } else {
           set.delete(w.weekKey);
