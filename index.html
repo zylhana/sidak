@@ -1995,6 +1995,7 @@
 
             <div id="eval-panel-dashboard"></div>
             <div id="eval-panel-dept" class="hidden"></div>
+            <div id="eval-panel-akun" class="hidden"></div>
             <input type="file" id="eval-rppka-file" accept=".xlsx,.xls,.csv" class="hidden" onchange="evalHandleRppkaFile(event)" />
           </section>
 
@@ -3644,6 +3645,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       DAI: 'sidak_pasangkayu_dai_v1',
       RIWAYAT_GSD: 'sidak_pasangkayu_riwayat_gsd_v1',
       EVAL_RPPKA: 'sidak_pasangkayu_eval_rppka_v1',
+      EVAL_AKUN: 'sidak_pasangkayu_eval_akun_v1',
       EVAL_ISIAN: 'sidak_pasangkayu_eval_isian_v1',
       GSD_COLS: 'sidak_pasangkayu_gsd_cols_v1',
       MASJID: 'sidak_pasangkayu_masjid_v1',
@@ -4304,6 +4306,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         localStorage.setItem(SIDAK_KEYS.DAI, JSON.stringify(daiList));
         localStorage.setItem(SIDAK_KEYS.RIWAYAT_GSD, JSON.stringify(riwayatGsdList));
         localStorage.setItem(SIDAK_KEYS.EVAL_RPPKA, JSON.stringify(evalRppkaList));
+        localStorage.setItem(SIDAK_KEYS.EVAL_AKUN, JSON.stringify(evalAkunList));
         localStorage.setItem(SIDAK_KEYS.EVAL_ISIAN, JSON.stringify(evalIsianList));
         localStorage.setItem(SIDAK_KEYS.MASJID, JSON.stringify(masjidBinaanList));
         localStorage.setItem(SIDAK_KEYS.DPC, JSON.stringify(dpcList));
@@ -4414,6 +4417,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         daiList = safeParseArray(localStorage.getItem(SIDAK_KEYS.DAI));
         riwayatGsdList = safeParseArray(localStorage.getItem(SIDAK_KEYS.RIWAYAT_GSD));
         evalRppkaList = safeParseArray(localStorage.getItem(SIDAK_KEYS.EVAL_RPPKA));
+        { const la = safeParseArray(localStorage.getItem(SIDAK_KEYS.EVAL_AKUN)); if (la.length) { evalAkunList = la; evalRebuildDepts(); } }
         evalIsianList = safeParseArray(localStorage.getItem(SIDAK_KEYS.EVAL_ISIAN));
         evalRppkaList.forEach(r => { r.tahun = Number(r.tahun); });
         evalIsianList.forEach(r => { r.tahun = Number(r.tahun); });
@@ -4443,6 +4447,8 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       riwayatGsdList = [];
       evalRppkaList = [];
       evalIsianList = [];
+      evalAkunList = evalDefaultAkun();
+      evalRebuildDepts();
       masjidBinaanList = [];
       dpcList = buildInitial12PasangkayuDpcs();
       khutbahJumatList = [];
@@ -4529,6 +4535,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       evalRppkaList.forEach(item => {
         records.push({ id: item.id, tipe_data: 'evaluasi_rppka', payload: item, updated_at: nowIso });
       });
+      records.push({ id: 'EVAL-AKUN', tipe_data: 'evaluasi_rppka', payload: { id: 'EVAL-AKUN', kind: 'akun', akun: evalAkunList }, updated_at: nowIso });
       evalIsianList.forEach(item => {
         records.push({ id: item.id, tipe_data: 'evaluasi_isian', payload: item, updated_at: nowIso });
       });
@@ -4612,7 +4619,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           if (nextDai.length) daiList = nextDai;
           if (nextRiwayat.length) riwayatGsdList = nextRiwayat;
           if (isSidakAdmin()) {
-            if (nextEvalR.length) evalRppkaList = nextEvalR.map(x => ({ ...x, tahun: Number(x.tahun) }));
+            { const rrR = evalSplitAkun(nextEvalR); if (rrR.length) evalRppkaList = rrR.map(x => ({ ...x, tahun: Number(x.tahun) })); }
             if (nextEvalI.length) evalIsianList = nextEvalI.map(x => ({ ...x, tahun: Number(x.tahun) }));
           }
           if (nextSnapshot) mergeSnapshotTahunan(nextSnapshot);
@@ -4810,7 +4817,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         if (nextDai.length) daiList = nextDai;
         if (nextRiwayat.length) riwayatGsdList = nextRiwayat;
         if (isSidakAdmin()) {
-          if (nextEvalR.length) evalRppkaList = nextEvalR.map(x => ({ ...x, tahun: Number(x.tahun) }));
+          { const rrR = evalSplitAkun(nextEvalR); if (rrR.length) evalRppkaList = rrR.map(x => ({ ...x, tahun: Number(x.tahun) })); }
           if (nextEvalI.length) evalIsianList = nextEvalI.map(x => ({ ...x, tahun: Number(x.tahun) }));
         }
         const ghTarget = records.find(r => r && r.tipe_data === 'target_gsd');
@@ -8117,6 +8124,42 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     // =========================================================================
     let sidakCurrentRole = '';
     let evalRppkaList = [];
+    // Akun departemen (password disimpan apa adanya agar bisa ditampilkan setelah verifikasi superadmin)
+    const EVAL_SUPERADMIN_PASS = 'superadmin';
+    const EVAL_DEPT_PALETTE = ['#0077b6', '#009688', '#f59e0b', '#7c3aed', '#e11d48', '#4f46e5', '#ea580c', '#0d9488'];
+    let evalDeptsBuiltin = null;
+    let evalUnlocked = '';
+    let evalGateSel = '';
+    let evalAkunRevealed = false;
+    function evalDefaultAkun() {
+      return [
+        { key: 'dakwah', nama: 'Dakwah dan Pembinaan Masjid', pendek: 'Dakwah', password: 'khatib' },
+        { key: 'kaderisasi', nama: 'Kaderisasi dan Pembinaan Murabbi', pendek: 'Kaderisasi', password: 'gsd' },
+        { key: 'quran', nama: "Khidmatul Qur'an", pendek: "Qur'an", password: 'dirosa' }
+      ];
+    }
+    let evalAkunList = evalDefaultAkun();
+    function evalRebuildDepts() {
+      if (!evalDeptsBuiltin) evalDeptsBuiltin = EVAL_DEPTS.map(d => ({ ...d }));
+      const esc = t => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const next = evalAkunList.map(a => {
+        const base = evalDeptsBuiltin.find(d => d.key === a.key);
+        if (base) return { ...base, nama: a.nama, pendek: a.pendek };
+        const prefix = (String(a.pendek).replace(/[^A-Za-z]/g, '').slice(0, 2) || 'XX').toUpperCase();
+        return { key: a.key, nama: a.nama, pendek: a.pendek, prefix, cari: new RegExp(esc(a.nama), 'i') };
+      });
+      EVAL_DEPTS.length = 0;
+      next.forEach((d, i) => {
+        EVAL_DEPTS.push(d);
+        if (!EVAL_DEPT_COLOR[d.key]) EVAL_DEPT_COLOR[d.key] = EVAL_DEPT_PALETTE[i % EVAL_DEPT_PALETTE.length];
+        if (!evalSub[d.key]) evalSub[d.key] = 'lppka';
+      });
+    }
+    function evalSplitAkun(rows) {
+      const akun = rows.find(x => x && x.kind === 'akun');
+      if (akun && Array.isArray(akun.akun) && akun.akun.length) { evalAkunList = akun.akun; evalRebuildDepts(); }
+      return rows.filter(x => !(x && x.kind === 'akun'));
+    }
     let evalIsianList = [];
     let evalYear = 0;
     let evalTab = 'dashboard';
@@ -8439,18 +8482,48 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const pd = document.getElementById('eval-panel-dashboard');
       const pp = document.getElementById('eval-panel-dept');
       if (!pd || !pp) return;
+      const pa = document.getElementById('eval-panel-akun');
       pd.classList.toggle('hidden', evalTab !== 'dashboard');
-      pp.classList.toggle('hidden', evalTab === 'dashboard');
+      pp.classList.toggle('hidden', evalTab === 'dashboard' || evalTab === 'akun');
+      if (pa) pa.classList.toggle('hidden', evalTab !== 'akun');
       if (evalTab === 'dashboard') {
         if (currentPage === 'evaluasi') evalRenderDashboard();
+      } else if (evalTab === 'akun') {
+        evalRenderAkun();
       } else {
         evalRenderDept();
       }
     }
 
     function evalSetYear(v) { evalYear = Number(v) || evalYear; evalSchedMonth = 0; renderEvaluasiAll(); }
-    function evalSetTab(key) { evalTab = key; closeEvalModals(); renderEvaluasiAll(); }
-    function evalGoDept(key) { evalSetTab(key); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function evalSetTab(key) {
+      if (key === 'laporan') key = evalUnlocked || 'laporan';
+      if (key !== 'akun') evalAkunRevealed = false;
+      evalTab = key;
+      evalGateSel = '';
+      closeEvalModals();
+      renderEvaluasiAll();
+    }
+    function evalGoDept(key) {
+      evalAkunRevealed = false;
+      if (evalUnlocked === key) { evalTab = key; evalGateSel = ''; } else { evalTab = 'laporan'; evalGateSel = key; }
+      closeEvalModals();
+      renderEvaluasiAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function evalLockDept() { evalUnlocked = ''; evalGateSel = ''; evalTab = 'laporan'; closeEvalModals(); renderEvaluasiAll(); }
+    function evalGateSelect(key) { evalGateSel = key; evalRenderDept(); }
+    function evalVerifyDept(ev) {
+      ev.preventDefault();
+      const a = evalAkunList.find(x => x.key === evalGateSel);
+      const input = document.getElementById('eval-gate-pass');
+      if (!a || !input) return;
+      if (input.value !== a.password) { showToast('Password salah.', 'error'); input.value = ''; input.focus(); return; }
+      evalUnlocked = a.key;
+      evalTab = a.key;
+      evalGateSel = '';
+      renderEvaluasiAll();
+    }
     function evalSetSub(dept, sub) { evalSub[dept] = sub; evalRenderDept(); }
 
     function evalRenderToolbar() {
@@ -8463,9 +8536,10 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       if (!tabs) return;
       const on = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold bg-white text-[#007c7a] shadow-2xs transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
       const off = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5';
-      const dot = d => `<span class="w-1.5 h-1.5 rounded-full ${evalDoc(evalYear, d) ? 'bg-emerald-500' : 'bg-amber-400'}" title="${evalDoc(evalYear, d) ? 'RPPKA sudah diunggah' : 'RPPKA belum diunggah'}"></span>`;
-      tabs.innerHTML = `<button type="button" onclick="evalSetTab('dashboard')" class="${evalTab === 'dashboard' ? on : off}">Dashboard &amp; Jadwal</button>` +
-        EVAL_DEPTS.map(d => `<button type="button" onclick="evalSetTab('${d.key}')" class="${evalTab === d.key ? on : off}">${dot(d.key)}${escapeHtml(d.pendek)}</button>`).join('');
+      const tab = (k, label, active) => `<button type="button" role="tab" aria-selected="${active}" onclick="evalSetTab('${k}')" class="${active ? on : off}">${label}</button>`;
+      tabs.innerHTML = tab('dashboard', 'Dashboard &amp; Jadwal', evalTab === 'dashboard') +
+        tab('laporan', 'Laporan Program Kerja', evalTab !== 'dashboard' && evalTab !== 'akun') +
+        tab('akun', 'Akun', evalTab === 'akun');
     }
 
     function evalRenderHero() {
@@ -8709,6 +8783,194 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     }
 
     function evalRenderDept() {
+      const box = document.getElementById('eval-panel-dept');
+      if (!box) return;
+      if (!evalGetDept(evalTab)) { evalRenderGate(box); return; }
+      evalRenderDeptInner();
+      box.insertAdjacentHTML('afterbegin', `<div class="flex justify-end mb-3"><button type="button" onclick="evalLockDept()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-extrabold cursor-pointer">&#8644; Ganti Departemen</button></div>`);
+    }
+
+    function evalRenderGate(box) {
+      const sel = evalAkunList.find(a => a.key === evalGateSel);
+      const cards = evalAkunList.map(a => {
+        const on = a.key === evalGateSel;
+        const has = Boolean(evalDoc(evalYear, a.key));
+        return `<button type="button" onclick="evalGateSelect('${a.key}')" class="text-left rounded-xl border p-3.5 cursor-pointer transition-all ${on ? 'border-teal-500 ring-2 ring-teal-200 bg-teal-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+          <span class="block text-sm font-extrabold text-slate-900">${escapeHtml(a.pendek)}</span>
+          <span class="block text-[11px] text-slate-500 mt-0.5">${escapeHtml(a.nama)}</span>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold mt-2 ${has ? 'text-emerald-700' : 'text-amber-700'}"><span class="w-1.5 h-1.5 rounded-full ${has ? 'bg-emerald-500' : 'bg-amber-400'}"></span>${has ? `RPPKA ${evalYear} sudah diunggah` : `RPPKA ${evalYear} belum diunggah`}</span>
+        </button>`;
+      }).join('');
+      const pass = sel ? `<form onsubmit="evalVerifyDept(event)" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+          <label class="block flex-1 text-xs font-bold text-slate-700">Password Departemen ${escapeHtml(sel.pendek)}
+            <input id="eval-gate-pass" type="password" autocomplete="off" required class="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </label>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Masuk</button>
+        </form>` : '';
+      box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-5">
+        <div><h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Laporan Program Kerja</h2>
+        <p class="text-xs text-slate-500 mt-1">Pilih departemen yang akan dikelola, lalu masukkan passwordnya.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cards || '<p class="text-xs text-slate-500">Belum ada departemen. Tambahkan lewat tab Akun.</p>'}</div>
+        ${pass}</div>`;
+      const inp = document.getElementById('eval-gate-pass');
+      if (inp) inp.focus();
+    }
+
+    // ---------- Tab Akun ----------
+    function evalRenderAkun() {
+      const box = document.getElementById('eval-panel-akun');
+      if (!box) return;
+      const rows = evalAkunList.map(a => `<tr class="border-t border-slate-100">
+        <td class="py-2.5 px-3 text-xs text-slate-900">${escapeHtml(a.nama)}</td>
+        <td class="py-2.5 px-3 text-xs font-extrabold text-slate-900">${escapeHtml(a.pendek)}</td>
+        <td class="py-2.5 px-3 text-xs font-mono ${evalAkunRevealed ? 'text-slate-900' : 'text-slate-400'}">${evalAkunRevealed ? escapeHtml(a.password) : '••••••'}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap"><button type="button" onclick="evalOpenAkunEdit('${a.key}')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-[11px] font-extrabold cursor-pointer">Ubah</button>
+          <button type="button" onclick="evalOpenAkunDelete('${a.key}')" class="ml-1 px-2.5 py-1 rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-[11px] font-extrabold cursor-pointer">Hapus</button></td></tr>`).join('');
+      const f = 'mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500';
+      box.innerHTML = `<div class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Akun Departemen</h2>
+            <button type="button" onclick="${evalAkunRevealed ? 'evalHidePasswords()' : 'evalAskSuperadmin()'}" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-extrabold cursor-pointer">${evalAkunRevealed ? 'Sembunyikan Password' : 'Lihat Password'}</button>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] font-bold text-slate-600"><th class="px-3 py-2">Nama Departemen (Lengkap)</th><th class="px-3 py-2">Nama Departemen (Singkat)</th><th class="px-3 py-2">Password</th><th class="px-3 py-2">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>
+        </div>
+        <form onsubmit="evalAddAkun(event)" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Tambah Departemen</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="block text-xs font-bold text-slate-700">Nama Departemen (Lengkap)<input name="nama" required class="${f}" /></label>
+            <label class="block text-xs font-bold text-slate-700">Nama Departemen (Singkat)<input name="pendek" required class="${f}" /></label>
+            <label class="block text-xs font-bold text-slate-700">Password<input name="password" type="text" required autocomplete="off" class="${f}" /></label>
+          </div>
+          <div class="flex justify-end mt-4"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Tambah Departemen</button></div>
+        </form></div>`;
+    }
+
+    function evalHidePasswords() { evalAkunRevealed = false; evalRenderAkun(); }
+
+    function evalAskSuperadmin() {
+      evalShowAksiModal('Verifikasi Superadmin', `<form onsubmit="evalCheckSuperadmin(event)" class="space-y-4">
+        <label class="block text-xs font-bold text-slate-700">Password superadmin
+          <input id="eval-super-pass" type="password" autocomplete="off" required class="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" /></label>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Tampilkan</button>
+        </div></form>`);
+      const i = document.getElementById('eval-super-pass');
+      if (i) i.focus();
+    }
+
+    function evalCheckSuperadmin(ev) {
+      ev.preventDefault();
+      const i = document.getElementById('eval-super-pass');
+      if (!i) return;
+      if (i.value !== EVAL_SUPERADMIN_PASS) { showToast('Password superadmin salah.', 'error'); i.value = ''; i.focus(); return; }
+      evalAkunRevealed = true;
+      evalCloseAksiModal();
+      evalRenderAkun();
+    }
+
+    const EVAL_AKUN_INPUT = 'mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500';
+    const evalSuperField = () => `<label class="block text-xs font-bold text-slate-700">Password superadmin
+      <input name="super" type="password" autocomplete="off" required class="${EVAL_AKUN_INPUT}" /></label>`;
+
+    function evalSuperOk(ev) {
+      const box = ev.target.elements.super;
+      if (box.value === EVAL_SUPERADMIN_PASS) return true;
+      showToast('Password superadmin salah.', 'error');
+      box.value = '';
+      box.focus();
+      return false;
+    }
+
+    function evalOpenAkunEdit(key) {
+      const a = evalAkunList.find(x => x.key === key);
+      if (!a) return;
+      evalShowAksiModal(`Ubah Akun · ${escapeHtml(a.pendek)}`, `<form onsubmit="evalSaveAkunEdit(event, '${key}')" class="space-y-3">
+        <label class="block text-xs font-bold text-slate-700">Nama Departemen (Lengkap)<input name="nama" required value="${escapeHtml(a.nama)}" class="${EVAL_AKUN_INPUT}" /></label>
+        <label class="block text-xs font-bold text-slate-700">Nama Departemen (Singkat)<input name="pendek" required value="${escapeHtml(a.pendek)}" class="${EVAL_AKUN_INPUT}" /></label>
+        <label class="block text-xs font-bold text-slate-700">Password baru<input name="password" autocomplete="off" placeholder="Kosongkan jika tidak diubah" class="${EVAL_AKUN_INPUT}" /></label>
+        ${evalSuperField()}
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Simpan</button>
+        </div></form>`);
+    }
+
+    async function evalSaveAkunEdit(ev, key) {
+      ev.preventDefault();
+      if (!evalSuperOk(ev)) return;
+      const a = evalAkunList.find(x => x.key === key);
+      if (!a) return;
+      const fd = new FormData(ev.target);
+      const nama = String(fd.get('nama') || '').trim().replace(/\s+/g, ' ');
+      const pendek = String(fd.get('pendek') || '').trim().replace(/\s+/g, ' ');
+      const password = String(fd.get('password') || '');
+      if (!nama || !pendek) { showToast('Nama lengkap dan nama singkat wajib diisi.', 'error'); return; }
+      const same = (x, y) => x.toLowerCase() === y.toLowerCase();
+      if (evalAkunList.some(x => x.key !== key && (same(x.nama, nama) || same(x.pendek, pendek)))) { showToast('Nama departemen sudah terdaftar.', 'error'); return; }
+      evalAkunList = evalAkunList.map(x => x.key === key ? { ...x, nama, pendek, password: password || x.password } : x);
+      evalRebuildDepts();
+      evalCloseAksiModal();
+      await persistAndDualSync();
+      renderEvaluasiAll();
+      showToast('Akun diperbarui.', 'success');
+    }
+
+    function evalOpenAkunDelete(key) {
+      const a = evalAkunList.find(x => x.key === key);
+      if (!a) return;
+      if (evalAkunList.length <= 1) { showToast('Minimal satu departemen harus tersisa.', 'error'); return; }
+      const nDoc = evalRppkaList.filter(r => r.dept === key).length;
+      const nIsi = evalIsianList.filter(r => r.dept === key).length;
+      evalShowAksiModal(`Hapus Akun · ${escapeHtml(a.pendek)}`, `<form onsubmit="evalConfirmAkunDelete(event, '${key}')" class="space-y-3">
+        <p class="text-xs text-slate-700">Departemen <b>${escapeHtml(a.nama)}</b> akan dihapus permanen, beserta <b>${nDoc} RPPKA</b> dan <b>${nIsi} isian evaluasi</b> miliknya. Tindakan ini tidak bisa dibatalkan.</p>
+        ${evalSuperField()}
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer">Hapus Permanen</button>
+        </div></form>`);
+    }
+
+    async function evalConfirmAkunDelete(ev, key) {
+      ev.preventDefault();
+      if (!evalSuperOk(ev)) return;
+      if (evalAkunList.length <= 1) return;
+      const gone = [...evalRppkaList, ...evalIsianList].filter(r => r.dept === key);
+      evalRppkaList = evalRppkaList.filter(r => r.dept !== key);
+      evalIsianList = evalIsianList.filter(r => r.dept !== key);
+      evalAkunList = evalAkunList.filter(a => a.key !== key);
+      if (evalUnlocked === key) evalUnlocked = '';
+      if (evalGateSel === key) evalGateSel = '';
+      if (evalSchedDept === key) evalSchedDept = 'ALL';
+      evalRebuildDepts();
+      evalCloseAksiModal();
+      await Promise.all(gone.map(r => deleteRecordFromSupabase(r.id)));
+      await persistAndDualSync();
+      renderEvaluasiAll();
+      showToast('Akun dihapus.', 'success');
+    }
+
+    async function evalAddAkun(ev) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const nama = String(fd.get('nama') || '').trim().replace(/\s+/g, ' ');
+      const pendek = String(fd.get('pendek') || '').trim().replace(/\s+/g, ' ');
+      const password = String(fd.get('password') || '');
+      if (!nama || !pendek || !password) { showToast('Nama lengkap, nama singkat, dan password wajib diisi.', 'error'); return; }
+      const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+      if (evalAkunList.some(a => same(a.nama, nama) || same(a.pendek, pendek))) { showToast('Nama departemen sudah terdaftar.', 'error'); return; }
+      const slug = pendek.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dept';
+      let key = slug, n = 2;
+      while (evalAkunList.some(a => a.key === key) || key === 'dashboard' || key === 'laporan' || key === 'akun') key = `${slug}-${n++}`;
+      evalAkunList = [...evalAkunList, { key, nama, pendek, password }];
+      evalRebuildDepts();
+      await persistAndDualSync();
+      renderEvaluasiAll();
+      showToast('Departemen ditambahkan.', 'success');
+    }
+
+    function evalRenderDeptInner() {
       const box = document.getElementById('eval-panel-dept');
       if (!box) return;
       const d = evalGetDept(evalTab);
