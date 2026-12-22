@@ -7737,9 +7737,9 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     // 11A. EVALUASI — INTI PARSING (indikator, waktu, berkas RPPKA)
     // =========================================================================
     const EVAL_DEPTS = [
-      { key: 'dakwah', nama: 'Dakwah dan Pembinaan Masjid', pendek: 'Dakwah', prefix: 'DK', cari: /dakwah dan pembinaan masjid|departemen dakwah/i },
-      { key: 'kaderisasi', nama: 'Kaderisasi dan Pembinaan Murabbi', pendek: 'Kaderisasi', prefix: 'KD', cari: /kaderisasi/i },
-      { key: 'quran', nama: "Khidmatul Qur'an", pendek: "Qur'an", prefix: 'KQ', cari: /khidmatul|qur.?an/i }
+      { key: 'dakwah', nama: 'Departemen Dakwah dan Pembinaan Masjid', pendek: 'Dakwah', prefix: 'DK', cari: /dakwah dan pembinaan masjid|departemen dakwah/i },
+      { key: 'kaderisasi', nama: 'Departemen Kaderisasi dan Pembinaan Murabbi', pendek: 'Kaderisasi', prefix: 'KD', cari: /kaderisasi/i },
+      { key: 'quran', nama: "Departemen Khidmatul Qur'an", pendek: "Qur'an", prefix: 'KQ', cari: /khidmatul|qur.?an/i }
     ];
     const EVAL_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     const EVAL_BULAN_MAP = {
@@ -8070,7 +8070,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       else if (ignored > 0) warnings.push(`${ignored} baris tanpa nomor kegiatan (mis. nomor kolom atau tanda tangan) diabaikan.`);
       const scan = rows.slice(0, 10).map(r => (r || []).join(' ')).join(' ');
       const lain = EVAL_DEPTS.filter(d => d.key !== deptKey && d.cari.test(scan));
-      if (lain.length && !dept.cari.test(scan)) warnings.push(`Judul berkas menyebut departemen ${lain[0].pendek}, bukan ${dept.pendek}. Pastikan berkas yang dipilih sudah benar.`);
+      if (lain.length && !dept.cari.test(scan)) warnings.push(`Judul berkas menyebut ${lain[0].pendek}, bukan ${dept.pendek}. Pastikan berkas yang dipilih sudah benar.`);
       return { kegiatan: out, warnings, format: 'rppka' };
     }
 
@@ -8099,7 +8099,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           output: evalCleanText(g(row, 'out')), outcome_tanda: evalCleanText(g(row, 'outc'))
         });
       }
-      const warnings = out.length === 0 ? [`Sheet Master Proker tidak memuat kegiatan untuk departemen ${dept.nama}.`] : [];
+      const warnings = out.length === 0 ? [`Sheet Master Proker tidak memuat kegiatan untuk ${dept.nama}.`] : [];
       return { kegiatan: out, warnings, format: 'master' };
     }
 
@@ -8133,14 +8133,16 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     let evalAkunRevealed = false;
     function evalDefaultAkun() {
       return [
-        { key: 'dakwah', nama: 'Dakwah dan Pembinaan Masjid', pendek: 'Dakwah', password: 'khatib' },
-        { key: 'kaderisasi', nama: 'Kaderisasi dan Pembinaan Murabbi', pendek: 'Kaderisasi', password: 'gsd' },
-        { key: 'quran', nama: "Khidmatul Qur'an", pendek: "Qur'an", password: 'dirosa' }
+        { key: 'dakwah', nama: 'Departemen Dakwah dan Pembinaan Masjid', pendek: 'Dakwah', password: 'khatib' },
+        { key: 'kaderisasi', nama: 'Departemen Kaderisasi dan Pembinaan Murabbi', pendek: 'Kaderisasi', password: 'gsd' },
+        { key: 'quran', nama: "Departemen Khidmatul Qur'an", pendek: "Qur'an", password: 'dirosa' }
       ];
     }
     let evalAkunList = evalDefaultAkun();
     function evalRebuildDepts() {
       if (!evalDeptsBuiltin) evalDeptsBuiltin = EVAL_DEPTS.map(d => ({ ...d }));
+      const lama = { dakwah: 'Dakwah dan Pembinaan Masjid', kaderisasi: 'Kaderisasi dan Pembinaan Murabbi', quran: "Khidmatul Qur'an" };
+      evalAkunList = evalAkunList.map(a => lama[a.key] === a.nama ? { ...a, nama: `Departemen ${a.nama}` } : a);
       const esc = t => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const next = evalAkunList.map(a => {
         const base = evalDeptsBuiltin.find(d => d.key === a.key);
@@ -8568,7 +8570,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const anyDoc = sums.some(s => s.hasDoc);
       const cards = EVAL_DEPTS.map((d, i) => {
         const s = sums[i];
-        const head = `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${EVAL_DEPT_COLOR[d.key]}">Departemen</p><h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(d.nama)}</h3></div></div>`;
+        const head = `<div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${EVAL_DEPT_COLOR[d.key]}">Akun</p><h3 class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(d.nama)}</h3></div></div>`;
         if (!s.hasDoc) {
           return `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col gap-3">${head}
             <div class="rounded-xl border border-dashed border-amber-300 bg-amber-50/60 p-4 text-center space-y-2">
@@ -8602,7 +8604,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         : '';
 
       box.innerHTML = `<div class="space-y-6">
-        <div><h2 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">Capaian Departemen Tahun ${evalYear}</h2>
+        <div><h2 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3">Capaian Tahun ${evalYear}</h2>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">${cards}</div></div>
         ${charts}
         <div id="eval-sched" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4"></div>
@@ -8694,7 +8696,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const anyDoc = EVAL_DEPTS.some(d => evalDoc(evalYear, d.key));
       if (!anyDoc) {
         box.innerHTML = `<h2 class="text-sm sm:text-base font-extrabold text-slate-900">Jadwal Pekanan &amp; Pengingat</h2>
-          <p class="text-xs text-slate-500">Jadwal disusun otomatis dari kolom Waktu pada RPPKA. Unggah RPPKA ${evalYear} pada tab departemen untuk menampilkannya.</p>`;
+          <p class="text-xs text-slate-500">Jadwal disusun otomatis dari kolom Waktu pada RPPKA. Unggah RPPKA ${evalYear} pada tab Laporan Program Kerja untuk menampilkannya.</p>`;
         return;
       }
       const rem = evalReminders(evalYear);
@@ -8756,8 +8758,8 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
             <select onchange="evalSchedSetMonth(this.value)" aria-label="Pilih bulan" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">${EVAL_BULAN.map((b, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${b} ${evalYear}</option>`).join('')}</select>
             <button type="button" onclick="evalSchedGo(1)" aria-label="Bulan berikutnya" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-sm font-bold cursor-pointer">&rsaquo;</button>
           </div>
-          <select onchange="evalSchedSetDept(this.value)" aria-label="Filter departemen" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
-            <option value="ALL" ${evalSchedDept === 'ALL' ? 'selected' : ''}>Semua departemen</option>
+          <select onchange="evalSchedSetDept(this.value)" aria-label="Filter akun" class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+            <option value="ALL" ${evalSchedDept === 'ALL' ? 'selected' : ''}>Semua akun</option>
             ${EVAL_DEPTS.map(d => `<option value="${d.key}" ${evalSchedDept === d.key ? 'selected' : ''}>${escapeHtml(d.pendek)}</option>`).join('')}
           </select>
         </div>
@@ -8787,7 +8789,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       if (!box) return;
       if (!evalGetDept(evalTab)) { evalRenderGate(box); return; }
       evalRenderDeptInner();
-      box.insertAdjacentHTML('afterbegin', `<div class="flex justify-end mb-3"><button type="button" onclick="evalLockDept()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-extrabold cursor-pointer">&#8644; Ganti Departemen</button></div>`);
+      box.insertAdjacentHTML('afterbegin', `<div class="flex justify-end mb-3"><button type="button" onclick="evalLockDept()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-extrabold cursor-pointer">&#8644; Ganti Akun</button></div>`);
     }
 
     function evalRenderGate(box) {
@@ -8802,15 +8804,15 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         </button>`;
       }).join('');
       const pass = sel ? `<form onsubmit="evalVerifyDept(event)" class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-end gap-3">
-          <label class="block flex-1 text-xs font-bold text-slate-700">Password Departemen ${escapeHtml(sel.pendek)}
+          <label class="block flex-1 text-xs font-bold text-slate-700">Password ${escapeHtml(sel.pendek)}
             <input id="eval-gate-pass" type="password" autocomplete="off" required class="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </label>
           <button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Masuk</button>
         </form>` : '';
       box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-5">
         <div><h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Laporan Program Kerja</h2>
-        <p class="text-xs text-slate-500 mt-1">Pilih departemen yang akan dikelola, lalu masukkan passwordnya.</p></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cards || '<p class="text-xs text-slate-500">Belum ada departemen. Tambahkan lewat tab Akun.</p>'}</div>
+        <p class="text-xs text-slate-500 mt-1">Pilih akun yang akan dikelola, lalu masukkan passwordnya.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${cards || '<p class="text-xs text-slate-500">Belum ada akun. Tambahkan lewat tab Akun.</p>'}</div>
         ${pass}</div>`;
       const inp = document.getElementById('eval-gate-pass');
       if (inp) inp.focus();
@@ -8830,27 +8832,27 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       box.innerHTML = `<div class="space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
           <div class="flex items-center justify-between gap-3 mb-3">
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Akun Departemen</h2>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Daftar Akun</h2>
             <button type="button" onclick="${evalAkunRevealed ? 'evalHidePasswords()' : 'evalAskSuperadmin()'}" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-extrabold cursor-pointer">${evalAkunRevealed ? 'Sembunyikan Password' : 'Lihat Password'}</button>
           </div>
           <div class="overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-[11px] font-bold text-slate-600"><th class="px-3 py-2">Nama Departemen (Lengkap)</th><th class="px-3 py-2">Nama Departemen (Singkat)</th><th class="px-3 py-2">Password</th><th class="px-3 py-2">Aksi</th></tr></thead><tbody>${rows}</tbody></table></div>
         </div>
         <form onsubmit="evalAddAkun(event)" class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5">
-          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Tambah Departemen</h3>
+          <h3 class="text-sm font-extrabold text-slate-900 mb-3">Tambah Akun</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <label class="block text-xs font-bold text-slate-700">Nama Departemen (Lengkap)<input name="nama" required class="${f}" /></label>
             <label class="block text-xs font-bold text-slate-700">Nama Departemen (Singkat)<input name="pendek" required class="${f}" /></label>
             <label class="block text-xs font-bold text-slate-700">Password<input name="password" type="text" required autocomplete="off" class="${f}" /></label>
           </div>
-          <div class="flex justify-end mt-4"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Tambah Departemen</button></div>
+          <div class="flex justify-end mt-4"><button type="submit" class="px-5 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Tambah Akun</button></div>
         </form></div>`;
     }
 
     function evalHidePasswords() { evalAkunRevealed = false; evalRenderAkun(); }
 
     function evalAskSuperadmin() {
-      evalShowAksiModal('Verifikasi Superadmin', `<form onsubmit="evalCheckSuperadmin(event)" class="space-y-4">
-        <label class="block text-xs font-bold text-slate-700">Password superadmin
+      evalShowAksiModal('Verifikasi', `<form onsubmit="evalCheckSuperadmin(event)" class="space-y-4">
+        <label class="block text-xs font-bold text-slate-700">Masukkan password verifikasi
           <input id="eval-super-pass" type="password" autocomplete="off" required class="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" /></label>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
@@ -8864,20 +8866,20 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       ev.preventDefault();
       const i = document.getElementById('eval-super-pass');
       if (!i) return;
-      if (i.value !== EVAL_SUPERADMIN_PASS) { showToast('Password superadmin salah.', 'error'); i.value = ''; i.focus(); return; }
+      if (i.value !== EVAL_SUPERADMIN_PASS) { showToast('Password verifikasi salah.', 'error'); i.value = ''; i.focus(); return; }
       evalAkunRevealed = true;
       evalCloseAksiModal();
       evalRenderAkun();
     }
 
     const EVAL_AKUN_INPUT = 'mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500';
-    const evalSuperField = () => `<label class="block text-xs font-bold text-slate-700">Password superadmin
+    const evalSuperField = () => `<label class="block text-xs font-bold text-slate-700">Masukkan password verifikasi
       <input name="super" type="password" autocomplete="off" required class="${EVAL_AKUN_INPUT}" /></label>`;
 
     function evalSuperOk(ev) {
       const box = ev.target.elements.super;
       if (box.value === EVAL_SUPERADMIN_PASS) return true;
-      showToast('Password superadmin salah.', 'error');
+      showToast('Password verifikasi salah.', 'error');
       box.value = '';
       box.focus();
       return false;
@@ -8908,7 +8910,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const password = String(fd.get('password') || '');
       if (!nama || !pendek) { showToast('Nama lengkap dan nama singkat wajib diisi.', 'error'); return; }
       const same = (x, y) => x.toLowerCase() === y.toLowerCase();
-      if (evalAkunList.some(x => x.key !== key && (same(x.nama, nama) || same(x.pendek, pendek)))) { showToast('Nama departemen sudah terdaftar.', 'error'); return; }
+      if (evalAkunList.some(x => x.key !== key && (same(x.nama, nama) || same(x.pendek, pendek)))) { showToast('Nama akun sudah terdaftar.', 'error'); return; }
       evalAkunList = evalAkunList.map(x => x.key === key ? { ...x, nama, pendek, password: password || x.password } : x);
       evalRebuildDepts();
       evalCloseAksiModal();
@@ -8920,11 +8922,11 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
     function evalOpenAkunDelete(key) {
       const a = evalAkunList.find(x => x.key === key);
       if (!a) return;
-      if (evalAkunList.length <= 1) { showToast('Minimal satu departemen harus tersisa.', 'error'); return; }
+      if (evalAkunList.length <= 1) { showToast('Minimal satu akun harus tersisa.', 'error'); return; }
       const nDoc = evalRppkaList.filter(r => r.dept === key).length;
       const nIsi = evalIsianList.filter(r => r.dept === key).length;
       evalShowAksiModal(`Hapus Akun · ${escapeHtml(a.pendek)}`, `<form onsubmit="evalConfirmAkunDelete(event, '${key}')" class="space-y-3">
-        <p class="text-xs text-slate-700">Departemen <b>${escapeHtml(a.nama)}</b> akan dihapus permanen, beserta <b>${nDoc} RPPKA</b> dan <b>${nIsi} isian evaluasi</b> miliknya. Tindakan ini tidak bisa dibatalkan.</p>
+        <p class="text-xs text-slate-700">Akun <b>${escapeHtml(a.nama)}</b> akan dihapus permanen, beserta <b>${nDoc} RPPKA</b> dan <b>${nIsi} isian evaluasi</b> miliknya. Tindakan ini tidak bisa dibatalkan.</p>
         ${evalSuperField()}
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
@@ -8959,7 +8961,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const password = String(fd.get('password') || '');
       if (!nama || !pendek || !password) { showToast('Nama lengkap, nama singkat, dan password wajib diisi.', 'error'); return; }
       const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-      if (evalAkunList.some(a => same(a.nama, nama) || same(a.pendek, pendek))) { showToast('Nama departemen sudah terdaftar.', 'error'); return; }
+      if (evalAkunList.some(a => same(a.nama, nama) || same(a.pendek, pendek))) { showToast('Nama akun sudah terdaftar.', 'error'); return; }
       const slug = pendek.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dept';
       let key = slug, n = 2;
       while (evalAkunList.some(a => a.key === key) || key === 'dashboard' || key === 'laporan' || key === 'akun') key = `${slug}-${n++}`;
@@ -8967,7 +8969,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       evalRebuildDepts();
       await persistAndDualSync();
       renderEvaluasiAll();
-      showToast('Departemen ditambahkan.', 'success');
+      showToast('Akun ditambahkan.', 'success');
     }
 
     function evalRenderDeptInner() {
@@ -8979,17 +8981,17 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       if (!doc) {
         box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-5">
           <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${EVAL_DEPT_COLOR[d.key]}">Departemen</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${EVAL_DEPT_COLOR[d.key]}">Akun</p>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(d.nama)}</h2>
           </div>
           <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <li class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3"><span class="font-extrabold text-emerald-900">1. Tahun</span><br><span class="text-emerald-800">${evalYear} dipilih ✓</span></li>
-            <li class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3"><span class="font-extrabold text-emerald-900">2. Departemen</span><br><span class="text-emerald-800">${escapeHtml(d.pendek)} dipilih ✓</span></li>
+            <li class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3"><span class="font-extrabold text-emerald-900">2. Akun</span><br><span class="text-emerald-800">${escapeHtml(d.pendek)} dipilih ✓</span></li>
             <li class="rounded-xl border border-amber-300 bg-amber-50 p-3"><span class="font-extrabold text-amber-900">3. Unggah RPPKA</span><br><span class="text-amber-800">Menunggu berkas</span></li>
           </ol>
           <div class="rounded-2xl border-2 border-dashed border-slate-300 p-6 sm:p-8 text-center space-y-3">
             <p class="text-sm font-extrabold text-slate-800">Unggah berkas RPPKA ${evalYear} — ${escapeHtml(d.pendek)}</p>
-            <p class="text-xs text-slate-500 max-w-xl mx-auto">RPPKA menjadi rujukan pengisian capaian dan evaluasi. Setelah diunggah dan dikonfirmasi, LPPKA departemen ini tersusun otomatis dan Isian Evaluasi dapat diisi per pelaksanaan.</p>
+            <p class="text-xs text-slate-500 max-w-xl mx-auto">RPPKA menjadi rujukan pengisian capaian dan evaluasi. Setelah diunggah dan dikonfirmasi, LPPKA ini tersusun otomatis dan Isian Evaluasi dapat diisi per pelaksanaan.</p>
             <button type="button" onclick="evalPickRppka()" class="px-5 py-2.5 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-sm font-extrabold shadow-xs cursor-pointer">Pilih Berkas RPPKA (.xlsx)</button>
             <p class="text-[11px] text-slate-400">Kolom yang dibaca: No, Kegiatan, Tujuan, Sasaran, Indikator, Tempat, Waktu, Penerimaan, Belanja. Sheet “Master Proker” dari Instrumen Evaluasi juga dapat dipakai.</p>
           </div>
@@ -9004,7 +9006,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${EVAL_DEPT_COLOR[d.key]}">Departemen · ${evalYear}</p>
+            <p class="text-[10px] font-extrabold uppercase tracking-widest" style="color:${EVAL_DEPT_COLOR[d.key]}">Tahun ${evalYear}</p>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(d.nama)}</h2>
             <p class="text-[11px] text-slate-500 mt-0.5">RPPKA: <span class="font-bold text-slate-700">${escapeHtml(doc.nama_file || '-')}</span> · ${doc.kegiatan.length} kegiatan · diunggah ${escapeHtml(tgl)}</p>
           </div>
@@ -9137,7 +9139,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const file = ev.target.files && ev.target.files[0];
       if (!file) return;
       const dept = evalTab;
-      if (!evalGetDept(dept)) { showToast('Pilih departemen terlebih dahulu.', 'error'); return; }
+      if (!evalGetDept(dept)) { showToast('Pilih akun terlebih dahulu.', 'error'); return; }
       if (typeof window.XLSX === 'undefined') { showToast('Library Excel belum siap. Periksa koneksi internet.', 'error'); return; }
       const reader = new FileReader();
       reader.onload = e => {
@@ -9218,7 +9220,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       set('eval-prev-sub', `${escapeHtml(p.nama_file)} · ${p.kegiatan.length} kegiatan · total belanja ${evalRp(totalBel)}`);
       const notes = [];
       p.warnings.forEach(w => notes.push(`<div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">${escapeHtml(w)}</div>`));
-      if (exists) notes.push(`<div class="rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs text-sky-900">RPPKA ${p.year} untuk departemen ini sudah ada dan akan <b>diganti</b>. Isian evaluasi yang sudah terisi tetap tersimpan dan dihubungkan lewat kode kegiatan.</div>`);
+      if (exists) notes.push(`<div class="rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-xs text-sky-900">RPPKA ${p.year} untuk akun ini sudah ada dan akan <b>diganti</b>. Isian evaluasi yang sudah terisi tetap tersimpan dan dihubungkan lewat kode kegiatan.</div>`);
       if (orphan > 0) notes.push(`<div class="rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-900">${orphan} isian evaluasi lama memakai kode yang tidak ada di RPPKA baru. Datanya tetap tersimpan, tetapi tidak terhubung ke kegiatan.</div>`);
       if (perlu > 0) notes.push(`<div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">${perlu} kegiatan memiliki catatan pembacaan. Periksa kolom <b>Frekuensi</b>, <b>Target</b>, dan <b>Waktu</b>; semuanya dapat diubah langsung di tabel ini.</div>`);
       set('eval-prev-notes', notes.join(''));
@@ -9535,7 +9537,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const doc = evalDoc(evalYear, dept);
       if (!isSidakAdmin() || !doc) return;
       evalDoubleConfirm('Hapus RPPKA',
-        `Hapus RPPKA ${doc.tahun} departemen ${evalGetDept(dept).pendek} (${doc.kegiatan.length} kegiatan)? LPPKA-nya ikut hilang.`,
+        `Hapus RPPKA ${doc.tahun} ${evalGetDept(dept).pendek} (${doc.kegiatan.length} kegiatan)? LPPKA-nya ikut hilang.`,
         'RPPKA akan dihapus permanen beserta laporan dananya. Isian evaluasi tetap tersimpan dan terhubung lagi bila RPPKA dengan kode kegiatan yang sama diunggah ulang.',
         async () => {
           await evalRemoveDoc(doc);
@@ -9803,7 +9805,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const targetTxt = k.target_per ? `${evalNum(k.target_per)} ${k.satuan || ''}${monthly ? ' per pelaksanaan' : ''}`.trim() : '';
       const sections = [
         { judul: 'A. RENCANA (otomatis dari RPPKA)', rows: [
-          ['Departemen', d.nama], ['Tujuan', v(k.tujuan)], ['Sasaran', v(k.sasaran)], ['Indikator / frekuensi', v(k.indikator)],
+          ['Unit', d.nama], ['Tujuan', v(k.tujuan)], ['Sasaran', v(k.sasaran)], ['Indikator / frekuensi', v(k.indikator)],
           ['Waktu & tempat rencana', `${v(k.waktu) || '-'} | ${v(k.tempat) || '-'}`],
           ['Belanja setahun (Rp)', evalNum(k.belanja) + (k.frek ? `  (± ${evalNum(Math.round(perPel))} per pelaksanaan)` : '')]
         ] },
@@ -9830,6 +9832,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       return {
         judul: `LEMBAR EVALUASI PELAKSANAAN KEGIATAN ${year}`,
         sub: 'DPD Wahdah Islamiyah Pasangkayu',
+        ketua: `Ketua ${d.nama}`,
         kegiatan: `${k.kode} ${k.kegiatan}`,
         sections,
         file: `Lembar_Evaluasi_${k.kode}${r ? '_' + (monthly ? EVAL_BULAN[r.bulan - 1] : (normalizeIsoDateOnly(r.tanggal) || 'ke' + ke)) : '_kosong'}_${year}`
@@ -9844,7 +9847,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       return `<div class="eval-paper">
         <h1>${escapeHtml(model.judul)}</h1><h2>${escapeHtml(model.sub)}</h2>
         <table><tr><td class="lbl">Kegiatan</td><td colspan="3" style="font-weight:800">${escapeHtml(model.kegiatan)}</td></tr>${sec}</table>
-        <table class="sign"><tr><td>Pelaksana / PJ<br><br><br><br>(..............................)</td><td>Mengetahui, Ketua Departemen<br><br><br><br>(..............................)</td></tr></table>
+        <table class="sign"><tr><td>Pelaksana / PJ<br><br><br><br>(..............................)</td><td>Mengetahui, ${escapeHtml(model.ketua)}<br><br><br><br>(..............................)</td></tr></table>
       </div>`;
     }
 
@@ -9882,7 +9885,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         aoa.push([s.judul]);
         s.rows.forEach(row => aoa.push(row.length === 2 ? [row[0], row[1]] : row));
       });
-      aoa.push([], ['Pelaksana / PJ', '', '', 'Mengetahui, Ketua Departemen'], [], [], ['(..............................)', '', '', '(..............................)']);
+      aoa.push([], ['Pelaksana / PJ', '', '', 'Mengetahui, ' + model.ketua], [], [], ['(..............................)', '', '', '(..............................)']);
       return aoa;
     }
 
@@ -9934,14 +9937,14 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       }).join('');
       return `<div class="eval-paper lppka">
         <h1>LAPORAN EVALUASI PROGRAM KERJA/KEGIATAN DAN ANGGARAN TAHUN ${evalYear} M/${evalHijriYear(evalYear)} H</h1>
-        <h2>DEPARTEMEN ${escapeHtml(d.nama.toUpperCase())} — DPD WAHDAH ISLAMIYAH PASANGKAYU</h2>
+        <h2>${escapeHtml(d.nama.toUpperCase())} — DPD WAHDAH ISLAMIYAH PASANGKAYU</h2>
         <table><thead>
           <tr><th rowspan="2">NO</th><th rowspan="2">KEGIATAN</th><th rowspan="2">OUTPUT</th><th rowspan="2">OUTCOME</th><th colspan="2">INDIKATOR</th><th rowspan="2">TEMPAT</th><th rowspan="2">WAKTU</th><th colspan="2">PENERIMAAN</th><th colspan="2">BELANJA</th><th rowspan="2">KETERANGAN</th></tr>
           <tr><th>TARGET</th><th>REALISASI</th><th>TARGET</th><th>REALISASI</th><th>PERENCANAAN</th><th>REALISASI</th></tr>
         </thead><tbody>${body}
           <tr class="tot"><td colspan="8" class="r">JUMLAH</td><td class="r">${evalNum(total.pen_t)}</td><td class="r">${evalNum(total.pen_r)}</td><td class="r">${evalNum(total.bel_p)}</td><td class="r">${evalNum(total.bel_r)}</td><td></td></tr>
         </tbody></table>
-        <table class="sign"><tr><td>Pelaksana<br><br><br><br>(..............................)</td><td>Mengetahui, Ketua Departemen<br><br><br><br>(..............................)</td></tr></table>
+        <table class="sign"><tr><td>Pelaksana<br><br><br><br>(..............................)</td><td>Mengetahui, Ketua ${escapeHtml(d.nama)}<br><br><br><br>(..............................)</td></tr></table>
       </div>`;
     }
 
@@ -9955,7 +9958,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const { rows, total } = evalLppkaRows(evalYear, dept);
       const aoa = [
         [`LAPORAN EVALUASI PROGRAM KERJA/KEGIATAN DAN ANGGARAN TAHUN ${evalYear} M/${evalHijriYear(evalYear)} H`],
-        [`DEPARTEMEN ${d.nama.toUpperCase()} — DPD WAHDAH ISLAMIYAH PASANGKAYU`],
+        [`${d.nama.toUpperCase()} — DPD WAHDAH ISLAMIYAH PASANGKAYU`],
         ['NO', 'KEGIATAN', 'OUTPUT', 'OUTCOME', 'INDIKATOR', '', 'TEMPAT', 'WAKTU', 'PENERIMAAN', '', 'BELANJA', '', 'KETERANGAN'],
         ['', '', '', '', 'TARGET', 'REALISASI', '', '', 'TARGET', 'REALISASI', 'PERENCANAAN', 'REALISASI', '']
       ];
@@ -9983,7 +9986,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const rows = evalSortIsian(evalIsianFor(evalYear, dept));
       if (!rows.length) { showToast('Belum ada isian evaluasi untuk diunduh.', 'error'); return; }
       const ke = evalComputeKe(evalYear, dept);
-      const aoa = [['No', 'Kode', 'Kegiatan', 'Departemen', 'Pelaks. ke-', 'Periode / Tanggal', 'Jumlah Pelaksanaan', 'Status', 'Tempat', 'PJ', 'Capaian (hadir/unit)', 'Target', 'Satuan', '% Capaian', 'Output', 'Outcome', 'Penerimaan (Rp)', 'Belanja (Rp)', 'Daftar hadir', 'Foto', 'Notulen / catatan', 'Bukti keuangan', 'Link dokumentasi', 'Kendala', 'Solusi / tindak lanjut', 'Nilai', 'Predikat']];
+      const aoa = [['No', 'Kode', 'Kegiatan', 'Unit', 'Pelaks. ke-', 'Periode / Tanggal', 'Jumlah Pelaksanaan', 'Status', 'Tempat', 'PJ', 'Capaian (hadir/unit)', 'Target', 'Satuan', '% Capaian', 'Output', 'Outcome', 'Penerimaan (Rp)', 'Belanja (Rp)', 'Daftar hadir', 'Foto', 'Notulen / catatan', 'Bukti keuangan', 'Link dokumentasi', 'Kendala', 'Solusi / tindak lanjut', 'Nilai', 'Predikat']];
       rows.forEach((r, i) => {
         const k = evalFindKeg(evalYear, dept, r.kode) || {};
         const pc = evalPctCapaian(r, k);
