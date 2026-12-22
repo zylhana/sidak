@@ -8363,7 +8363,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         const tempat = uniq(terl.map(r => r.tempat)).join('; ');
         let realisasi = `${st.count} kali`;
         if (k.target_per && st.avg !== null) {
-          realisasi += ` / rata-rata ${Math.round(st.avg)} ${k.satuan || ''} (${Math.round(st.avg / k.target_per * 100)}%)`;
+          realisasi += ` / ${Number(k.frek) > 1 ? 'rata-rata ' : ''}${Math.round(st.avg)} ${k.satuan || ''} (${Math.round(st.avg / k.target_per * 100)}%)`;
         }
         let waktu = '';
         if (st.count > 0) {
@@ -8377,11 +8377,14 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         }
         let ket = st.count === 0 ? 'Belum terlaksana' : `${st.count >= (Number(k.frek) || 0) ? 'Tercapai' : 'Berjalan'} (${st.count} dari ${k.frek || 0} kali)`;
         if (st.gagalN > 0) ket += `; ditunda/batal ${st.gagalN} kali`;
-        if (st.kendala.length) ket += `. Kendala: ${st.kendala.join('; ')}`;
+        const pilih = new Set(Array.isArray(k.ket_pilih) ? k.ket_pilih : []);
+        const ambil = (pre, fld) => uniq(evalSortIsian(isian).filter(x => pilih.has(`${pre}:${x.id}`)).map(x => x[fld]));
+        const kPick = ambil('k', 'kendala'), sPick = ambil('s', 'solusi');
+        const dipilih = [kPick.length ? `Kendala: ${kPick.join('; ')}` : '', sPick.length ? `Solusi/tindak lanjut: ${sPick.join('; ')}` : ''].filter(Boolean).join('. ');
         rows.push({
           type: 'keg', kode: k.kode, no: k.no_keg, kegiatan: k.kegiatan, output, outcome,
           indikator: k.indikator || '', realisasi, tempat, waktu,
-          pen_t: Number(k.penerimaan) || 0, pen_r: st.pen, bel_p: Number(k.belanja) || 0, bel_r: st.bel, ket,
+          pen_t: Number(k.penerimaan) || 0, pen_r: st.pen, bel_p: Number(k.belanja) || 0, bel_r: st.bel, ket: dipilih || ket, ket_dipilih: Boolean(dipilih),
           n_isian: isian.length
         });
         total.pen_t += Number(k.penerimaan) || 0; total.pen_r += st.pen;
@@ -9015,6 +9018,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
             <button type="button" onclick="evalPickRppka()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-extrabold cursor-pointer">Ganti RPPKA</button>
             <button type="button" onclick="evalConfirmDeleteRppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer">Hapus RPPKA</button>
             <button type="button" onclick="evalDownloadLppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold cursor-pointer">Unduh LPPKA</button>
+            <button type="button" onclick="evalDownloadDanaLppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#007c7a] border border-slate-200 text-xs font-extrabold cursor-pointer">Unduh Laporan Dana</button>
             <button type="button" onclick="evalPrintLppka('${d.key}')" class="px-3.5 py-2 rounded-xl bg-sky-emerald-gradient hover:opacity-90 text-white text-xs font-extrabold shadow-xs cursor-pointer">Cetak LPPKA</button>
           </div>
         </div>
@@ -9053,7 +9057,8 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
           <td class="py-2.5 px-3 text-right">${evalDanaBtn(dept, r.kode, r.pen_r)}</td>
           <td class="py-2.5 px-3 text-right tabular-nums">${evalNum(r.bel_p)}</td>
           <td class="py-2.5 px-3 text-right">${evalDanaBtn(dept, r.kode, r.bel_r)}</td>
-          <td class="py-2.5 px-3 min-w-[11rem]"><span class="inline-block px-2 py-0.5 rounded-lg border text-[11px] font-bold ${evalKetClass(r.ket)}">${escapeHtml(r.ket)}</span></td>
+          <td class="py-2.5 px-3 min-w-[11rem]">${r.ket_dipilih ? `<span class="block text-xs text-slate-700">${escapeHtml(r.ket)}</span>` : `<span class="inline-block px-2 py-0.5 rounded-lg border text-[11px] font-bold ${evalKetClass(r.ket)}">${escapeHtml(r.ket)}</span>`}
+            <button type="button" onclick="evalOpenKet('${dept}', '${escapeHtml(r.kode)}')" class="print:hidden block mt-1 text-[11px] font-bold text-sky-700 hover:underline cursor-pointer">Pilih keterangan</button></td>
         </tr>`;
       }).join('');
       return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
@@ -9258,7 +9263,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         return o;
       });
       const old = evalDoc(p.year, p.dept);
-      if (old) clean.forEach(o => { const ok = old.kegiatan.find(x => x.kode === o.kode); if (ok && ok.dana) o.dana = ok.dana; });
+      if (old) clean.forEach(o => { const ok = old.kegiatan.find(x => x.kode === o.kode); if (ok && ok.dana) o.dana = ok.dana; if (ok && ok.ket_pilih) o.ket_pilih = ok.ket_pilih; });
       const id = `RPPKA-${p.year}-${p.dept}`;
       const doc = { id, tahun: p.year, dept: p.dept, nama_file: p.nama_file, diunggah: new Date().toISOString(), kegiatan: clean };
       const idx = evalRppkaList.findIndex(r => r.id === id);
@@ -9736,6 +9741,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
         <p class="mt-2 text-xs text-slate-700">Total pengeluaran (realisasi belanja): <b id="dana-t-bel"></b></p>
         <div class="flex justify-end gap-2 mt-6">
           <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">${ro ? 'Tutup' : 'Batal'}</button>
+          <button type="button" onclick="evalDownloadDanaKeg()" class="px-4 py-2 rounded-xl border border-sky-200 text-sky-800 text-xs font-extrabold cursor-pointer">Unduh Excel</button>
           ${ro ? '' : '<button type="button" onclick="evalSaveDana()" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Simpan</button>'}
         </div>`;
       evalDanaRefresh();
@@ -9763,9 +9769,7 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
       const c = evalDanaCtx;
       const k = c && evalFindKeg(c.year, c.dept, c.kode);
       if (!k || !isSidakAdmin()) return;
-      const masuk = c.draft.masuk.filter(x => Number(x.jumlah) > 0).map(x => ({ sumber: x.sumber, jumlah: Number(x.jumlah) }));
-      const keluar = c.draft.keluar.filter(x => String(x.uraian || '').trim() || (Number(x.volume) || 0) * (Number(x.harga) || 0) > 0)
-        .map(x => ({ jenis: x.jenis, uraian: String(x.uraian || '').trim(), volume: Number(x.volume) || 0, satuan: String(x.satuan || '').trim(), harga: Number(x.harga) || 0 }));
+      const { masuk, keluar } = evalDanaClean(c.draft);
       if (masuk.length || keluar.length) k.dana = { masuk, keluar }; else delete k.dana;
       evalDanaCtx = null;
       evalCloseAksiModal();
@@ -9962,6 +9966,223 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
 
     function evalPrintLppka(dept) {
       evalPrintHtml(`LPPKA_${evalGetDept(dept).pendek}_${evalYear}`, evalLppkaPaperHtml(dept), true);
+    }
+
+    // ---------- Pilih isi kolom Keterangan ----------
+    function evalOpenKet(dept, kode) {
+      const k = evalFindKeg(evalYear, dept, kode);
+      if (!k) return;
+      const pilih = new Set(Array.isArray(k.ket_pilih) ? k.ket_pilih : []);
+      const rows = evalSortIsian(evalIsianFor(evalYear, dept, kode));
+      const periode = r => r.bulan ? EVAL_BULAN[r.bulan - 1] : evalDateLabel(r);
+      const grup = (pre, fld, judul) => {
+        const items = rows.filter(r => evalCleanText(r[fld]));
+        return `<div><h4 class="text-xs font-extrabold text-slate-800 mb-2">${judul}</h4>${items.length ? items.map(r => `<label class="flex items-start gap-2 py-1.5 text-xs text-slate-700 cursor-pointer">
+          <input type="checkbox" name="ket" value="${pre}:${escapeHtml(r.id)}" ${pilih.has(`${pre}:${r.id}`) ? 'checked' : ''} class="mt-0.5 shrink-0" />
+          <span><b class="text-slate-500">${escapeHtml(periode(r))}</b> · ${escapeHtml(evalCleanText(r[fld]))}</span></label>`).join('') : '<p class="text-xs text-slate-500">Belum ada isian.</p>'}</div>`;
+      };
+      evalShowAksiModal(`Keterangan · ${escapeHtml(kode)}`, `<form onsubmit="evalSaveKet(event, '${dept}', '${escapeHtml(kode)}')" class="space-y-4">
+        <p class="text-xs text-slate-600">Pilih isian yang ingin ditampilkan pada kolom Keterangan LPPKA (boleh lebih dari satu). Jika tidak ada yang dipilih, kolom berisi status kegiatan.</p>
+        ${grup('k', 'kendala', 'Kendala')}${grup('s', 'solusi', 'Solusi / tindak lanjut')}
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="evalCloseAksiModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-emerald-gradient text-white text-xs font-extrabold cursor-pointer">Simpan</button>
+        </div></form>`);
+    }
+
+    async function evalSaveKet(ev, dept, kode) {
+      ev.preventDefault();
+      const k = evalFindKeg(evalYear, dept, kode);
+      if (!k || !isSidakAdmin()) return;
+      const ids = Array.from(ev.target.querySelectorAll('input[name="ket"]:checked')).map(i => i.value);
+      if (ids.length) k.ket_pilih = ids; else delete k.ket_pilih;
+      evalCloseAksiModal();
+      await persistAndDualSync();
+      renderEvaluasiAll();
+      showToast('Keterangan diperbarui.', 'success');
+    }
+
+    // ---------- Unduh Laporan Penggunaan Dana (Excel) ----------
+    function evalDanaClean(dr) {
+      const masuk = (dr.masuk || []).filter(x => Number(x.jumlah) > 0).map(x => ({ sumber: x.sumber, jumlah: Number(x.jumlah) }));
+      const keluar = (dr.keluar || []).filter(x => String(x.uraian || '').trim() || (Number(x.volume) || 0) * (Number(x.harga) || 0) > 0)
+        .map(x => ({ jenis: x.jenis, uraian: String(x.uraian || '').trim(), volume: Number(x.volume) || 0, satuan: String(x.satuan || '').trim(), harga: Number(x.harga) || 0 }));
+      return { masuk, keluar };
+    }
+
+    const EVAL_XL_MONEY = '#,##0;-#,##0;"-"';
+    const evalXlFont = (o = {}) => ({ name: 'Calibri', size: 11, ...o });
+    const evalXlFill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+    function evalXlBorder() { const t = { style: 'thin', color: { argb: 'FF7F7F7F' } }; return { top: t, left: t, bottom: t, right: t }; }
+
+    function evalXlSheet(wb, name, widths, judul) {
+      const ws = wb.addWorksheet(name.replace(/[\\/?*\[\]:]/g, '').slice(0, 31), {
+        views: [{ showGridLines: false }],
+        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+          margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.3, footer: 0.3 } },
+        headerFooter: { oddFooter: '&CHalaman &P dari &N' }
+      });
+      ws.columns = widths.map(w => ({ width: w }));
+      judul.forEach((t, i) => {
+        ws.mergeCells(i + 1, 1, i + 1, widths.length);
+        const c = ws.getCell(i + 1, 1);
+        c.value = t;
+        c.font = evalXlFont({ size: i === 0 ? 14 : 12, bold: true });
+        c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+        ws.getRow(i + 1).height = i === 0 ? 24 : 20;
+      });
+      return ws;
+    }
+
+    function evalXlCell(ws, r, sp, v, o) {
+      if (sp.w > 1) ws.mergeCells(r, sp.c, r, sp.c + sp.w - 1);
+      ws.getCell(r, sp.c).value = v;
+      const border = evalXlBorder();
+      for (let c = sp.c; c < sp.c + sp.w; c++) {
+        const cell = ws.getCell(r, c);
+        cell.font = o.font; cell.border = border; cell.alignment = o.al;
+        if (o.fill) cell.fill = o.fill;
+        if (o.fmt) cell.numFmt = o.fmt;
+      }
+    }
+
+    // spec: [{c: kolom awal, w: lebar gabungan}], mengembalikan baris kosong berikutnya
+    function evalXlTable(ws, r0, spec, heads, rows, aligns, fmts) {
+      const spanW = sp => { let w = 0; for (let c = sp.c; c < sp.c + sp.w; c++) w += ws.getColumn(c).width || 10; return w; };
+      const est = (v, w) => String(v).split('\n').reduce((n, t) => n + Math.max(1, Math.ceil(t.length / Math.max(1, w * 1.05))), 0);
+      spec.forEach((sp, i) => evalXlCell(ws, r0, sp, heads[i], { font: evalXlFont({ bold: true }), fill: evalXlFill('FFD9D9D9'), al: { horizontal: 'center', vertical: 'middle', wrapText: true } }));
+      ws.getRow(r0).height = Math.max(22, Math.max(...heads.map((h, i) => est(h, spanW(spec[i])))) * 15 + 7);
+      if (!rows.length) {
+        const last = spec[spec.length - 1];
+        evalXlCell(ws, r0 + 1, { c: 1, w: last.c + last.w - 1 }, 'Belum ada data.', { font: evalXlFont({ italic: true, color: { argb: 'FF6B7280' } }), al: { horizontal: 'center', vertical: 'middle' } });
+        return r0 + 2;
+      }
+      rows.forEach((vals, j) => {
+        const rn = r0 + 1 + j;
+        let lines = 1;
+        spec.forEach((sp, i) => {
+          const v = vals[i];
+          const al = aligns[i] || 'left';
+          evalXlCell(ws, rn, sp, v === '' || v === undefined ? null : v, { font: evalXlFont(), fmt: fmts[i], al: { horizontal: al, vertical: 'middle', wrapText: true, indent: al === 'center' ? 0 : 1 } });
+          if (typeof v === 'string') lines = Math.max(lines, est(v, spanW(sp)));
+        });
+        ws.getRow(rn).height = Math.max(20, lines * 15 + 5);
+      });
+      return r0 + 1 + rows.length;
+    }
+
+    // baris label (digabung kolom 1..labelEnd) diikuti nilai pada kolom berikutnya
+    function evalXlTotal(ws, r, labelEnd, label, values, o = {}) {
+      const bold = o.bold !== false;
+      evalXlCell(ws, r, { c: 1, w: labelEnd }, label, { font: evalXlFont({ bold }), fill: o.fill === false ? null : evalXlFill('FFF2F2F2'), al: { horizontal: 'right', vertical: 'middle', indent: 1 } });
+      values.forEach((v, i) => evalXlCell(ws, r, { c: labelEnd + 1 + i, w: 1 }, v, { font: evalXlFont({ bold }), fill: o.fill === false ? null : evalXlFill('FFF2F2F2'), fmt: EVAL_XL_MONEY, al: { horizontal: 'right', vertical: 'middle', indent: 1 } }));
+      ws.getRow(r).height = 21;
+      return r + 1;
+    }
+
+    function evalXlSection(ws, r, ncol, text) {
+      ws.mergeCells(r, 1, r, ncol);
+      const c = ws.getCell(r, 1);
+      c.value = text;
+      c.font = evalXlFont({ bold: true });
+      c.fill = evalXlFill('FFB7E1CD');
+      c.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+      ws.getRow(r).height = 21;
+      return r + 1;
+    }
+
+    function evalBuildDanaKegWorkbook(Lib, d, year, k, dana, real) {
+      const wb = new Lib.Workbook();
+      const ws = evalXlSheet(wb, `Dana ${k.kode}`, [6, 30, 38, 10, 12, 17, 19],
+        ['LAPORAN PENGGUNAAN DANA', `${k.kode} ${k.kegiatan}`, `${d.nama} — DPD WAHDAH ISLAMIYAH PASANGKAYU · TAHUN ${year}`]);
+      const t = evalDanaTotals({ dana });
+      let r = evalXlSection(ws, 5, 7, 'A. PEMASUKAN');
+      r = evalXlTable(ws, r, [{ c: 1, w: 1 }, { c: 2, w: 2 }, { c: 4, w: 3 }, { c: 7, w: 1 }], ['No', 'Sumber Dana', 'Perhitungan', 'Jumlah (Rp)'],
+        dana.masuk.map((x, i) => [String(i + 1), x.sumber, x.sumber === 'Kas DPD' ? 'Kas DPD, tidak dihitung ke realisasi penerimaan' : 'Masuk realisasi penerimaan', x.jumlah]),
+        ['center', 'left', 'left', 'right'], [null, null, null, EVAL_XL_MONEY]);
+      r = evalXlTotal(ws, r, 6, 'Total pemasukan', [t.pen + t.kas]);
+      r = evalXlTotal(ws, r, 6, 'Dari Kas DPD (tidak dihitung)', [t.kas], { bold: false, fill: false });
+      r = evalXlTotal(ws, r, 6, 'Masuk realisasi penerimaan', [real.pen]);
+      r = evalXlSection(ws, r + 1, 7, 'B. PENGELUARAN');
+      r = evalXlTable(ws, r, [1, 2, 3, 4, 5, 6, 7].map(c => ({ c, w: 1 })), ['No', 'Jenis Pengeluaran', 'Uraian/Item', 'Volume', 'Satuan', 'Harga Satuan (Rp)', 'Jumlah (Rp)'],
+        dana.keluar.map((x, i) => [String(i + 1), x.jenis, x.uraian, x.volume, x.satuan, x.harga, (Number(x.volume) || 0) * (Number(x.harga) || 0)]),
+        ['center', 'left', 'left', 'right', 'left', 'right', 'right'], [null, null, null, '#,##0.##', null, EVAL_XL_MONEY, EVAL_XL_MONEY]);
+      r = evalXlTotal(ws, r, 6, 'Total pengeluaran', [t.bel]);
+      r = evalXlTotal(ws, r, 6, 'Realisasi belanja', [real.bel]);
+      r = evalXlSection(ws, r + 1, 7, 'C. RINGKASAN ANGGARAN');
+      [['Rencana penerimaan (RPPKA)', Number(k.penerimaan) || 0], ['Realisasi penerimaan', real.pen], ['Rencana belanja (RPPKA)', Number(k.belanja) || 0], ['Realisasi belanja', real.bel]]
+        .forEach(([l, v]) => { r = evalXlTotal(ws, r, 6, l, [v], { bold: false, fill: false }); });
+      return wb;
+    }
+
+    function evalBuildDanaLppkaWorkbook(Lib, d, year, items) {
+      const wb = new Lib.Workbook();
+      const judul = sub => ['LAPORAN PENGGUNAAN DANA', `${sub} · TAHUN ${year}`, `${d.nama} — DPD WAHDAH ISLAMIYAH PASANGKAYU`];
+      const sum = (a, f) => a.reduce((x, y) => x + f(y), 0);
+      // Ringkasan
+      const w1 = evalXlSheet(wb, 'Ringkasan', [6, 10, 42, 18, 18, 16, 18, 18, 24], judul('RINGKASAN PER KEGIATAN'));
+      const sumber = it => { const t = evalDanaTotals(it.k); return t.hasMasuk || t.hasKeluar ? 'Rincian dana' : (it.r.pen_r || it.r.bel_r ? 'Total isian evaluasi' : '-'); };
+      let r = evalXlTable(w1, 5, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(c => ({ c, w: 1 })),
+        ['No', 'Kode', 'Kegiatan', 'Rencana Penerimaan (Rp)', 'Realisasi Penerimaan (Rp)', 'Kas DPD (Rp)', 'Rencana Belanja (Rp)', 'Realisasi Belanja (Rp)', 'Sumber Data'],
+        items.map((it, i) => [String(i + 1), it.r.kode, it.r.kegiatan, it.r.pen_t, it.r.pen_r, evalDanaTotals(it.k).kas, it.r.bel_p, it.r.bel_r, sumber(it)]),
+        ['center', 'center', 'left', 'right', 'right', 'right', 'right', 'right', 'left'], [null, null, null, ...Array(5).fill(EVAL_XL_MONEY), null]);
+      evalXlTotal(w1, r, 3, 'JUMLAH', [sum(items, it => it.r.pen_t), sum(items, it => it.r.pen_r), sum(items, it => evalDanaTotals(it.k).kas), sum(items, it => it.r.bel_p), sum(items, it => it.r.bel_r)]);
+      // Pemasukan
+      const masuk = [];
+      items.forEach(it => ((it.k.dana && it.k.dana.masuk) || []).forEach(x => masuk.push([it.r.kode, it.r.kegiatan, x.sumber, x.sumber === 'Kas DPD' ? 'Kas DPD, tidak dihitung ke realisasi' : 'Masuk realisasi penerimaan', x.jumlah])));
+      const w2 = evalXlSheet(wb, 'Pemasukan', [6, 10, 42, 30, 36, 18], judul('RINCIAN PEMASUKAN'));
+      r = evalXlTable(w2, 5, [1, 2, 3, 4, 5, 6].map(c => ({ c, w: 1 })), ['No', 'Kode', 'Kegiatan', 'Sumber Dana', 'Perhitungan', 'Jumlah (Rp)'],
+        masuk.map((m, i) => [String(i + 1), ...m]), ['center', 'center', 'left', 'left', 'left', 'right'], [null, null, null, null, null, EVAL_XL_MONEY]);
+      r = evalXlTotal(w2, r, 5, 'Total pemasukan', [sum(masuk, m => m[4])]);
+      evalXlTotal(w2, r, 5, 'Masuk realisasi penerimaan (di luar Kas DPD)', [sum(masuk.filter(m => m[2] !== 'Kas DPD'), m => m[4])]);
+      // Pengeluaran
+      const keluar = [];
+      items.forEach(it => ((it.k.dana && it.k.dana.keluar) || []).forEach(x => keluar.push([it.r.kode, it.r.kegiatan, x.jenis, x.uraian, x.volume, x.satuan, x.harga, (Number(x.volume) || 0) * (Number(x.harga) || 0)])));
+      const w3 = evalXlSheet(wb, 'Pengeluaran', [6, 10, 38, 26, 34, 10, 12, 17, 18], judul('RINCIAN PENGELUARAN'));
+      r = evalXlTable(w3, 5, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(c => ({ c, w: 1 })), ['No', 'Kode', 'Kegiatan', 'Jenis Pengeluaran', 'Uraian/Item', 'Volume', 'Satuan', 'Harga Satuan (Rp)', 'Jumlah (Rp)'],
+        keluar.map((x, i) => [String(i + 1), ...x]), ['center', 'center', 'left', 'left', 'left', 'right', 'left', 'right', 'right'], [null, null, null, null, null, '#,##0.##', null, EVAL_XL_MONEY, EVAL_XL_MONEY]);
+      evalXlTotal(w3, r, 8, 'Total pengeluaran', [sum(keluar, x => x[7])]);
+      return wb;
+    }
+
+    async function evalXlSave(wb, nama) {
+      const buf = await wb.xlsx.writeBuffer();
+      const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nama;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    async function evalXlReady() {
+      try { await evalLoadExcelJS(); return true; } catch (e) { showToast('Pustaka Excel tidak dapat dimuat. Periksa koneksi internet.', 'error'); return false; }
+    }
+
+    async function evalDownloadDanaKeg() {
+      const c = evalDanaCtx;
+      const k = c && evalFindKeg(c.year, c.dept, c.kode);
+      const d = c && evalGetDept(c.dept);
+      if (!k || !d || !(await evalXlReady())) return;
+      const dana = evalDanaClean(c.draft);
+      const t = evalDanaTotals({ dana });
+      const isi = evalIsianFor(c.year, c.dept, c.kode);
+      const real = {
+        pen: dana.masuk.length ? t.pen : isi.reduce((a, x) => a + (Number(x.penerimaan) || 0), 0),
+        bel: dana.keluar.length ? t.bel : isi.reduce((a, x) => a + (Number(x.belanja) || 0), 0)
+      };
+      await evalXlSave(evalBuildDanaKegWorkbook(window.ExcelJS, d, c.year, k, dana, real), `Laporan_Dana_${c.kode.replace(/[^A-Za-z0-9.-]/g, '')}_${d.pendek.replace(/[^A-Za-z]/g, '')}_${c.year}.xlsx`);
+      showToast('Laporan dana diunduh.', 'success');
+    }
+
+    async function evalDownloadDanaLppka(dept) {
+      const d = evalGetDept(dept);
+      if (!d || !(await evalXlReady())) return;
+      const items = evalLppkaRows(evalYear, dept).rows.filter(r => r.type === 'keg').map(r => ({ r, k: evalFindKeg(evalYear, dept, r.kode) })).filter(it => it.k);
+      await evalXlSave(evalBuildDanaLppkaWorkbook(window.ExcelJS, d, evalYear, items), `Laporan_Dana_LPPKA_${d.pendek.replace(/[^A-Za-z]/g, '')}_${evalYear}.xlsx`);
+      showToast('Laporan dana LPPKA diunduh.', 'success');
     }
 
     // ---------- Unduhan LPPKA berformat (ExcelJS) ----------
