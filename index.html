@@ -1991,6 +1991,7 @@
                 <select id="eval-year" onchange="evalSetYear(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"></select>
               </label>
               <div id="eval-tabs" class="inline-flex max-w-full overflow-x-auto p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start" role="tablist"></div>
+              <button type="button" onclick="evalOpenLaporan()" class="md:ml-auto self-start px-4 py-2 rounded-xl bg-[#007c7a] hover:bg-[#00605e] text-white text-sm font-extrabold cursor-pointer whitespace-nowrap">Buat Dokumen Laporan</button>
             </div>
 
             <div id="eval-panel-dashboard"></div>
@@ -9966,6 +9967,175 @@ ALTER TABLE public.sidak_data_utama ADD CONSTRAINT sidak_data_utama_tipe_data_ch
 
     function evalPrintLppka(dept) {
       evalPrintHtml(`LPPKA_${evalGetDept(dept).pendek}_${evalYear}`, evalLppkaPaperHtml(dept), true);
+    }
+
+    // ---------- Dokumen Laporan lengkap (sampul, daftar isi, infografis, grafik, evaluasi, LPPKA, dana) ----------
+    function evalOpenLaporan() {
+      const opt = (arr, sel) => arr.map(([v, t]) => `<option value="${v}"${String(v) === String(sel) ? ' selected' : ''}>${escapeHtml(String(t))}</option>`).join('');
+      const bulan = EVAL_BULAN.map((b, i) => [i + 1, b]);
+      const sel = (id, label, html, extra = '') => `<label class="block text-xs font-bold text-slate-700">${label}<select id="${id}" ${extra} class="mt-1 w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white">${html}</select></label>`;
+      const preset = [['1-12', 'Tahunan'], ['1-6', 'Semester I'], ['7-12', 'Semester II'], ['1-3', 'Triwulan I'], ['4-6', 'Triwulan II'], ['7-9', 'Triwulan III'], ['10-12', 'Triwulan IV'], ['', 'Pilih bulan sendiri']];
+      evalShowAksiModal('Buat Dokumen Laporan', `<div class="space-y-3">
+        ${sel('lap-year', 'Tahun program', opt(evalYearOptions().map(y => [y, y]), evalYear))}
+        ${sel('lap-preset', 'Periode', opt(preset, '1-12'), `onchange="if(this.value){const p=this.value.split('-');document.getElementById('lap-a').value=p[0];document.getElementById('lap-b').value=p[1];}"`)}
+        <div class="grid grid-cols-2 gap-3">${['a', 'b'].map((x, i) => sel('lap-' + x, i ? 'Sampai bulan' : 'Dari bulan', opt(bulan, i ? 12 : 1), `onchange="document.getElementById('lap-preset').value=''"`)).join('')}</div>
+        ${sel('lap-unit', 'Unit', opt([['ALL', 'Semua unit'], ...EVAL_DEPTS.map(d => [d.key, d.nama])], 'ALL'))}
+        <button type="button" onclick="evalBuatLaporan()" class="w-full py-2.5 rounded-xl bg-[#007c7a] text-white text-sm font-extrabold cursor-pointer">Tampilkan dokumen</button></div>`);
+    }
+
+    // Hitung dengan isian yang dibatasi periode, lalu kembalikan data asli (sinkron).
+    function evalLapScope(year, a, b, fn) {
+      const list = evalIsianList, yr = evalYear, saved = [];
+      evalYear = year;
+      try {
+        if (a > 1 || b < 12) {
+          evalIsianList = list.filter(i => { const m = evalIsianMonth(i); return i.tahun !== year || (m >= a && m <= b); });
+          evalRppkaList.filter(d => d.tahun === year).forEach(d => d.kegiatan.forEach(k => {
+            if (k.dana && !evalIsianFor(year, d.dept, k.kode).some(r => evalIsTerlaksana(r.status))) { saved.push([k, k.dana]); delete k.dana; }
+          }));
+        }
+        return fn();
+      } finally { evalIsianList = list; evalYear = yr; saved.forEach(([k, v]) => { k.dana = v; }); }
+    }
+
+    function evalLapSections(year, a, b, depts, periode) {
+      const e = v => escapeHtml(String(v ?? '')), n = b - a + 1;
+      const pct = (x, y) => y > 0 ? Math.round(x / y * 100) : null;
+      const pt = x => x === null ? '–' : x + '%';
+      const table = (cap, heads, rows, cls = '') => `<table class="${cls}"><caption>${e(cap)}</caption><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${heads.length}" class="c">Belum ada data</td></tr>`}</tbody></table>`;
+      const tr = (cells, cls = '') => `<tr class="${cls}">${cells.map(c => typeof c === 'number' ? `<td class="r">${evalNum(c)}</td>` : `<td>${c}</td>`).join('')}</tr>`;
+
+      const sums = depts.map(d => { const s = evalSummaryDept(year, d.key); s.d = d; s.target = s.hasDoc ? Math.round(s.tf * n / 12) : 0; return s; });
+      const T = k => sums.reduce((t, s) => t + (s[k] || 0), 0);
+      const nilai = sums.flatMap(s => s.nilai), rata = nilai.length ? Math.round(nilai.reduce((x, y) => x + y, 0) / nilai.length) : null;
+      const freq = pct(T('tr'), T('target')), serap = pct(T('br'), T('bp'));
+
+      const bulan = Array(12).fill(0), status = EVAL_STATUS.map(() => 0), kendala = [], evalTables = [], danaDetail = [];
+      sums.forEach(s => {
+        const rows = [];
+        evalKegList(year, s.d.key).forEach(k => {
+          const isian = evalIsianFor(year, s.d.key, k.kode), st = evalStatsKeg(k, isian);
+          isian.forEach(r => { const i = EVAL_STATUS.indexOf(r.status); if (i >= 0) status[i] += evalRowCount(k, r); });
+          st.terl.forEach(r => { const m = evalIsianMonth(r); if (m) bulan[m - 1] += evalRowCount(k, r); });
+          const target = Math.round((Number(k.frek) || 0) * n / 12), p = pct(st.count, target);
+          const nk = st.nilai.length ? Math.round(st.nilai.reduce((x, y) => x + y, 0) / st.nilai.length) : null;
+          const solusi = [...new Set(isian.map(r => evalCleanText(r.solusi)).filter(Boolean))];
+          st.kendala.forEach(x => kendala.push([s.d.pendek, k.kegiatan, x, solusi.join('; ')]));
+          rows.push(tr([e(k.kegiatan), target, st.count, pt(p), nk === null ? '–' : `${nk} (${e(evalPredikat(nk))})`, e(st.kendala.join('; ') || '–'), e(solusi.join('; ') || '–')]));
+          const keluar = (k.dana && k.dana.keluar) || [];
+          keluar.forEach(x => danaDetail.push(tr([e(s.d.pendek), e(k.kegiatan), e(x.jenis), e(x.uraian), `${e(x.volume)} ${e(x.satuan)}`, Number(x.harga) || 0, (Number(x.volume) || 0) * (Number(x.harga) || 0)])));
+          if (!keluar.length && st.bel) danaDetail.push(tr([e(s.d.pendek), e(k.kegiatan), '–', 'Dari isian kegiatan', '–', '–', st.bel]));
+        });
+        evalTables.push(table(s.d.nama, ['Kegiatan', 'Target', 'Realisasi', 'Capaian', 'Nilai', 'Kendala', 'Solusi'], rows));
+      });
+
+      const donut = (val, label, sub, warna) => `<div class="donut"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="12"/><circle cx="50" cy="50" r="40" fill="none" stroke="${warna}" stroke-width="12" stroke-dasharray="${Math.min(val || 0, 100) * 2.513} 252" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#0b2e4f">${pt(val)}</text></svg><b>${label}</b><small>${sub}</small></div>`;
+      const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+      const bar = (label, val, max, warna, txt) => `<div class="bar"><span>${e(label)}</span><i><u style="width:${max > 0 ? Math.min(val / max * 100, 100) : 0}%;background:${warna}"></u></i><em>${txt}</em></div>`;
+      const warna = s => EVAL_DEPT_COLOR[s.d.key] || '#0077b6';
+      const group = (judul, isi) => `<div class="box"><h3>${judul}</h3>${isi}</div>`;
+      const maxBln = Math.max(1, ...bulan), maxDana = Math.max(1, ...sums.map(s => Math.max(s.bp, s.br)));
+      const bulanan = `<div class="cols">${bulan.slice(a - 1, b).map((v, i) => `<div><em>${v}</em><u style="height:${v / maxBln * 100}px"></u><span>${EVAL_BULAN[a - 1 + i].slice(0, 3)}</span></div>`).join('')}</div>`;
+      const ttd = `<div class="ttd"><p>Mengetahui,<br>Ketua DPD<br><br><br><br>(..............................)</p><p>Pasangkayu, ${new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}<br>Sekretaris DPD<br><br><br><br>(..............................)</p></div>`;
+      const catatan = n < 12 ? `<p class="note">Target frekuensi dihitung proporsional (${n}/12 dari target tahunan). Anggaran adalah pagu setahun. Rincian dana tidak bertanggal, sehingga ditampilkan utuh untuk kegiatan yang terlaksana pada periode ini.</p>` : '';
+
+      const lppka = [];
+      sums.filter(s => s.hasDoc).forEach(s => {
+        const box = document.createElement('div'); box.innerHTML = evalLppkaPaperHtml(s.d.key);
+        const [t, sign] = box.querySelectorAll('table');
+        t.className = 'lppka'; t.insertAdjacentHTML('afterbegin', `<caption>${e(s.d.nama)} (${e(periode)})</caption>`);
+        sign.className = 'sign'; lppka.push(t.outerHTML, sign.outerHTML);
+      });
+
+      return [
+        { t: 'Kata Pengantar', blocks: [`<div class="prose"><p>Alhamdulillah, segala puji bagi Allah Subhanahu wa Ta’ala. Shalawat dan salam semoga tercurah kepada Rasulullah shallallahu ‘alaihi wa sallam.</p><p>Laporan ini memuat evaluasi pelaksanaan program kerja, LPPKA, dan penggunaan dana ${e(depts.map(d => d.nama).join(', '))} DPD Wahdah Islamiyah Pasangkayu untuk periode ${e(periode)}. Semoga menjadi bahan muhasabah dan dasar perbaikan program berikutnya.</p>${catatan}</div>`] },
+        { t: 'Infografis Capaian', blocks: [`<div class="tiles">${tile(T('nKeg'), 'Program kegiatan')}${tile(T('tr'), 'Pelaksanaan terlaksana')}${tile(T('gagal'), 'Ditunda atau batal')}${tile(evalRp(T('br')), 'Realisasi belanja')}</div>`,
+          `<div class="donuts">${donut(freq, 'Capaian frekuensi', `${T('tr')} dari ${T('target')} target`, '#009688')}${donut(serap, 'Serapan anggaran', `dari ${evalRp(T('bp'))}`, '#0077b6')}${donut(rata, 'Nilai rata-rata', rata === null ? 'Belum dinilai' : e(evalPredikat(rata)), '#f59e0b')}</div>`] },
+        { t: 'Grafik Pelaksanaan dan Anggaran', blocks: [group('Capaian frekuensi per unit', sums.map(s => bar(s.d.pendek, s.tr, s.target, warna(s), pt(pct(s.tr, s.target)))).join('')),
+          group('Anggaran dan realisasi belanja', sums.map(s => bar(s.d.pendek + ' anggaran', s.bp, maxDana, '#94a3b8', evalRp(s.bp)) + bar(s.d.pendek + ' realisasi', s.br, maxDana, warna(s), evalRp(s.br))).join('')),
+          group('Pelaksanaan per bulan', bulanan), group('Status pelaksanaan', EVAL_STATUS.map((x, i) => bar(x, status[i], status.reduce((p, q) => p + q, 0), ['#009688', '#0077b6', '#f59e0b', '#dc2626'][i], status[i])).join(''))] },
+        { t: 'Evaluasi Pelaksanaan Kegiatan', blocks: evalTables },
+        { t: 'LPPKA', blocks: lppka.length ? lppka : ['<p>Belum ada data RPPKA.</p>'] },
+        { t: 'Laporan Penggunaan Dana', blocks: [table('Rekapitulasi dana (Rp)', ['Unit', 'Anggaran', 'Penerimaan', 'Belanja', 'Selisih anggaran', 'Serapan'],
+            [...sums.map(s => tr([e(s.d.nama), s.bp, s.pen_r, s.br, s.bp - s.br, pt(pct(s.br, s.bp))])), tr(['JUMLAH', T('bp'), T('pen_r'), T('br'), T('bp') - T('br'), pt(serap)], 'tot')]),
+          table('Rincian belanja (Rp)', ['Unit', 'Kegiatan', 'Jenis', 'Uraian', 'Volume', 'Harga', 'Jumlah'], danaDetail)] },
+        { t: 'Kesimpulan dan Tindak Lanjut', blocks: [`<div class="prose"><p>Pada periode ${e(periode)} terlaksana ${T('tr')} dari ${T('target')} target pelaksanaan (${pt(freq)}), dengan belanja ${evalRp(T('br'))} atau ${pt(serap)} dari anggaran setahun. ${T('gagal')} pelaksanaan ditunda atau batal.</p></div>`,
+          table('Kendala dan tindak lanjut', ['Unit', 'Kegiatan', 'Kendala', 'Tindak lanjut'], kendala.map(r => tr(r.map(x => e(x || '–'))))), ttd] }
+      ];
+    }
+
+    const EVAL_LAP_CSS = `@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#64748b;font:10.5px/1.45 'Segoe UI',Arial,sans-serif;color:#1e293b}
+      .pg{width:297mm;height:209.5mm;margin:0 auto 12px;background:#fff;padding:10mm 12mm;display:flex;flex-direction:column;overflow:hidden;break-after:page}
+      header{border-bottom:3px solid #009688;padding-bottom:5px;margin-bottom:10px}header h2{margin:0;font-size:19px;color:#0b2e4f}.bd{flex:1;min-height:0;overflow:hidden;display:flow-root}footer{display:flex;justify-content:space-between;color:#64748b;font-size:9px;padding-top:5px}
+      table{width:100%;border-collapse:collapse;margin-bottom:12px}caption{text-align:left;font-weight:800;font-size:12px;color:#007c7a;padding:4px 0}th{background:#0b2e4f;color:#fff}th,td{border:1px solid #cbd5e1;padding:3px 5px;vertical-align:top}tbody tr:nth-child(even){background:#f1f5f9}.r{text-align:right;white-space:nowrap}.c{text-align:center}.tot,.prog{font-weight:800;background:#e0f2f1!important}
+      .lppka{font-size:8px}.lppka th,.lppka td{padding:2px 3px}.sign td{border:0;text-align:center;background:#fff}
+      .prose{font-size:14px;line-height:1.8;max-width:220mm;text-align:justify}.note{font-size:11px;border-left:4px solid #f59e0b;padding-left:10px}
+      .tiles,.donuts{display:flex;gap:12px;margin-bottom:16px}.tile{flex:1;background:#0b2e4f;color:#fff;border-radius:12px;padding:16px;border-bottom:6px solid #f59e0b}.tile b{display:block;font-size:26px}.donut{flex:1;text-align:center}.donut svg{width:56mm;height:56mm}.donut b,.donut small{display:block;font-size:13px}
+      h3{margin:6px 0;color:#007c7a}.bar{display:flex;gap:8px;align-items:center;margin:4px 0}.bar span{width:44mm}.bar i{flex:1;height:11px;background:#e2e8f0;border-radius:6px}.bar u{display:block;height:100%;border-radius:6px}.bar em{width:28mm;font-style:normal;font-weight:700}
+      .cols{display:flex;gap:8px;align-items:flex-end;height:140px}.cols div{flex:1;text-align:center}.cols u{display:block;background:#009688;border-radius:4px 4px 0 0}.cols em{font-style:normal}
+      .ttd{display:flex;justify-content:space-around;text-align:center;margin-top:14px}
+      .cover{background:linear-gradient(135deg,#0b2e4f 0%,#005f73 60%,#009688 100%);color:#fff;align-items:center;justify-content:center;text-align:center;border-bottom:10mm solid #f59e0b}.cover img{height:48mm;max-width:120mm;object-fit:contain;background:#fff;border-radius:16px;padding:10px}.cover h1{font-size:36px;line-height:1.2;margin:22px 0 10px}.cover p{font-size:16px;margin:4px}.cover strong{margin-top:14px;padding:7px 22px;border:2px solid #fff;border-radius:30px;font-size:15px}
+      .toc a{display:flex;gap:8px;font-size:15px;padding:9px 0;color:inherit;text-decoration:none;border-bottom:1px dotted #94a3b8}.toc a span{margin-left:auto;font-weight:800}
+      @media print{body{background:#fff;zoom:1!important}.pg{margin:0}}`;
+
+    function evalBuatLaporan() {
+      const val = id => document.getElementById(id).value;
+      const year = Number(val('lap-year')), a = Number(val('lap-a')), b = Number(val('lap-b')), unit = val('lap-unit');
+      if (a > b) { showToast('Bulan awal tidak boleh melewati bulan akhir.', 'error'); return; }
+      const depts = EVAL_DEPTS.filter(d => unit === 'ALL' || d.key === unit);
+      const periode = (a === 1 && b === 12) ? `Tahunan ${year}` : a === b ? `${EVAL_BULAN[a - 1]} ${year}` : `${EVAL_BULAN[a - 1]} – ${EVAL_BULAN[b - 1]} ${year}`;
+      const sections = evalLapScope(year, a, b, () => evalLapSections(year, a, b, depts, periode));
+      closeEvalModals(); evalCloseAksiModal();
+
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:90;background:#334155;display:flex;flex-direction:column';
+      wrap.innerHTML = `<div style="display:flex;gap:8px;justify-content:flex-end;padding:10px"><button type="button" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-extrabold cursor-pointer">Cetak / Simpan PDF</button><button type="button" class="px-4 py-2 rounded-xl bg-white text-slate-700 text-sm font-bold cursor-pointer">Tutup</button></div><iframe title="Pratinjau laporan" style="flex:1;border:0;width:100%"></iframe>`;
+      document.body.appendChild(wrap);
+      const [cetak, tutup] = wrap.querySelectorAll('button'), frame = wrap.querySelector('iframe');
+      const doc = frame.contentDocument;
+      const logo = new URL(POSTER_LOGO_SRC, location.href).href;
+      doc.open();
+      doc.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan_${escapeHtml(periode.replace(/\s+/g, '_'))}</title><style>${EVAL_LAP_CSS}</style></head><body>
+        <div class="pg cover"><img src="${logo}" alt="Logo" onerror="this.remove()"><h1>LAPORAN EVALUASI<br>PROGRAM KERJA DAN ANGGARAN</h1><p>${escapeHtml(unit === 'ALL' ? 'Semua Unit' : depts[0].nama)}</p><p>DPD Wahdah Islamiyah Pasangkayu</p><strong>Periode ${escapeHtml(periode)} (${evalHijriYear(year)} H)</strong></div></body></html>`);
+      doc.close();
+
+      let count = 1;
+      const page = judul => {
+        count += 1;
+        doc.body.insertAdjacentHTML('beforeend', `<div class="pg"><header><h2>${judul}</h2></header><div class="bd"></div><footer><span>DPD Wahdah Islamiyah Pasangkayu, ${escapeHtml(periode)}</span><span>Halaman ${count}</span></footer></div>`);
+        return doc.body.lastElementChild.querySelector('.bd');
+      };
+      const toc = page('Daftar Isi'); toc.className = 'bd toc';
+      sections.forEach((s, i) => {
+        let body = page(s.t);
+        body.parentElement.id = 'bab' + i;
+        toc.insertAdjacentHTML('beforeend', `<a href="#bab${i}">${i + 1}. ${s.t}<span>${count}</span></a>`);
+        const penuh = () => body.scrollHeight > body.clientHeight + 1;
+        s.blocks.forEach(html => {
+          const t = doc.createElement('div'); t.innerHTML = html;
+          const el = t.firstElementChild;
+          if (el.tagName !== 'TABLE' || el.classList.contains('sign')) {
+            body.appendChild(el);
+            if (penuh() && body.children.length > 1) { body = page(s.t); body.appendChild(el); }
+            return;
+          }
+          // Tabel panjang dipecah per baris; judul dan kepala tabel diulang di halaman berikutnya.
+          const rows = [...el.tBodies[0].rows];
+          el.tBodies[0].innerHTML = '';
+          let tb = el; body.appendChild(tb);
+          rows.forEach(r => {
+            tb.tBodies[0].appendChild(r);
+            if (!penuh()) return;
+            r.remove();
+            if (!tb.tBodies[0].rows.length) tb.remove();
+            const next = tb.cloneNode(true); next.tBodies[0].innerHTML = '';
+            body = page(s.t); tb = next; body.appendChild(tb); tb.tBodies[0].appendChild(r);
+          });
+        });
+      });
+      doc.body.style.zoom = Math.min(1, frame.clientWidth / 1140);
+      cetak.onclick = () => { frame.contentWindow.focus(); frame.contentWindow.print(); };
+      tutup.onclick = () => wrap.remove();
     }
 
     // ---------- Pilih isi kolom Keterangan ----------
